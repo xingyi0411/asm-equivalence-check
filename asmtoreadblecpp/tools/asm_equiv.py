@@ -21,7 +21,9 @@ import ctypes
 import functools
 import hashlib
 import json
+import multiprocessing
 import os
+import queue
 import random
 import re
 import sys
@@ -59,6 +61,7 @@ FIRST_ARG = frozenset({"memcpy", "memmove", "memset"})   # these return their fi
 PATIENCE = int(os.environ.get("ASM_EQUIV_PATIENCE", "1"))     # factor for the time of one question
 SOLVER_MS = 400 * PATIENCE
 JOBS = int(os.environ.get("ASM_EQUIV_JOBS", "6"))     # processes at the same time, all with low priority
+SHARE = False           # whether all attempts together get the time of one function, instead of each
 PATH_MS = 150 * PATIENCE         # for the question whether a branch can be taken
 KEEP = 150            # parts of the largest value that is remembered at a meeting point
 AHEAD = 5             # rounds that one side may run a loop while the other is already behind it
@@ -148,18 +151,6 @@ def left_over(e: z3.ExprRef) -> bool:
     return bool(names) and all(n.startswith("junk!") for n in names) and all(x.decl().kind() in (z3.Z3_OP_UNINTERPRETED, z3.Z3_OP_EXTRACT, z3.Z3_OP_CONCAT) for x in parts_of(e))
 
 
-def parts_of(e: z3.ExprRef, most: int = 1 << 30) -> list[z3.ExprRef]:
-    """All different parts of an expression, at most `most` + 1."""
-    seen, out, work = set(), [], [e]
-    while work and len(out) <= most:
-        x = work.pop()
-        if x.get_id() not in seen:
-            seen.add(x.get_id())
-            out.append(x)
-            work += x.children()
-    return out
-
-
 def _direct(name: str, result: type, *more: type) -> Callable:
     """A function of the Z3 library without the wrapper objects of z3.py: walking through expressions took most of the time."""
     return ctypes.CFUNCTYPE(result, ctypes.c_void_p, ctypes.c_void_p, *more)(ctypes.cast(getattr(z3.z3core, name).__defaults__[0].f, ctypes.c_void_p).value)
@@ -174,6 +165,38 @@ def _wrap(at: int) -> z3.ExprRef:
 _CTX_AT = z3.main_ctx().ref().value
 _kind_of, _count_of = _direct("Z3_get_ast_kind", ctypes.c_int), _direct("Z3_get_app_num_args", ctypes.c_uint)
 _arg_of = _direct("Z3_get_app_arg", ctypes.c_void_p, ctypes.c_uint)
+_decl_of, _decl_kind = _direct("Z3_get_app_decl", ctypes.c_void_p), _direct("Z3_get_decl_kind", ctypes.c_int)
+
+
+def _walk(e: z3.ExprRef, most: int) -> list[int]:
+    """The addresses of all different parts of an expression, outer ones first, at most `most` + 1."""
+    seen, out, work = set(), [], [e.as_ast().value]
+    while work and len(out) <= most:
+        x = work.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        out.append(x)
+        if _kind_of(_CTX_AT, x) == 1:
+            work += [_arg_of(_CTX_AT, x, i) for i in range(_count_of(_CTX_AT, x))]
+    return out
+
+
+def parts_of(e: z3.ExprRef, most: int = 1 << 30) -> list[z3.ExprRef]:
+    """All different parts of an expression, at most `most` + 1."""
+    return [_wrap(x) for x in _walk(e, most)]
+
+
+def size_of(e: z3.ExprRef, most: int) -> int:
+    """How many different parts it has; `most` + 1 when there are more."""
+    return len(_walk(e, most))
+
+
+def choices_in(e: z3.ExprRef, most: int) -> list[z3.ExprRef]:
+    """All `c ? x : y` in it, outer ones first."""
+    return [_wrap(x) for x in _walk(e, most) if _kind_of(_CTX_AT, x) == 1 and _decl_kind(_CTX_AT, _decl_of(_CTX_AT, x)) == z3.Z3_OP_ITE]
+
+
 LEAVES: dict[int, tuple[z3.ExprRef, list[z3.ExprRef], tuple[str, ...]]] = {}     # address of an expression -> (it, kept alive, its leaves, their names)
 
 
@@ -272,6 +295,28 @@ def rebuild(e: z3.ExprRef, kids: list[z3.ExprRef]) -> z3.ExprRef:
     for k in kids[1:]:
         r = e.decl()(r, k)
     return r
+
+
+def without(mem: z3.ExprRef, addr: z3.BitVecRef) -> z3.ExprRef:
+    """The memory without an earlier write to exactly this address, which is about to be written again: no read can see it any more,
+    whatever the addresses written in between are."""
+    top, passed = mem.as_ast().value, []
+    want, at = addr.as_ast().value, top
+    while len(passed) < 600 and _kind_of(_CTX_AT, at) == 1 and _count_of(_CTX_AT, at) == 3:
+        if _arg_of(_CTX_AT, at, 1) == want:
+            m = _wrap(at)
+            if not z3.is_store(m):
+                return mem
+            r = m.arg(0)
+            for x in reversed(passed):
+                w = _wrap(x)
+                if not z3.is_store(w):
+                    return mem
+                r = z3.Store(r, w.arg(1), w.arg(2))
+            return r
+        passed.append(at)
+        at = _arg_of(_CTX_AT, at, 0)
+    return mem
 
 
 def split_address(e: z3.ExprRef) -> tuple[z3.ExprRef | None, int]:
@@ -385,6 +430,7 @@ class Prover:
         self.flats: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
         self.simple: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
         self.settled: dict[tuple, tuple] = {}
+        self.comparing: set[tuple[int, int]] = set()        # pairs of memories that are being compared just now
         self.roots: dict[tuple, list[z3.ExprRef]] = {}      # variable parts of addresses, by fingerprint
         self.shown = False                          # whether the last comparison found numbers that show a real difference
         self.gave_up, self.unknown = False, 0        # whether the last question and how many questions had no answer in time
@@ -505,7 +551,14 @@ class Prover:
 
     def decide(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         if z3.is_array(a):
-            return self.same_memory(a, b, pc)
+            pair = a.get_id(), b.get_id()
+            if pair in self.comparing:
+                return False
+            self.comparing.add(pair)
+            try:
+                return self.same_memory(a, b, pc)
+            finally:
+                self.comparing.discard(pair)
         if has_junk(a) != has_junk(b) and (has_old(a) or has_old(b) or not self.relevant(pc, [a, b])):
             return False            # a lost value can still be fixed by the conditions, such as the end of a loop
         if self.alike(a, b, pc, 6):
@@ -550,7 +603,7 @@ class Prover:
             return self.settled[key][1]
         r, facts, open_ = e, [self.flat(c) for c in near], set()
         for _ in range(12):
-            choice = next((x for x in parts_of(r, 1500) if z3.is_app_of(x, z3.Z3_OP_ITE) and x.get_id() not in open_), None) if len(parts_of(r, 1500)) <= 1500 else None
+            choice = next((x for x in choices_in(r, 1500) if x.get_id() not in open_), None)
             if choice is None:
                 break
             c = self.flat(choice.arg(0))
@@ -740,7 +793,13 @@ class Prover:
         if a.num_args() == 0 or a.num_args() != b.num_args() or a.decl() != b.decl():
             return False
         if a.decl().kind() == z3.Z3_OP_SELECT:
-            return self.alike(a.arg(0), b.arg(0), pc, depth) and self.same(a.arg(1), b.arg(1), pc)
+            m, n = a.arg(0), b.arg(0)
+            if m.eq(n):
+                return self.same(a.arg(1), b.arg(1), pc)
+            pair = m.get_id(), n.get_id()
+            if not z3.is_store(m) or not z3.is_store(n) or pair in self.comparing or self.guessing:
+                return False        # a comparison of these two memories may not rest on itself
+            return self.same(a.arg(1), b.arg(1), pc) and self.same(m, n, pc)
         if a.decl().kind() == z3.Z3_OP_UNINTERPRETED:
             return all(self.same(x, y, pc) for x, y in zip(a.children(), b.children()))
         return a.num_args() <= 16 and all(self.alike(x, y, pc, depth - 1) for x, y in zip(a.children(), b.children()))
@@ -804,7 +863,7 @@ class Prover:
             mem = mem.arg(0)
             if not d.as_long():
                 break
-        mem = z3.Store(mem, addr, byte)
+        mem = z3.Store(without(mem, addr), addr, byte)
         for at, b in reversed(above):
             mem = z3.Store(mem, at, b)
         return mem
@@ -1543,7 +1602,7 @@ class Prover:
                 for p, v in ps.items():
                     if k == "kb" and p in joined and ("ka", joined[p]) in {(f[0], f[1]) for f in out if f[0] == "ka"}:
                         v = pa[joined[p]]       # equal here, so one way to write it is enough
-                    if len(parts_of(v, KEEP)) <= KEEP:
+                    if size_of(v, KEEP) <= KEEP:
                         self.kept[v.get_id()] = v
                         out.add((k, p, v.get_id(), v.size()))
             return out
@@ -1618,7 +1677,7 @@ class Prover:
                     if w <= v.size() and v.size() != 128 and (p, w) not in ma and (q, w) not in mb:
                         lu, lv = self.low(u, w), self.low(v, w)
                         if has_junk(lu) or has_junk(lv):        # a lost value in it: only the conditions can make both equal
-                            if p != q or has_old(lu) or has_old(lv) or lu.num_args() + lv.num_args() == 0 or len(parts_of(lu, 60)) + len(parts_of(lv, 60)) > 100:
+                            if p != q or has_old(lu) or has_old(lv) or lu.num_args() + lv.num_args() == 0 or size_of(lu, 60) + size_of(lv, 60) > 100:
                                 continue
                         if p != q and not self.may_equal(lu, lv):
                             continue
@@ -1774,6 +1833,7 @@ class Prover:
         own: list[str] = []
         stop: Unproven | None = None
         ways = [(h, peel) for peel in (False, True) for h in ((few, whole) if few != whole else (whole,))]
+        budget /= len(ways) if SHARE else 1
         for k, (self.heads, self.peel) in enumerate(ways):
             self.deadline, self.seen = time.time() + budget, {}
             if notes is not None:
@@ -1785,7 +1845,7 @@ class Prover:
                     return None
             except Unproven as e:
                 stop = stop or e
-            except (z3.Z3Exception, KeyError, RecursionError):
+            except (z3.Z3Exception, KeyError, RecursionError, ctypes.ArgumentError):
                 if k == 0 and len(ways) == 1:
                     raise
             own += [x for x in self.notes or [] if k == 0]
@@ -1878,7 +1938,7 @@ class Prover:
             f = self.facts(a, b, pc, None)
             # (condition, the same about places instead of values)
             pairs = self.place_pairs(a, b)
-            conds = [(c, self.about_places(c, pairs)) for c in pc if len(parts_of(c, KEEP)) <= KEEP][-40:] + [(None, r) for r in [*self.relations(a, b, pc), *self.steps(key[:3], a, b, pairs)]]
+            conds = [(c, self.about_places(c, pairs)) for c in pc if size_of(c, KEEP) <= KEEP][-40:] + [(None, r) for r in [*self.relations(a, b, pc), *self.steps(key[:3], a, b, pairs)]]
         else:
             if (a.shared is None) != (old[1].shared is None) or (b.shared and b.shared[1] != old[2].shared[1]):
                 raise SharedEarly(b.shared[1]) if b.shared and not old[2].shared else Unproven("local buffers with another layout")
@@ -1953,7 +2013,7 @@ class Prover:
                     holds(c, n, z3.Extract(end + c.size() - 1, end, x))
         out, seen = [], set()
         for n, v in values.items():
-            if not v.num_args() or (n[6], v.get_id()) in seen or on_stack(v) or not 2 <= len(parts_of(v, 400)) <= 400:
+            if not v.num_args() or (n[6], v.get_id()) in seen or on_stack(v) or not 2 <= size_of(v, 400) <= 400:
                 continue
             seen.add((n[6], v.get_id()))
             inside = {x.get_id() for x in parts_of(v)}
@@ -1964,7 +2024,7 @@ class Prover:
             others = dict.fromkeys(m for _u, xs in use.values() for m, _x in xs[1:4])
             for chosen in (None, *list(others)[:6]):
                 body = self.about_places(v, [(u, next((x for m, x in xs if m == chosen), xs[0][1])) for u, xs in use.values()])
-                if body is not None and len(parts_of(body, 40)) <= 40 and not any(body.eq(o.arg(1)) for o in out):
+                if body is not None and size_of(body, 40) <= 40 and not any(body.eq(o.arg(1)) for o in out):
                     out.append(z3.BitVec(n, v.size()) == body)
         return out[:36] + (self.zero_marks(values, pc) + self.sums(values) if self.peel else [])
 
@@ -2020,7 +2080,7 @@ class Prover:
         """Guesses for places without an equal one on the other side: a multiple, a sum of two or a fixed distance. All are checked at every arrival."""
         got: list[tuple[str, int, tuple, bool]] = []
         for n, v in values.items():
-            if on_stack(v) or has_old(v) or v.size() not in (32, 64) or len(parts_of(v, 200)) > 200:
+            if on_stack(v) or has_old(v) or v.size() not in (32, 64) or size_of(v, 200) > 200:
                 continue
             for w in (64, 32) if v.size() == 64 else (32,):
                 u = self.low(v, w)
@@ -2339,7 +2399,7 @@ def prove_build(repo: str, name: str, seconds: int, build: int, *pick: int) -> s
         return "equivalent" + (f" although {planted}" if planted else "")
     except Unproven as e:
         return f"unproven: {e}"
-    except (z3.Z3Exception, RecursionError, KeyError, AttributeError, TypeError, ValueError, IndexError) as e:
+    except (z3.Z3Exception, RecursionError, ctypes.ArgumentError, KeyError, AttributeError, TypeError, ValueError, IndexError) as e:
         return f"unproven: internal {type(e).__name__} {str(e)[:60]}"
 
 
@@ -2363,7 +2423,7 @@ def survey_one(job: tuple[str, str, int]) -> tuple[str, str, list[str]]:
         prover.prove()
     except Unproven as e:
         notes.append(f"STOP {e}")
-    except (z3.Z3Exception, RecursionError, KeyError, AttributeError, TypeError, ValueError, IndexError) as e:
+    except (z3.Z3Exception, RecursionError, ctypes.ArgumentError, KeyError, AttributeError, TypeError, ValueError, IndexError) as e:
         notes.append(f"STOP internal {type(e).__name__} {str(e)[:60]}")
     return repo, name, notes
 
@@ -2475,6 +2535,66 @@ def check(repo: str, seconds: int = 8, longest: int = 400, again: bool = False) 
     eq = len(done)
     return {"functions": len(result), "identical": count["identical"], "equivalent": eq, "match": count["identical"] + eq, "same_settings": count["identical"] + sum(not k for k in done.values()), "unproven": len(verdicts) - eq,
             "why": dict(Counter(re.sub(r"^unproven: |\d+", "", v) for v in verdicts.values() if not v.startswith("equivalent")).most_common(14))}
+
+
+def _slow_build(repo: str, name: str, seconds: int, build: int, out: object) -> None:
+    global SHARE
+    SHARE = True
+    out.put((build, survey_one((repo, name, seconds, build))[2]))
+
+
+def slow(k: int, minutes: float) -> int:
+    """Function number k of slow.json with a lot of time: every build in a process of its own, all of them killed after `minutes`.
+    A build that never comes back, for whatever reason, costs no more than that. Writes partK.json at once and again when there is an answer."""
+    todo = json.loads((OUT / "slow.json").read_text())
+    repo, name = todo[k - 1][:2]
+    size = max(len(parse(p)) for p in (OUT / repo / f"{name.replace('::', '__')}.original.txt", listing_file(repo, name, 0)))
+    write = lambda notes, build: (OUT / f"part{k}.json").write_text(json.dumps({repo: {name: [size, notes, build]}}))  # noqa: E731
+    write(["STOP killed after the time"], 0)
+    texts: dict[bytes, int] = {}
+    for b in range(len(VARIANTS) + 1):
+        f = listing_file(repo, name, b)
+        if f.is_file() and f.stat().st_size > 2:
+            texts.setdefault(f.read_bytes(), b)
+    end, answers, got = time.time() + 60 * minutes, multiprocessing.Queue(), {}
+    runs = [multiprocessing.Process(target=_slow_build, args=(repo, name, int(60 * minutes) - 20, b, answers), daemon=True) for b in texts.values()]
+    for p in runs:
+        p.start()
+    while time.time() < end and len(got) < len(runs):
+        try:
+            b, notes = answers.get(timeout=2)
+        except queue.Empty:
+            if not any(p.is_alive() for p in runs) and answers.empty():
+                break           # crashed without an answer
+            continue
+        got[b] = notes
+        print(f"build {b}: {'; '.join(notes) or 'PROVEN'}", flush=True)
+        if not notes:
+            write([], b)
+            break
+    if late := sum(p.is_alive() for p in runs) if time.time() >= end else 0:
+        print(f"time is over, {late} builds killed", flush=True)
+    for p in runs:
+        p.kill()
+    if got and all(got.values()):
+        write(got.get(0) or next(iter(got.values())), 0)
+    print(f"{repo} {name} {size}: {(OUT / f'part{k}.json').read_text()[:300]}")
+    return 0
+
+
+def merge(folder: Path) -> int:
+    """Put what a slow run has proven into survey.json. Everything else there stays."""
+    d, new, seen = json.loads((OUT / "survey.json").read_text()), [], 0
+    for f in sorted(folder.rglob("part*.json")):
+        for r, fs in json.loads(f.read_text()).items():
+            for n, v in fs.items():
+                seen += 1
+                if not v[1] and d[r][n][1]:
+                    d[r][n] = v
+                    new.append(f"{r} {n.split('::')[1]} ({v[0]}, build {v[2]})")
+    (OUT / "survey.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
+    print(f"MERGE: {seen} functions came back, {len(new)} newly proven: {', '.join(new)}")
+    return 0
 
 
 def join(folder: Path) -> int:
@@ -2652,6 +2772,10 @@ def self_test() -> int:
         ("not above against below", two, "xor eax, eax|cmp rcx, rdx|setbe al|ret", "xor eax, eax|cmp rdx, rcx|seta al|ret", False),
         ("flag in the lowest byte only", two, "push rbx|sub rsp, 0x20|test rcx, rcx|je L6|mov bl, 0x1|jmp L7|xor ebx, ebx|call extern   ; f|movzx eax, bl|add rsp, 0x20|pop rbx|ret", "push rsi|sub rsp, 0x20|test rcx, rcx|je L6|mov sil, 0x1|jmp L7|xor esi, esi|call extern   ; f|movzx eax, sil|add rsp, 0x20|pop rsi|ret", True),
         ("flag in the lowest byte, read as a whole", two, "push rbx|sub rsp, 0x20|test rcx, rcx|je L6|mov bl, 0x1|jmp L7|xor ebx, ebx|call extern   ; f|movzx eax, bl|add rsp, 0x20|pop rbx|ret", "push rsi|sub rsp, 0x20|test rcx, rcx|je L6|mov sil, 0x1|jmp L7|xor esi, esi|call extern   ; f|mov eax, esi|add rsp, 0x20|pop rsi|ret", False),
+        ("write that is written again later", Sig(8, (8, 8, 8)), "mov dword ptr [rcx], 0x5|mov dword ptr [rdx], 0x6|mov dword ptr [rcx], 0x7|mov eax, dword ptr [r8]|ret",
+         "mov dword ptr [rdx], 0x6|mov dword ptr [rcx], 0x7|mov eax, dword ptr [r8]|ret", True),
+        ("write that is written again later, another order", Sig(8, (8, 8, 8)), "mov dword ptr [rcx], 0x5|mov dword ptr [rdx], 0x6|mov dword ptr [rcx], 0x7|mov eax, dword ptr [r8]|ret",
+         "mov dword ptr [rcx], 0x7|mov dword ptr [rdx], 0x6|mov eax, dword ptr [r8]|ret", False),
         ("bool in al wrong", Sig(4, (8,)), "test rcx, rcx|sete al|ret", "xor eax, eax|test rcx, rcx|setne al|ret", False),
         ("whole result needed", Sig(4, (8,)), "xor eax, eax|test rcx, rcx|sete al|ret", "test rcx, rcx|sete al|ret", False),
         ("write before another function", two, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov ecx, edx|mov dword ptr [rbx], 0x1|call extern   ; f|add rsp, 0x20|pop rbx|ret",
@@ -2741,10 +2865,17 @@ if __name__ == "__main__":
     ap.add_argument("--offset", type=int, default=0, help="another sample")
     ap.add_argument("--part", default="", metavar="K/N", help="only part K of N of a survey, written to partK.json")
     ap.add_argument("--join", default="", metavar="FOLDER", help="put the parts together and count")
+    ap.add_argument("--slow", type=int, default=0, metavar="K", help="only function K of slow.json, killed after --minutes")
+    ap.add_argument("--minutes", type=float, default=15)
+    ap.add_argument("--merge", default="", metavar="FOLDER", help="put what --slow has proven into survey.json")
     ap.add_argument("--again", action="store_true", help="also prove what was proven before")
     args = ap.parse_args()
     if args.self_test:
         raise SystemExit(self_test())
+    if args.slow:
+        raise SystemExit(slow(args.slow, args.minutes))
+    if args.merge:
+        raise SystemExit(merge(Path(args.merge)))
     if args.join:
         raise SystemExit(join(Path(args.join)))
     if args.sample or args.only:
