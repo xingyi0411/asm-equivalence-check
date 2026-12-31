@@ -173,7 +173,7 @@
 172: cmp r11d, 0x3
 173: je L109
 174: mov ecx, r11d
-175: lea r11, [rip + 0x128]   ; .rdata
+175: lea r11, [rip]   ; .table 179,1200,1200,1200,1057,179,182
 176: movsxd rcx, dword ptr [r11 + 4*rcx]
 177: add rcx, r11
 178: jmp rcx
@@ -216,7 +216,7 @@
 215: cmp rdx, r9
 216: jbe L222
 217: mov eax, eax
-218: lea rdx, [rip + 0x144]   ; .rdata
+218: lea rdx, [rip]   ; .table 233,1200,1200,1200,1200,1200,1200,1060,235,233
 219: movsxd rax, dword ptr [rdx + 4*rax]
 220: add rax, rdx
 221: jmp rax
@@ -227,7 +227,7 @@
 226: shl al, 0x4
 227: mov byte ptr [r13], al
 228: mov rax, qword ptr [rsp + 0xb0]
-229: lea rdx, [rip + 0x144]   ; .rdata
+229: lea rdx, [rip]   ; .table 233,1200,1200,1200,1200,1200,1200,1060,235,233
 230: movsxd rax, dword ptr [rdx + 4*rax]
 231: add rax, rdx
 232: jmp rax
@@ -676,7 +676,7 @@
 675: jmp L610
 676: mov qword ptr [rsp + 0x80], rsi
 677: mov eax, r13d
-678: lea rcx, [rip]   ; .rdata
+678: lea rcx, [rip]   ; .table 700,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1132,700,682
 679: movsxd rax, dword ptr [rcx + 4*rax]
 680: add rax, rcx
 681: jmp rax
@@ -718,7 +718,7 @@
 717: mov rbp, qword ptr [rsp + 0x38]
 718: mov r9, r10
 719: mov eax, r8d
-720: lea r8, [rip + 0x90]   ; .rdata
+720: lea r8, [rip]   ; .table 737,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1132,1200,1200,740,737
 721: movsxd rax, dword ptr [r8 + 4*rax]
 722: add rax, r8
 723: mov r12, rbp
@@ -729,7 +729,7 @@
 728: mov eax, edx
 729: shl al, 0x4
 730: mov byte ptr [rdi], al
-731: lea r8, [rip + 0x90]   ; .rdata
+731: lea r8, [rip]   ; .table 737,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1132,1200,1200,740,737
 732: mov rax, qword ptr [rsp + 0xc8]
 733: movsxd rax, dword ptr [r8 + 4*rax]
 734: add rax, r8
@@ -1198,3 +1198,4 @@
 1197: pop r14
 1198: pop r15
 1199: ret
+1200: int3

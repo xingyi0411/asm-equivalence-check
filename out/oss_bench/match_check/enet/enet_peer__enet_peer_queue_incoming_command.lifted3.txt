@@ -162,7 +162,7 @@
 161: cmp bx, word ptr [rsi + 0x28]
 162: setbe cl
 163: mov ecx, ecx
-164: lea rdx, [rip + 0x14]   ; .rdata
+164: lea rdx, [rip]   ; .table 168,12,254,254,254,254,254,254,242,168
 165: movsxd r10, dword ptr [rdx + 4*rcx]
 166: add r10, rdx
 167: jmp r10
@@ -252,3 +252,4 @@
 251: call extern   ; enet_peer_dispatch_incoming_unreliable_commands
 252: mov rax, r15
 253: jmp L16
+254: int3

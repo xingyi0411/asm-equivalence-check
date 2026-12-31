@@ -6,7 +6,7 @@
 5: push rdi
 6: push rbp
 7: push rbx
-8: sub rsp, 0x78
+8: sub rsp, 0x48
 9: mov rdi, rdx
 10: test r8, r8
 11: sete al
@@ -33,7 +33,7 @@
 32: je L136
 33: mov r12d, edi
 34: inc rbx
-35: mov qword ptr [rsp + 0x68], 0x0
+35: mov qword ptr [rsp + 0x38], 0x0
 36: lea rdx, [rip]   ; .table 136,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,60,72,43,43,43,43,43,43,43,43,43,43,70,43,64,43,43,43,43,43,43,43,43,43,43,43,43,67,43,43,43,43,62,43,81,43,43,43,43,43,43,43,43,43,78,43,43,43,43,83,75
 37: xor r13d, r13d
 38: xor ecx, ecx
@@ -74,7 +74,7 @@
 73: mov ecx, 0xffffffff
 74: jmp L43
 75: mov r8d, 0x1
-76: mov qword ptr [rsp + 0x68], r8
+76: mov qword ptr [rsp + 0x38], r8
 77: jmp L43
 78: mov dword ptr [rax + 0x18], 0x1c4f
 79: mov r13d, 0x1c4f
@@ -97,7 +97,7 @@
 96: mov edx, 0xffffffff
 97: cmp rcx, rdx
 98: je L136
-99: mov qword ptr [rsp + 0x60], rax
+99: mov qword ptr [rsp + 0x30], rax
 100: lea rbp, [r11 - 0x1]
 101: cmp r12, rbp
 102: jne L112
@@ -117,27 +117,27 @@
 116: mov rcx, r15
 117: call extern   ; malloc
 118: mov rbx, rax
-119: mov rax, qword ptr [rsp + 0x60]
+119: mov rax, qword ptr [rsp + 0x30]
 120: mov qword ptr [rax + 0x20], rbx
 121: test rbx, rbx
 122: je L136
 123: cmp r12, rbp
 124: jne L149
 125: test r14, r14
-126: je L180
+126: je L174
 127: mov rcx, rbx
 128: mov rdx, rsi
 129: mov r8, r15
 130: call extern   ; wcstombs
 131: cmp rax, r14
-132: jne L180
-133: mov rdx, qword ptr [rsp + 0x68]
+132: jne L174
+133: mov rdx, qword ptr [rsp + 0x38]
 134: shl rdx, 0xa
-135: jmp L183
+135: jmp L177
 136: mov rcx, rax
 137: call extern   ; free
 138: xor eax, eax
-139: add rsp, 0x78
+139: add rsp, 0x48
 140: pop rbx
 141: pop rbp
 142: pop rdi
@@ -147,104 +147,98 @@
 146: pop r14
 147: pop r15
 148: ret
-149: xorps xmm0, xmm0
-150: movups xmmword ptr [rsp + 0x48], xmm0
-151: movups xmmword ptr [rsp + 0x38], xmm0
-152: movups xmmword ptr [rsp + 0x28], xmm0
-153: mov qword ptr [rsp + 0x20], rax
-154: mov qword ptr [rsp + 0x58], 0x0
-155: lea r8, [rip]   ; ??_C@_02DKCKIIND@?$CFs?$AA@
-156: mov rcx, rbx
-157: mov rdx, r15
-158: mov r9, rsi
-159: call extern   ; snprintf
-160: mov rdx, qword ptr [rsp + 0x68]
-161: shl rdx, 0xa
-162: cmp r13, 0x79b1
-163: mov eax, 0x200
-164: mov ecx, 0x8
-165: cmove rcx, rax
-166: lea rax, [rcx + rdx]
-167: add rax, 0x8101
-168: cmp r13, 0x1c4f
-169: mov edx, 0x8000
-170: cmovne rdx, rax
-171: cmp edi, -0x2
-172: je L192
-173: cmp edi, -0x1
-174: jne L214
-175: mov r8d, 0x1b6
-176: mov rcx, rsi
-177: call extern   ; open
-178: mov edi, eax
-179: jmp L205
-180: mov rdx, qword ptr [rsp + 0x68]
-181: shl rdx, 0xa
-182: mov byte ptr [rbx], 0x0
-183: cmp r13, 0x79b1
-184: mov eax, 0x200
-185: mov ecx, 0x8
-186: cmove rcx, rax
-187: lea rax, [rcx + rdx]
-188: add rax, 0x8101
-189: cmp r13, 0x1c4f
-190: mov edx, 0x8000
-191: cmovne rdx, rax
-192: lea rax, [rsp + 0x74]
-193: mov qword ptr [rsp + 0x20], rax
-194: mov dword ptr [rsp + 0x28], 0x0
-195: mov rcx, rsi
-196: mov r8d, 0x40
-197: mov r9d, 0x180
-198: call extern   ; _wsopen_dispatch
-199: test eax, eax
-200: je L204
-201: mov rax, qword ptr [rsp + 0x60]
-202: mov dword ptr [rax + 0x1c], 0xffffffff
-203: jmp L209
-204: mov edi, dword ptr [rsp + 0x74]
-205: mov rax, qword ptr [rsp + 0x60]
-206: mov dword ptr [rax + 0x1c], edi
-207: cmp edi, -0x1
-208: jne L216
-209: mov rcx, rbx
-210: mov rsi, rax
-211: call extern   ; free
-212: mov rcx, rsi
-213: jmp L137
-214: mov rax, qword ptr [rsp + 0x60]
-215: mov dword ptr [rax + 0x1c], edi
-216: cmp r13d, 0x1
-217: je L235
-218: cmp r13d, 0x1c4f
-219: jne L241
-220: xor esi, esi
-221: mov ecx, edi
-222: xor edx, edx
-223: mov r8d, 0x1
-224: call extern   ; _lseeki64
-225: mov rcx, rax
-226: mov rax, qword ptr [rsp + 0x60]
-227: cmp rcx, -0x1
-228: cmove rcx, rsi
-229: mov qword ptr [rax + 0x50], rcx
-230: mov dword ptr [rax], 0x0
-231: mov ecx, 0xffffffff
-232: mov qword ptr [rax + 0x44], rcx
-233: mov qword ptr [rax + 0x58], 0x0
-234: jmp L244
-235: mov ecx, edi
-236: xor edx, edx
-237: mov r8d, 0x2
-238: call extern   ; _lseeki64
-239: mov rax, qword ptr [rsp + 0x60]
-240: mov dword ptr [rax + 0x18], 0x79b1
-241: mov dword ptr [rax], 0x0
-242: mov dword ptr [rax + 0x5c], 0x0
-243: mov dword ptr [rax + 0x68], 0x0
-244: mov qword ptr [rax + 0x10], 0x0
-245: mov dword ptr [rax + 0x4c], 0x0
-246: mov qword ptr [rax + 0x70], 0x0
-247: mov dword ptr [rax + 0x78], 0x0
-248: mov dword ptr [rax + 0x90], 0x0
-249: jmp L139
+149: lea r8, [rip]   ; ??_C@_02DKCKIIND@?$CFs?$AA@
+150: mov rcx, rbx
+151: mov rdx, r15
+152: mov r9, rsi
+153: call extern   ; snprintf
+154: mov rdx, qword ptr [rsp + 0x38]
+155: shl rdx, 0xa
+156: cmp r13, 0x79b1
+157: mov eax, 0x200
+158: mov ecx, 0x8
+159: cmove rcx, rax
+160: lea rax, [rcx + rdx]
+161: add rax, 0x8101
+162: cmp r13, 0x1c4f
+163: mov edx, 0x8000
+164: cmovne rdx, rax
+165: cmp edi, -0x2
+166: je L186
+167: cmp edi, -0x1
+168: jne L208
+169: mov r8d, 0x1b6
+170: mov rcx, rsi
+171: call extern   ; open
+172: mov edi, eax
+173: jmp L199
+174: mov rdx, qword ptr [rsp + 0x38]
+175: shl rdx, 0xa
+176: mov byte ptr [rbx], 0x0
+177: cmp r13, 0x79b1
+178: mov eax, 0x200
+179: mov ecx, 0x8
+180: cmove rcx, rax
+181: lea rax, [rcx + rdx]
+182: add rax, 0x8101
+183: cmp r13, 0x1c4f
+184: mov edx, 0x8000
+185: cmovne rdx, rax
+186: lea rax, [rsp + 0x44]
+187: mov qword ptr [rsp + 0x20], rax
+188: mov dword ptr [rsp + 0x28], 0x0
+189: mov rcx, rsi
+190: mov r8d, 0x40
+191: mov r9d, 0x180
+192: call extern   ; _wsopen_dispatch
+193: test eax, eax
+194: je L198
+195: mov rax, qword ptr [rsp + 0x30]
+196: mov dword ptr [rax + 0x1c], 0xffffffff
+197: jmp L203
+198: mov edi, dword ptr [rsp + 0x44]
+199: mov rax, qword ptr [rsp + 0x30]
+200: mov dword ptr [rax + 0x1c], edi
+201: cmp edi, -0x1
+202: jne L210
+203: mov rcx, rbx
+204: mov rsi, rax
+205: call extern   ; free
+206: mov rcx, rsi
+207: jmp L137
+208: mov rax, qword ptr [rsp + 0x30]
+209: mov dword ptr [rax + 0x1c], edi
+210: cmp r13d, 0x1
+211: je L229
+212: cmp r13d, 0x1c4f
+213: jne L235
+214: xor esi, esi
+215: mov ecx, edi
+216: xor edx, edx
+217: mov r8d, 0x1
+218: call extern   ; _lseeki64
+219: mov rcx, rax
+220: mov rax, qword ptr [rsp + 0x30]
+221: cmp rcx, -0x1
+222: cmove rcx, rsi
+223: mov qword ptr [rax + 0x50], rcx
+224: mov dword ptr [rax], 0x0
+225: mov ecx, 0xffffffff
+226: mov qword ptr [rax + 0x44], rcx
+227: mov qword ptr [rax + 0x58], 0x0
+228: jmp L238
+229: mov ecx, edi
+230: xor edx, edx
+231: mov r8d, 0x2
+232: call extern   ; _lseeki64
+233: mov rax, qword ptr [rsp + 0x30]
+234: mov dword ptr [rax + 0x18], 0x79b1
+235: mov dword ptr [rax], 0x0
+236: mov dword ptr [rax + 0x5c], 0x0
+237: mov dword ptr [rax + 0x68], 0x0
+238: mov qword ptr [rax + 0x10], 0x0
+239: mov dword ptr [rax + 0x4c], 0x0
+240: mov qword ptr [rax + 0x70], 0x0
+241: mov dword ptr [rax + 0x78], 0x0
+242: mov dword ptr [rax + 0x90], 0x0
+243: jmp L139

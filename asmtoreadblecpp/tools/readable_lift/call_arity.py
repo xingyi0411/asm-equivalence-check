@@ -183,6 +183,32 @@ def variadic_save_area(cfg: FunctionCFG) -> int | None:
     return None
 
 
+def variadic_fixed_args(cfg: FunctionCFG) -> int:
+    """Number of named parameters of a function that builds a va_list, else 0."""
+    if variadic_save_area(cfg) is None: return 0
+    taken = {_rsp_disp(it["parts"][1]) for bb in cfg.blocks for it in bb.insns if it["op"] == "lea" and len(it["parts"]) == 2}
+    base = cfg.entry_stack_arg_base
+    return next((i - 1 for i in range(2, 5) if base + 8 * i in taken), 0)
+
+
+def write_variadic(code: str, fixed: int, first: int) -> str:
+    """The lifted text of such a function with `...` and va_start. `first` is [rsp + N] of the first unnamed argument.
+    Unchanged when the text uses the save area for anything else than the va_list."""
+    area = {f"local_{first + 8 * k:x}": f"a{fixed + 1 + k}" for k in range(4 - fixed)}
+    out = [ln for ln in code.split("\n") if "std::memcpy(_locals + " not in ln or "_va" not in ln]
+    out = [ln for ln in out if not (m := re.match(r"\s*(local_\w+) = (?:to_u64\()?(a\d+)\)?;$", ln)) or area.get(m[1]) != m[2]]
+    out = [ln for ln in out if not any(re.match(rf"\s*uint64_t& {n} = \*reinterpret_cast", ln) for n in area)]
+    t = "\n".join(out)
+    for n in area:      # its reference to the frame, alone or in a list of them
+        ref = rf"&{n} = frame_slot<\w+>\(_locals, 0x[0-9a-f]+\)"
+        t = re.sub(rf"\n[ \t]*(?:\[\[maybe_unused\]\] )?\w+ {ref};", "", t)
+        t = re.sub(rf"{ref},\s*|,\s*{ref}(?=;)", "", t)
+    t = t.replace(f"&local_{first:x}", "_va")
+    t = re.sub(rf"(\bfn_\w+\((?:[^,()]*,){{{fixed - 1}}}[^,()]*),[^()]*\) \{{", rf"\1, ...) {{\n    va_list _va; va_start(_va, a{fixed});", t, count=1)
+    left = [*area, *(f"a{i}" for i in range(fixed + 1, 13))]
+    return code if "va_start" not in t or any(re.search(rf"\b{n}\b", t) for n in left) else t
+
+
 def _cfg_stack_arg_max(cfg: FunctionCFG) -> int:
     mx, base = 0, cfg.entry_stack_arg_base
     if base < 0: return 0
@@ -210,6 +236,7 @@ def infer_repo_arities(
             for tk in targets:
                 caller_ub[tk] = min(caller_ub[tk], ub) if tk in caller_ub else ub
     top = {k: max(12, _cfg_stack_arg_max(c)) for k, c in cfgs_by_key.items()}
+    open_ended = {k for k, c in cfgs_by_key.items() if variadic_fixed_args(c)}
     for k, c in cfgs_by_key.items():
         if variadic_save_area(c) is not None: caller_ub[k] = 12   # a call with few arguments says nothing about a variadic function
     arity: dict[tuple[str, str], int] = {k: caller_ub.get(k, top[k]) for k in cfgs_by_key}
@@ -221,6 +248,7 @@ def infer_repo_arities(
                 kn = lookup_known_ext_arity(sym)
                 if kn is not None: return kn
                 sc = dl._sanitize_ident(sym)
+                if any(k[1] == sc and k in open_ended for k in ((cur_u, sc), (sym_owners.get(sc, [""])[0], sc))): return None    # what each call passes
                 if (cur_u, sc) in arity: return arity[(cur_u, sc)]
                 return arity[(sym_owners[sc][0], sc)] if (sc in sym_owners and (sym_owners[sc][0], sc) in arity) else None
             ub = caller_ub.get(key, top[key])

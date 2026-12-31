@@ -82,7 +82,17 @@ def read_only_symbols(obj_path: Path) -> set[str]:
     """Names of data that lies in a read-only section and holds no addresses."""
     data = obj_path.read_bytes()
     secs, syms, _names = _sections_and_symbols(data)
-    return {n for n, sec, _val, _i in syms if 1 <= sec <= len(secs) and secs[sec - 1][0].startswith(".rdata") and secs[sec - 1][4] == 0 and not n.startswith(".")}
+    out: set[str] = set()
+    for k, (name, _rptr, size, relptr, nrel) in enumerate(secs, 1):
+        if not name.startswith(".rdata"):
+            continue
+        addresses = [struct.unpack_from("<I", data, relptr + 10 * r)[0] for r in range(nrel)]
+        inside = sorted((val, n) for n, sec, val, _i in syms if sec == k)
+        for val, n in inside:
+            end = next((v for v, _n in inside if v > val), size)
+            if not n.startswith(".") and not any(val <= at < end for at in addresses):
+                out.add(n)
+    return out
 
 
 def _sections_and_symbols(data: bytes) -> tuple[list[tuple[str, int, int, int, int]], list[tuple[str, int, int, int]], dict[int, tuple[str, int, int]]]:

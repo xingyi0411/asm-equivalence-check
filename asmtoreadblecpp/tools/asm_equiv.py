@@ -17,6 +17,7 @@ The proof is modular: a call to another lifted function is taken as equal, and t
 from __future__ import annotations
 
 import argparse
+import ctypes
 import functools
 import hashlib
 import json
@@ -28,6 +29,7 @@ import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from collections.abc import Callable
 from pathlib import Path
 
 import z3
@@ -142,7 +144,7 @@ def lost(bits: int = 64) -> z3.BitVecRef:
 
 def left_over(e: z3.ExprRef) -> bool:
     """Whether the original gave no value to this: only bits of old registers or of stack that was never written."""
-    names = [x.decl().name() for x in leaves(e) if not z3.is_bv_value(x)]
+    names = [n for n in leaf_names(e) if n]
     return bool(names) and all(n.startswith("junk!") for n in names) and all(x.decl().kind() in (z3.Z3_OP_UNINTERPRETED, z3.Z3_OP_EXTRACT, z3.Z3_OP_CONCAT) for x in parts_of(e))
 
 
@@ -158,28 +160,62 @@ def parts_of(e: z3.ExprRef, most: int = 1 << 30) -> list[z3.ExprRef]:
     return out
 
 
-def leaves(e: z3.ExprRef) -> list[z3.ExprRef]:
-    seen, out, work = set(), [], [e]
+def _direct(name: str, result: type, *more: type) -> Callable:
+    """A function of the Z3 library without the wrapper objects of z3.py: walking through expressions took most of the time."""
+    return ctypes.CFUNCTYPE(result, ctypes.c_void_p, ctypes.c_void_p, *more)(ctypes.cast(getattr(z3.z3core, name).__defaults__[0].f, ctypes.c_void_p).value)
+
+
+def _wrap(at: int) -> z3.ExprRef:
+    a = z3.z3types.Ast.__new__(z3.z3types.Ast)
+    a.value = at
+    return z3.z3._to_expr_ref(a, z3.main_ctx())
+
+
+_CTX_AT = z3.main_ctx().ref().value
+_kind_of, _count_of = _direct("Z3_get_ast_kind", ctypes.c_int), _direct("Z3_get_app_num_args", ctypes.c_uint)
+_arg_of = _direct("Z3_get_app_arg", ctypes.c_void_p, ctypes.c_uint)
+LEAVES: dict[int, tuple[z3.ExprRef, list[z3.ExprRef], tuple[str, ...]]] = {}     # address of an expression -> (it, kept alive, its leaves, their names)
+
+
+def _leaves(e: z3.ExprRef) -> tuple[z3.ExprRef, list[z3.ExprRef], tuple[str, ...]]:
+    at = e.as_ast().value
+    if at in LEAVES:
+        return LEAVES[at]
+    seen, out, work = set(), [], [at]
     while work:
         x = work.pop()
-        if x.get_id() in seen:
+        if x in seen:
             continue
-        seen.add(x.get_id())
-        if x.num_args():
-            work += x.children()
+        seen.add(x)
+        n = _count_of(_CTX_AT, x) if _kind_of(_CTX_AT, x) <= 1 else 0       # numbers and operations; the rest has no operands
+        if n:
+            work += [_arg_of(_CTX_AT, x, i) for i in range(n)]
         else:
             out.append(x)
-    return out
+    found = [_wrap(x) for x in out]
+    if len(LEAVES) > 200000:
+        LEAVES.clear()
+    LEAVES[at] = (e, found, tuple("" if z3.is_bv_value(x) else x.decl().name() for x in found if z3.is_app(x)))
+    return LEAVES[at]
+
+
+def leaves(e: z3.ExprRef) -> list[z3.ExprRef]:
+    return _leaves(e)[1]
+
+
+def leaf_names(e: z3.ExprRef) -> tuple[str, ...]:
+    """The names of all unknowns in it; "" for a number."""
+    return _leaves(e)[2]
 
 
 def maybe_local(e: z3.ExprRef) -> bool:
     """Whether the value may be the address of a local that was read from a local."""
-    return any("*" in x.decl().name().partition(" ")[0].partition("!")[0] for x in leaves(e) if not z3.is_bv_value(x))
+    return any("*" in n.partition(" ")[0].partition("!")[0] for n in leaf_names(e))
 
 
 def has_old(e: z3.ExprRef) -> bool:
     """Whether left-over data is in it. A lost value is not: it is one fixed number, only nothing is known about it."""
-    return any(x.decl().name().startswith("junk!") for x in leaves(e))
+    return any(n.startswith("junk!") for n in leaf_names(e))
 
 
 def is_relation(s: z3.BoolRef) -> bool:
@@ -187,7 +223,7 @@ def is_relation(s: z3.BoolRef) -> bool:
 
 
 def has_junk(e: z3.ExprRef) -> bool:
-    return any(x.decl().name().startswith("junk") for x in leaves(e))
+    return any(n.startswith("junk") for n in leaf_names(e))
 
 
 def constant_at(addr: z3.BitVecRef, n: int) -> z3.BitVecRef | None:
@@ -271,24 +307,47 @@ def parse(path: Path) -> list[Insn]:
     return out
 
 
-def loop_heads(code: list[Insn]) -> set[int]:
-    """Targets of the edges that close a cycle."""
+def unshift(e: z3.BitVecRef) -> z3.BitVecRef:
+    """A sum with every `x << k` as `x * 2^k`, so that 9 * (x << 3) and 72 * x become the same address."""
+    kind, w = e.decl().kind(), e.size()
+    if kind in (z3.Z3_OP_BADD, z3.Z3_OP_BMUL):
+        new = [unshift(c) for c in e.children()]
+        if all(n.eq(c) for n, c in zip(new, e.children())):
+            return e
+        return functools.reduce((lambda x, y: x + y) if kind == z3.Z3_OP_BADD else (lambda x, y: x * y), new)
+    if kind == z3.Z3_OP_CONCAT and z3.is_bv_value(z := e.arg(e.num_args() - 1)) and z.as_long() == 0 and z.size() < 8:
+        k = z.size()
+        x = z3.simplify(z3.Extract(w - 1, k, e))
+        if x.decl().kind() == z3.Z3_OP_EXTRACT and x.params()[1] == 0 and x.arg(0).size() == w:
+            return x.arg(0) * (1 << k)
+        return z3.simplify(z3.ZeroExt(k, x)) * (1 << k)
+    return e
+
+
+def loop_heads(code: list[Insn], passed: frozenset[str] | None = None) -> set[int]:
+    """Targets of the edges that close a cycle. With `passed`, only cycles without a call: both sides meet at a call anyway.
+    A call to one of the functions in `passed` is no such meeting."""
+    cuts = {i for i, c in enumerate(code) if passed is not None and c.op == "call" and c.sym.removeprefix("__imp_") not in passed}
+    follow = lambda i: () if i in cuts else successors(code, i)  # noqa: E731
     heads: set[int] = set()
     color: dict[int, int] = {}
-    stack = [(0, iter(successors(code, 0)))]
-    color[0] = 1
-    while stack:
-        at, it = stack[-1]
-        for s in it:
-            if color.get(s) == 1:
-                heads.add(s)
-            elif s not in color:
-                color[s] = 1
-                stack.append((s, iter(successors(code, s))))
-                break
-        else:
-            color[at] = 2
-            stack.pop()
+    for start in (0, *(i + 1 for i in sorted(cuts) if i + 1 < len(code))):
+        if start in color:
+            continue
+        stack = [(start, iter(follow(start)))]
+        color[start] = 1
+        while stack:
+            at, it = stack[-1]
+            for s in it:
+                if color.get(s) == 1:
+                    heads.add(s)
+                elif s not in color:
+                    color[s] = 1
+                    stack.append((s, iter(follow(s))))
+                    break
+            else:
+                color[at] = 2
+                stack.pop()
     return heads
 
 
@@ -325,6 +384,8 @@ class Prover:
         self.prints: dict[int, tuple] = {}
         self.flats: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
         self.simple: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
+        self.settled: dict[tuple, tuple] = {}
+        self.roots: dict[tuple, list[z3.ExprRef]] = {}      # variable parts of addresses, by fingerprint
         self.shown = False                          # whether the last comparison found numbers that show a real difference
         self.gave_up, self.unknown = False, 0        # whether the last question and how many questions had no answer in time
 
@@ -360,7 +421,74 @@ class Prover:
         if self.unsat(*pc):
             return True
         real = [self.real(c) for c in pc]
-        return any(not c.eq(r) for c, r in zip(pc, real)) and self.unsat(*real)
+        if any(not c.eq(r) for c, r in zip(pc, real)) and self.unsat(*real):
+            return True
+        one = self.same_reads(pc)
+        return any(not c.eq(r) for c, r in zip(pc, one)) and self.unsat(*map(self.flat, one))
+
+    def same_reads(self, pc: list[z3.BoolRef]) -> list[z3.BoolRef]:
+        """The conditions with one read for all that read the same memory at addresses proven equal, such as a table index computed in two ways."""
+        first: dict[tuple, list[tuple[z3.ExprRef, z3.ExprRef]]] = {}
+        swap, done = [], set()
+        entries: dict[int, int | None] = {}
+        all_roots: dict[tuple, list[tuple[z3.ExprRef, z3.ExprRef]]] = {}
+        for c in pc:
+            for x in parts_of(c, 4000):
+                if x.get_id() in done or not z3.is_select(x):
+                    continue
+                done.add(x.get_id())
+                if z3.is_store(x.arg(0)):       # a read behind writes, which may be in another order on the other side
+                    if None in (f := self.fingerprint(x)):
+                        continue
+                    known = first.setdefault(("behind writes", f), [])
+                    twin = next((s for _r, s in known if self.same(s, x, [])), None)
+                    if twin is None:
+                        known.append((x, x))
+                    else:
+                        swap.append((x, twin))
+                    continue
+                if not z3.is_const(x.arg(0)):
+                    continue
+                root, off = split_address(z3.simplify(x.arg(1)))
+                if root is None or z3.is_const(root) or None in (f := self.fingerprint(root)):
+                    continue
+                if (byte := self.fixed_entry(root, off, pc, entries)) is not None:
+                    swap.append((x, byte))
+                    continue
+                known = first.setdefault((x.arg(0).get_id(), off, f), [])
+                twin = next((s for r, s in known if r.eq(root) or self.same(r, root, [])), None)
+                near = all_roots.setdefault((x.arg(0).get_id(), off), [])
+                if twin is None and len(near) <= 6:         # equal only under the conditions
+                    given = [self.flat(q) for q in pc]
+                    twin = next((s for r, s in near if self.unsat(*given, self.flat(r) != self.flat(root), ms=PATH_MS)), None)
+                if twin is None:
+                    near.append((root, x))
+                    known.append((root, x))
+                elif not twin.eq(x):
+                    swap.append((x, twin))
+        self.shown = False
+        return [z3.simplify(z3.substitute(c, *swap)) for c in pc] if swap else pc
+
+    def fixed_entry(self, root: z3.BitVecRef, off: int, pc: list[z3.BoolRef], entries: dict[int, int | None]) -> z3.BitVecRef | None:
+        """The byte of a read-only table where the conditions leave only one index."""
+        k = root.get_id()
+        syms = [x for x in leaves(root) if z3.is_const(x) and x.decl().name().removeprefix("sym ") in (self.fixed or ())]
+        if len(syms) != 1:
+            return None
+        if k not in entries:
+            entries[k] = None
+            index, near = self.flat(z3.simplify(root - syms[0])), [self.flat(c) for c in self.relevant(pc, [root])] if self.variables(root) else []
+            near = near or [self.flat(c) for c in pc]
+            s = z3.SolverFor("QF_AUFBV")
+            s.set("timeout", PATH_MS)
+            s.add(*near)
+            if s.check() == z3.sat:
+                only = s.model().eval(index, model_completion=True)
+                if z3.is_bv_value(only) and self.unsat(*near, index != only, ms=PATH_MS):
+                    entries[k] = only.as_signed_long()
+        data = self.fixed[syms[0].decl().name().removeprefix("sym ")]
+        at = entries[k]
+        return z3.BitVecVal(data[at + off], 8) if at is not None and 0 <= at + off < len(data) else None
 
     def same(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         a, b = z3.simplify(a), z3.simplify(b)
@@ -378,14 +506,20 @@ class Prover:
     def decide(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         if z3.is_array(a):
             return self.same_memory(a, b, pc)
-        if has_junk(a) != has_junk(b):
-            return False
+        if has_junk(a) != has_junk(b) and (has_old(a) or has_old(b) or not self.relevant(pc, [a, b])):
+            return False            # a lost value can still be fixed by the conditions, such as the end of a loop
         if self.alike(a, b, pc, 6):
             return True
+        near = self.relevant(pc, [a, b])
+        if near and not self.guessing:
+            u, v = self.settle(a, near), self.settle(b, near)
+            if not (u.eq(a) and v.eq(b)):
+                if u.eq(v) or self.alike(u, v, pc, 6):
+                    return True
+                a, b = u, v
         x, y = self.plain(a), self.plain(b)
         if x.eq(y):
             return True
-        near = self.relevant(pc, [a, b])
         if self.differ(a, b, near):
             self.shown = not self.guessing and all(re.match(r"(a\d+|mem|mem!m!\d+|sym .*|result!\d+)$", x.decl().name()) for e in (a, b, *near) for x in leaves(e) if z3.is_const(x) and x.decl().kind() == z3.Z3_OP_UNINTERPRETED)
             return False
@@ -408,6 +542,26 @@ class Prover:
             with Path(log).open("a", encoding="utf-8") as f:
                 f.write(json.dumps([a.sexpr()[:1500], b.sexpr()[:1500]]) + "\n")
         return False
+
+    def settle(self, e: z3.ExprRef, near: list[z3.BoolRef]) -> z3.ExprRef:
+        """The expression without the choices that the conditions decide: `c ? x : y` is x where c must hold. Outer choices first."""
+        key = (e.get_id(), *sorted(c.get_id() for c in near))
+        if key in self.settled:
+            return self.settled[key][1]
+        r, facts, open_ = e, [self.flat(c) for c in near], set()
+        for _ in range(12):
+            choice = next((x for x in parts_of(r, 1500) if z3.is_app_of(x, z3.Z3_OP_ITE) and x.get_id() not in open_), None) if len(parts_of(r, 1500)) <= 1500 else None
+            if choice is None:
+                break
+            c = self.flat(choice.arg(0))
+            if self.unsat(*facts, z3.Not(c), ms=PATH_MS):
+                r = z3.simplify(z3.substitute(r, (choice, choice.arg(1))))
+            elif self.unsat(*facts, c, ms=PATH_MS):
+                r = z3.simplify(z3.substitute(r, (choice, choice.arg(2))))
+            else:
+                open_.add(choice.get_id())
+        self.settled[key] = (e, r, near)        # all stay alive, so their numbers are not given to other expressions
+        return r
 
     def differ(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         """Whether some numbers that fulfil the conditions give two different values. Then no proof can exist."""
@@ -620,7 +774,40 @@ class Prover:
             else:
                 raise Unproven(f"address {text}")
             total = total - v * scale if sign == "-" else total + v * scale
-        return z3.simplify(total)
+        return self.known_address(z3.simplify(unshift(z3.simplify(total))))
+
+    def known_address(self, e: z3.BitVecRef) -> z3.BitVecRef:
+        """The address in the form in which it was seen first, on either side: 16 * (5 * x) and 80 * x become the same expression."""
+        root, off = split_address(e)
+        if root is None or root.num_args() == 0 or on_stack(root) or None in (f := self.fingerprint(root)):
+            return e
+        known = self.roots.setdefault(f, [])
+        for r in known:
+            if r.eq(root):
+                return e
+            if self.unsat(self.flat(self.plain(r)) != self.flat(self.plain(root)), ms=PATH_MS):
+                return z3.simplify(r + off)
+        known.append(root)
+        return e
+
+    @staticmethod
+    def write(mem: z3.ExprRef, addr: z3.BitVecRef, byte: z3.BitVecRef) -> z3.ExprRef:
+        """The memory after a write. Neighbouring writes are kept in the order of their addresses and an overwritten one is dropped,
+        so that both sides look the same when only the order of their writes differs."""
+        above = []
+        while z3.is_app_of(mem, z3.Z3_OP_STORE):
+            d = z3.simplify(mem.arg(1) - addr)
+            if not z3.is_bv_value(d) or d.as_signed_long() < 0:
+                break
+            if d.as_long():
+                above.append((mem.arg(1), mem.arg(2)))
+            mem = mem.arg(0)
+            if not d.as_long():
+                break
+        mem = z3.Store(mem, addr, byte)
+        for at, b in reversed(above):
+            mem = z3.Store(mem, at, b)
+        return mem
 
     def load(self, st: State, addr: z3.BitVecRef, n: int) -> z3.BitVecRef:
         if z3.is_bv_value(addr) and on_stack(addr):
@@ -637,8 +824,15 @@ class Prover:
         elif n == 4 and (t := [x for x in leaves(addr) if x.decl().name().startswith("sym .table")]):
             return self.fn("entry of " + t[0].decl().name().removeprefix("sym "), z3.BitVecSort(32), z3.simplify(addr - t[0]))
         else:
-            bs = [self.look(st.mem, z3.simplify(addr + i)) for i in range(n)]
+            # Read-only data does not change, so what was written before does not matter there, whatever the index is.
+            mem = READ_ONLY if self.fixed and self.in_fixed(addr) else st.mem
+            bs = [self.look(mem, z3.simplify(addr + i)) for i in range(n)]
         return z3.simplify(glue(bs))
+
+    def in_fixed(self, addr: z3.BitVecRef) -> bool:
+        """Whether the address is read-only data plus an index: C allows no other object to be reached from there."""
+        parts = addr.children() if z3.is_app_of(addr, z3.Z3_OP_BADD) else [addr]
+        return sum(z3.is_const(x) and x.decl().name().removeprefix("sym ") in self.fixed for x in parts) == 1 and not any(x.decl().name().startswith("sym ") and x.decl().name().removeprefix("sym ") not in self.fixed for x in parts if z3.is_const(x) and not z3.is_bv_value(x))
 
     def fixed_at(self, addr: z3.BitVecRef, n: int) -> z3.BitVecRef | None:
         root, off = split_address(addr)
@@ -662,10 +856,10 @@ class Prover:
             raise Unproven("indexed stack access")
         if on_stack(z3.simplify(v)):
             raise Unproven("stack address stored")
-        if st.linked and (maybe_local(addr) or (n >= 8 and maybe_local(v))):
+        if st.linked and maybe_local(addr):      # storing such a value is fine: it is the same local on both sides
             raise Unproven("access through an address read from a local")
         for i, b in enumerate(bs):
-            st.mem = z3.Store(st.mem, z3.simplify(addr + i), b)
+            st.mem = self.write(st.mem, z3.simplify(addr + i), b)
 
     def step(self, st: State, c: Insn) -> None:
         op, parts = c.op, list(c.parts)
@@ -1238,10 +1432,14 @@ class Prover:
                 linked = True
             elif o + d not in b.stack and first or not self.same(u, b.byte(o + d), pc):
                 raise Unproven("contents of a local buffer")
+        # A place of the lifted code that lies, seen from the shared local, where the original has the area below its frame, its saved registers
+        # or its return address belongs to no local of the original. The called function cannot write there through a pointer to a local.
+        own = {o for o in b.stack if o < 0 and (o - d < rsp + 0x20 or 0 <= o - d < 8 or o - d in saved_a) and not o - z3.simplify(b.regs["r_rsp"]).as_long() + BASE < 0x20}
+        saved_b |= {o + q for o, n in b.units.items() if all(o + r in own for r in range(n)) for q in range(n)}
         _count[0] += 1
         for s, delta, saved in ((a, 0, saved_a), (b, d, saved_b)):
             s.stack = {o: x for o, x in s.stack.items() if o >= 0 or o in saved}
-            s.units = {o: n for o, n in s.units.items() if o >= 0 or o in s.pushed}
+            s.units = {o: n for o, n in s.units.items() if o >= 0 or o in s.pushed or o in saved}
             s.shared = (_count[0], delta)
             s.linked = linked
 
@@ -1256,6 +1454,31 @@ class Prover:
         return on_stack(u) and u.as_long() < BASE and v.as_long() == u.as_long() + d
 
     def check_return(self, a: State, b: State, pc: list[z3.BoolRef]) -> None:
+        try:
+            self.unless_impossible(pc, lambda: self.compare_return(a, b, pc))
+        except Impossible:
+            pass
+
+    def unless_impossible(self, pc: list[z3.BoolRef], compare: Callable):
+        """What `compare` gives. Differences on a way that no input takes are none: then `Impossible` is raised."""
+        notes, self.notes = self.notes, []
+        try:
+            out, stop = compare(), None
+        except Unproven as e:
+            if time.time() > self.deadline or isinstance(e, SharedEarly):
+                raise
+            out, stop = None, e
+        finally:
+            found, self.notes = self.notes, notes
+        if (found or stop) and self.impossible(pc):
+            raise Impossible
+        for text in found:
+            self.problem(text)
+        if stop:
+            raise stop
+        return out
+
+    def compare_return(self, a: State, b: State, pc: list[z3.BoolRef]) -> None:
         if any(not z3.is_bv_value(r) or r.as_long() != BASE for r in (z3.simplify(s.regs["r_rsp"]) for s in (a, b))):
             self.problem("stack pointer at the return")
         if self.own.ret:
@@ -1347,8 +1570,16 @@ class Prover:
                     ok = u is not None and v is not None and self.same(self.low(u, w), self.low(v, w), pc)
                 if ok:
                     out.add(f)
+                elif w == 32 and k in ("eq", "ca", "cb"):       # a flag may be set in the lowest byte alone
+                    u, v = (z3.BitVecVal(z, 32) if isinstance(z, int) else self.low(x, 32) if x is not None else None for z, x in ((p, u), (q, v)))
+                    if u is not None and v is not None and self.low_byte(u, v, pc):
+                        out.add((k, p & 255 if k == "cb" else p, q & 255 if k == "ca" else q, 8))
             return out
         raise AssertionError
+
+    def low_byte(self, u: z3.BitVecRef, v: z3.BitVecRef, pc: list[z3.BoolRef]) -> bool:
+        u, v = z3.simplify(self.low(u, 8)), z3.simplify(self.low(v, 8))
+        return not has_junk(u) and not has_junk(v) and self.same(u, v, pc)
 
     def first_facts(self, pa: dict[tuple, z3.BitVecRef], pb: dict[tuple, z3.BitVecRef], pc: list[z3.BoolRef]) -> set:
         out = set()
@@ -1375,12 +1606,20 @@ class Prover:
                     out.add(("za", p, None, 64) if k == "ca" else ("zb", None, p, 64))
         # Values that are equal but written differently: try those that have no partner yet. A constant is no partner:
         # at the next arrival it may be another value, and then only the equality is left.
+        half = [[(p, v) for p, v in ps.items() if p[0] == "r" and has_junk(self.low(v, 32)) and not has_junk(z3.simplify(self.low(v, 8)))] for ps in (pa, pb)]
+        for p, u in half[0] or [(p, v) for p, v in pa.items() if p[0] == "r" and half[1] and not has_junk(self.low(v, 32))]:
+            for q, v in half[1] or [(q, v) for q, v in pb.items() if q[0] == "r" and not has_junk(self.low(v, 32))]:
+                if self.low_byte(u, v, pc):
+                    out.add(("eq", p, q, 8))
         ma, mb = {(f[1], f[3]) for f in out if f[0] == "eq"}, {(f[2], f[3]) for f in out if f[0] == "eq"}
         for p, u in pa.items():
             for q, v in pb.items():
                 for w in {64: (64, 32), 32: (32,), 128: (128,)}[u.size()]:
-                    if w <= v.size() and v.size() != 128 and (p, w) not in ma and (q, w) not in mb and not has_junk(self.low(u, w)) and not has_junk(self.low(v, w)):
+                    if w <= v.size() and v.size() != 128 and (p, w) not in ma and (q, w) not in mb:
                         lu, lv = self.low(u, w), self.low(v, w)
+                        if has_junk(lu) or has_junk(lv):        # a lost value in it: only the conditions can make both equal
+                            if p != q or has_old(lu) or has_old(lv) or lu.num_args() + lv.num_args() == 0 or len(parts_of(lu, 60)) + len(parts_of(lv, 60)) > 100:
+                                continue
                         if p != q and not self.may_equal(lu, lv):
                             continue
                         self.guessing = p != q
@@ -1440,10 +1679,30 @@ class Prover:
                         syms[r] = fresh("same*" if r in risky else "same", w)
                     return syms[r]
                 return None
+            def byte() -> z3.BitVecRef | None:
+                """Only the lowest byte is known: from the place itself or from one that is equal to it in that byte."""
+                if (side, p, 8) in const:
+                    return z3.BitVecVal(const[side, p, 8], 8)
+                if (side, p, 8) not in parent:
+                    return None
+                r = root((side, p, 8))
+                if r not in syms:
+                    group = [x for x in list(parent) if x[2] == 8 and root(x) == r]
+                    known = next((const[s, x, w] for s, x, _w in group for w in (8, 32) if (s, x, w) in const), None)
+                    if known is not None:
+                        return z3.BitVecVal(known & 255, 8)
+                    whole = next((syms[root((s, x, 32))] for s, x, _w in group if (s, x, 32) in parent and root((s, x, 32)) in syms), None)
+                    more = next((kept[s, x] for s, x, _w in group if (s, x) in kept), None)
+                    syms[r] = self.low(whole, 8) if whole is not None else self.low(more, 8) if more is not None and not has_junk(self.low(more, 8)) else fresh("same", 8)
+                return syms[r]
             full = part(size)
+            if size == 32 and full is None and (b8 := byte()) is not None:
+                return z3.simplify(z3.Concat(junk(24), b8))
             if size != 64:
                 return full if full is not None else junk(size)
             lo = part(32)
+            if lo is None and full is None and (b8 := byte()) is not None:
+                lo = z3.Concat(junk(24), b8)
             hi = z3.BitVecVal(0, 32) if (side, p) in zero else None
             if full is not None and lo is None and hi is None:
                 return full
@@ -1505,41 +1764,43 @@ class Prover:
         return out[0], out[1]
 
     def prove(self) -> None:
-        """Two attempts when there are loops: the second goes round every loop once first and also looks for sums and multiples."""
-        start, notes = time.time(), self.notes
-        budget = self.deadline - start
-        if not (self.heads[0] and self.heads[1]):
+        """Up to four attempts when there are loops. The first stops only at loops without a call, the next at every loop start.
+        Then both again: going round every loop once first and also looking for sums and multiples. The first one that works counts."""
+        budget, notes = self.deadline - time.time(), self.notes
+        whole = self.heads
+        few = tuple(loop_heads(c, self.pure | PURE | {"memset"}) for c in self.code)
+        if not (whole[0] and whole[1]):
             return self.attempt()
         own: list[str] = []
         stop: Unproven | None = None
-        if notes is not None:
-            self.notes = own
-        try:
-            self.attempt()
-        except Unproven as e:
-            stop = e
-        if stop is None and not own:
-            self.notes = notes
-            return None
-        self.peel, self.deadline, self.seen = True, time.time() + budget, {}
-        if notes is not None:
-            self.notes = []
-        try:
-            self.attempt()
-            good = not self.notes
-        except (Unproven, z3.Z3Exception, KeyError, RecursionError):
-            good = False
+        ways = [(h, peel) for peel in (False, True) for h in ((few, whole) if few != whole else (whole,))]
+        for k, (self.heads, self.peel) in enumerate(ways):
+            self.deadline, self.seen = time.time() + budget, {}
+            if notes is not None:
+                self.notes = []
+            try:
+                self.attempt()
+                if not self.notes:
+                    self.notes = notes
+                    return None
+            except Unproven as e:
+                stop = stop or e
+            except (z3.Z3Exception, KeyError, RecursionError):
+                if k == 0 and len(ways) == 1:
+                    raise
+            own += [x for x in self.notes or [] if k == 0]
         self.notes = notes
-        if good:
-            return None
         if notes is not None:
             notes += [x for x in own if x not in notes]
         if stop is not None:
             raise stop
+        if not own:
+            raise Unproven("no attempt came to the end")
         return None
 
     def attempt(self) -> None:
         self.peeled = set()
+        self.firsts: dict[tuple, dict[str, z3.BitVecRef]] = {}      # values at the first arrival at a loop
         try:
             self.walk(None)
         except SharedEarly as e:
@@ -1578,7 +1839,7 @@ class Prover:
                         self.check_return(s1, s2, pc)
                     elif kind == "call":
                         try:
-                            t1, t2, i3, j3 = self.check_call(i2, s1, j2, s2, pc)
+                            t1, t2, i3, j3 = self.unless_impossible(pc, lambda i2=i2, s1=s1, j2=j2, s2=s2, pc=pc: self.check_call(i2, s1, j2, s2, pc))
                         except Impossible:
                             continue
                         if len(work) > 200:
@@ -1589,6 +1850,8 @@ class Prover:
                             self.meet(("c", i3, j3), i3, j3, t1, t2, pc, known, work)
                     elif kind == "loop":
                         if not self.same(s1.mem, s2.mem, pc):
+                            if self.impossible(pc):
+                                continue
                             self.problem("memory at a loop")
                         self.meet(("l", i2, j2), i2, j2, s1, s2, pc, known, work)
 
@@ -1598,6 +1861,7 @@ class Prover:
                 raise Unproven("stack pointer")
         if self.peel and key not in self.peeled:
             self.peeled.add(key)
+            self.firsts[key] = self.place_values(a, b)
             work.append((i, j, a, b, pc))
             return
         # Where a register or a slot holds the address of a local on one way and something else on another, the ways stay apart (at most four).
@@ -1614,7 +1878,7 @@ class Prover:
             f = self.facts(a, b, pc, None)
             # (condition, the same about places instead of values)
             pairs = self.place_pairs(a, b)
-            conds = [(c, self.about_places(c, pairs)) for c in pc if len(parts_of(c, KEEP)) <= KEEP][-40:] + [(None, r) for r in self.relations(a, b)]
+            conds = [(c, self.about_places(c, pairs)) for c in pc if len(parts_of(c, KEEP)) <= KEEP][-40:] + [(None, r) for r in [*self.relations(a, b, pc), *self.steps(key[:3], a, b, pairs)]]
         else:
             if (a.shared is None) != (old[1].shared is None) or (b.shared and b.shared[1] != old[2].shared[1]):
                 raise SharedEarly(b.shared[1]) if b.shared and not old[2].shared else Unproven("local buffers with another layout")
@@ -1666,7 +1930,7 @@ class Prover:
         got = z3.substitute(c, *pairs) if pairs else c
         return got if pairs and all(z3.is_bv_value(x) or x.decl().name().startswith("place ") for x in leaves(got) if z3.is_bv(x) or z3.is_array(x)) else None
 
-    def relations(self, a: State, b: State) -> list[z3.BoolRef]:
+    def relations(self, a: State, b: State, pc: list[z3.BoolRef]) -> list[z3.BoolRef]:
         """How places follow from other places, as `place == expression of places`: the smaller of two, 8 times a counter, one byte replaced.
         Where several places hold a value now, each of them is tried, because later they may differ."""
         holders: dict[int, tuple[z3.BitVecRef, list[tuple[str, z3.BitVecRef]]]] = {}
@@ -1689,18 +1953,68 @@ class Prover:
                     holds(c, n, z3.Extract(end + c.size() - 1, end, x))
         out, seen = [], set()
         for n, v in values.items():
-            if not v.num_args() or v.get_id() in seen or on_stack(v) or not 2 <= len(parts_of(v, 40)) <= 40:
+            if not v.num_args() or (n[6], v.get_id()) in seen or on_stack(v) or not 2 <= len(parts_of(v, 400)) <= 400:
                 continue
-            seen.add(v.get_id())
+            seen.add((n[6], v.get_id()))
             inside = {x.get_id() for x in parts_of(v)}
-            use = {k: (u, [x for m, x in xs if m != n]) for k, (u, xs) in holders.items() if k in inside and k != v.get_id()}
+            # Places of the same side first: there the relation follows from the code of that side alone.
+            use = {k: (u, [(m, x) for m, x in sorted(xs, key=lambda q: q[0][6] != n[6]) if m != n]) for k, (u, xs) in holders.items() if k in inside and k != v.get_id()}
             use = {k: q for k, q in use.items() if q[1]}
-            choices = [{}] + [{k: x} for k, (_u, xs) in use.items() if z3.is_const(xs[0]) for x in xs[1:4]]
-            for chosen in choices[:6]:
-                body = self.about_places(v, [(u, chosen.get(k, xs[0])) for k, (u, xs) in use.items()])
-                if body is not None and not any(body.eq(o.arg(1)) for o in out):
+            # One place for a value and for its halves, or the guess is about two places that may part later.
+            others = dict.fromkeys(m for _u, xs in use.values() for m, _x in xs[1:4])
+            for chosen in (None, *list(others)[:6]):
+                body = self.about_places(v, [(u, next((x for m, x in xs if m == chosen), xs[0][1])) for u, xs in use.values()])
+                if body is not None and len(parts_of(body, 40)) <= 40 and not any(body.eq(o.arg(1)) for o in out):
                     out.append(z3.BitVec(n, v.size()) == body)
-        return out[:24] + (self.sums(values) if self.peel else [])
+        return out[:36] + (self.zero_marks(values, pc) + self.sums(values) if self.peel else [])
+
+    def zero_marks(self, values: dict[str, z3.BitVecRef], pc: list[z3.BoolRef]) -> list[z3.BoolRef]:
+        """Guesses for a place with one of two numbers in it: it says whether another place of the same side is 0. Checked at every arrival."""
+        out: list[z3.BoolRef] = []
+        for n, v in values.items():
+            bits = [x for x in (v.children() if z3.is_app_of(v, z3.Z3_OP_CONCAT) else [v]) if not z3.is_bv_value(x)]
+            if len(bits) != 1 or not z3.is_app_of(bits[0], z3.Z3_OP_ITE) or not all(z3.is_bv_value(x) for x in bits[0].children()[1:]) or has_junk(v):
+                continue
+            c = bits[0].arg(0)
+            yes, no = (z3.simplify(z3.substitute(v, (bits[0], x))) for x in bits[0].children()[1:])
+            for m, y in values.items():
+                if m == n or m[6] != n[6] or y.size() not in (32, 64) or not y.num_args() or on_stack(y) or has_junk(y):
+                    continue
+                for p, q in ((yes, no), (no, yes)):
+                    if self.unsat(*map(self.flat, self.relevant(pc, [v, y])), self.flat(c) != self.flat((y == 0) if p is yes else (y != 0)), ms=PATH_MS):
+                        g = z3.BitVec(n, v.size()) == z3.If(z3.BitVec(m, y.size()) == 0, p, q)
+                        self.guesses[g.get_id()] = g
+                        out.append(g)
+                        break
+        return out[:12]
+
+    def steps(self, key: tuple, a: State, b: State, pairs: list[tuple[z3.ExprRef, z3.ExprRef]]) -> list[z3.BoolRef]:
+        """Guesses for places that change by a fixed amount in every round: all of them follow from one, `x == x0 + k * (y - y0)`.
+        A counter that goes up on one side may be a pointer or go down on the other. All are checked at every arrival."""
+        was, moving = self.firsts.get(key, {}), []
+        for n, v in self.place_values(a, b).items():
+            if n not in was or was[n].size() != v.size() or v.size() not in (32, 64) or on_stack(v):
+                continue
+            for w in (64, 32) if v.size() == 64 else (32,):
+                old, new = self.low(was[n], w), self.low(z3.simplify(v), w)
+                d = z3.simplify(new - old)
+                if z3.is_bv_value(d) and d.as_long():
+                    x = z3.BitVec(n, v.size())
+                    start = old if z3.is_bv_value(old) else self.about_places(old, pairs)
+                    moving.append((n, w, d.as_signed_long(), x if w == v.size() else z3.Extract(w - 1, 0, x), old if start is None else start))
+                    break
+        out: list[z3.BoolRef] = []
+        for w in (64, 32):
+            here = [(n, d, x if x.size() == w else z3.Extract(31, 0, x), s if s.size() == w else z3.Extract(31, 0, s)) for n, v, d, x, s in moving if v >= w]
+            bases = sorted((q for q in here if q[0][6] == "a"), key=lambda q: (abs(q[1]), not z3.is_bv_value(q[3])))[:2]
+            for base in bases:
+                for n, d, x, s in here:
+                    if n == base[0] or d % base[1] or (w == 32 and any(m[0] == n and m[1] == 64 for m in moving) and any(m[0] == base[0] and m[1] == 64 for m in moving)):
+                        continue
+                    g = x == s + z3.BitVecVal(d // base[1], w) * (base[2] - base[3])
+                    self.guesses[g.get_id()] = g
+                    out.append(g)
+        return out[:40]
 
     def sums(self, values: dict[str, z3.BitVecRef]) -> list[z3.BoolRef]:
         """Guesses for places without an equal one on the other side: a multiple, a sum of two or a fixed distance. All are checked at every arrival."""
@@ -1780,6 +2094,7 @@ GIVES_NOTHING = frozenset(("free", "exit", "abort", "qsort"))
 GIVES_INT = frozenset(("snprintf", "sprintf", "printf", "fprintf", "vsnprintf", "memcmp", "strcmp", "strncmp", "fclose", "fseek", "fflush", "ferror", "feof", "fputc", "fgetc", "puts", "toupper", "tolower", "abs", "atoi"))
 PURE = frozenset(("htons", "htonl", "ntohs", "ntohl"))
 FILLED: dict[str, tuple[z3.ArrayRef, z3.BitVecRef, int, z3.BitVecRef]] = {}      # memory after a memset -> (memory before, address, length, byte)
+READ_ONLY = z3.Array("read-only", z3.BitVecSort(64), z3.BitVecSort(8))
 RETURNED = -7       # the place "after" a tail call
 
 
@@ -1792,6 +2107,8 @@ def signatures(repo: str) -> dict[tuple[str, str], Sig]:
             unit = m[1]
         elif m := re.match(r"([\w:]+\s*\*?)\s+(\w+)\((.*)\);$", ln):
             ps = [re.sub(r"\s*(?:/\*)?a\d+(?:\*/)?$", "", p.strip()).strip() for p in m[3].split(",") if p.strip()]
+            if ps[-1:] == ["..."]:      # any number of values: as many as a call passes, at most 12
+                ps = ps[:-1] + ["uint64_t"] * (13 - len(ps))
             out[unit, m[2]] = Sig(size(m[1].strip()), tuple(size(p) for p in ps))
     return out
 
@@ -2187,12 +2504,22 @@ def join(folder: Path) -> int:
     return 0
 
 
-def sample(count: int, offset: int, seconds: int, longest: int) -> int:
-    """`count` functions that are not proven yet, evenly over all sizes and repos, and what became of them. Updates survey.json."""
+def sample(count: int, offset: int, seconds: int, longest: int, only: str = "") -> int:
+    """`count` functions that are not proven yet, evenly over all sizes and repos, and what became of them. Updates survey.json.
+    `only`: these functions (names with commas between) instead, or the `count` smallest open ones for "smallest"."""
     d = json.loads((OUT / "survey.json").read_text())
     open_ = sorted((v[0], r, n) for r in d for n, v in d[r].items() if v[1] and v[0] <= longest)
     step = max(1, len(open_) // count)
     pick = open_[offset % step::step][:count]
+    if only == "smallest":
+        pick = [x for x in open_ if x[0]][offset:offset + count]
+    elif only:
+        same = {(r, n) for r in d for n, k in json.loads((OUT / r / "result.json").read_text()).items() if k in ("identical", "same_code")}
+        pick = sorted((v[0], r, n) for r in d for n, v in d[r].items() if n.split("::")[1] in only.split(","))
+        for _s, r, n in [x for x in pick if x[1:] in same]:
+            print(f"IDENTICAL {r} {n.split('::')[1]}")
+            del d[r][n]
+        pick = [x for x in pick if x[1:] not in same]
     start = time.time()
     with ProcessPoolExecutor(JOBS) as ex:
         got = list(ex.map(survey_builds, [(r, n, seconds) for _s, r, n in reversed(pick)]))
@@ -2306,6 +2633,25 @@ def self_test() -> int:
         ("write before or after memset", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov qword ptr [rcx], 0x7|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, qword ptr [rbx + 0x10]|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov qword ptr [rbx], 0x7|xor eax, eax|add rsp, 0x20|pop rbx|ret", True),
         ("memset over a write", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov qword ptr [rcx + 0x8], 0x7|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov qword ptr [rbx + 0x8], 0x7|mov rax, rbx|add rsp, 0x20|pop rbx|ret", False),
         ("memset too short", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0xc|xor edx, edx|mov r8d, 0x54|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", False),
+        ("shifted index", two, "mov eax, edx|lea rax, [rax + 8*rax]|mov qword ptr [rcx + 8*rax + 0x20], 0x0|mov eax, 0x1|ret", "mov eax, edx|shl rax, 0x3|lea rdx, [rax + 8*rax]|mov qword ptr [rcx + rdx + 0x20], 0x0|mov eax, 0x1|ret", True),
+        ("shifted index wrong", two, "mov eax, edx|lea rax, [rax + 8*rax]|mov qword ptr [rcx + 8*rax + 0x20], 0x0|mov eax, 0x1|ret", "mov eax, edx|shl rax, 0x4|lea rdx, [rax + 8*rax]|mov qword ptr [rcx + rdx + 0x20], 0x0|mov eax, 0x1|ret", False),
+        ("table index in two ways", two, "mov eax, edx|lea rax, [rax + 4*rax]|cmp dword ptr [rcx + 4*rax], 0x0|je L6|mov eax, 0x1|ret|xor eax, eax|ret", "mov eax, edx|shl rax, 0x2|mov r8, rax|add r8, rax|add r8, rax|add r8, rax|add r8, rax|cmp dword ptr [rcx + r8], 0x0|jne L11|xor eax, eax|ret|mov eax, 0x1|ret", True),
+        ("another table entry", two, "mov eax, edx|lea rax, [rax + 4*rax]|cmp dword ptr [rcx + 4*rax], 0x0|je L6|mov eax, 0x1|ret|xor eax, eax|ret", "mov eax, edx|shl rax, 0x2|mov r8, rax|add r8, rax|add r8, rax|add r8, rax|add r8, rax|cmp dword ptr [rcx + r8 + 0x4], 0x0|jne L11|xor eax, eax|ret|mov eax, 0x1|ret", False),
+        ("counter as pointer", ret64, "mov eax, 0x30|mov word ptr [rcx + 4*rax - 0x4], 0x0|mov word ptr [rcx + 4*rax], 0x0|add rax, 0x2|cmp rax, 0x14e|jne L1|ret", "lea rax, [rcx + 0xbc]|mov edx, 0x11e|mov word ptr [rax], 0x0|mov word ptr [rax + 0x4], 0x0|add rax, 0x8|add rdx, -0x2|jne L2|mov eax, 0x14e|ret", True),
+        ("counter as pointer, one round less", ret64, "mov eax, 0x30|mov word ptr [rcx + 4*rax - 0x4], 0x0|mov word ptr [rcx + 4*rax], 0x0|add rax, 0x2|cmp rax, 0x14e|jne L1|ret", "lea rax, [rcx + 0xbc]|mov edx, 0x11c|mov word ptr [rax], 0x0|mov word ptr [rax + 0x4], 0x0|add rax, 0x8|add rdx, -0x2|jne L2|mov eax, 0x14e|ret", False),
+        ("counter as pointer, other place", ret64, "mov eax, 0x30|mov word ptr [rcx + 4*rax - 0x4], 0x0|mov word ptr [rcx + 4*rax], 0x0|add rax, 0x2|cmp rax, 0x14e|jne L1|ret", "lea rax, [rcx + 0xc0]|mov edx, 0x11e|mov word ptr [rax], 0x0|mov word ptr [rax + 0x4], 0x0|add rax, 0x8|add rdx, -0x2|jne L2|mov eax, 0x14e|ret", False),
+        ("tests in another order behind writes", two, "mov dword ptr [rcx], 0x1|mov dword ptr [rcx + 0x4], 0x2|movzx eax, byte ptr [rdx]|cmp eax, 0x7|je L8|cmp eax, 0x9|je L10|xor eax, eax|ret|mov eax, 0x1|ret|mov eax, 0x2|ret",
+         "mov dword ptr [rcx + 0x4], 0x2|mov dword ptr [rcx], 0x1|movzx eax, byte ptr [rdx]|cmp eax, 0x9|je L8|cmp eax, 0x7|je L10|xor eax, eax|ret|mov eax, 0x2|ret|mov eax, 0x1|ret", True),
+        ("tests in another order, one write missing", two, "mov dword ptr [rcx], 0x1|mov dword ptr [rcx + 0x4], 0x2|movzx eax, byte ptr [rdx]|cmp eax, 0x7|je L8|cmp eax, 0x9|je L10|xor eax, eax|ret|mov eax, 0x1|ret|mov eax, 0x2|ret",
+         "movzx eax, byte ptr [rdx]|mov dword ptr [rcx + 0x4], 0x2|mov dword ptr [rcx], 0x1|cmp eax, 0x9|je L8|cmp eax, 0x7|je L10|xor eax, eax|ret|mov eax, 0x2|ret|mov eax, 0x1|ret", False),
+        ("kept in a place that no local of the original has", two, "push rbx|sub rsp, 0x30|mov rbx, rcx|lea rcx, [rsp + 0x20]|call extern   ; g|mov rax, rbx|add rsp, 0x30|pop rbx|ret",
+         "sub rsp, 0x58|mov qword ptr [rsp + 0x20], rcx|lea rcx, [rsp + 0x40]|call extern   ; g|mov rax, qword ptr [rsp + 0x20]|add rsp, 0x58|ret", True),
+        ("kept in a place that the called function may write", two, "push rbx|sub rsp, 0x30|mov rbx, rcx|lea rcx, [rsp + 0x20]|call extern   ; g|mov rax, rbx|add rsp, 0x30|pop rbx|ret",
+         "sub rsp, 0x58|mov qword ptr [rsp + 0x48], rcx|lea rcx, [rsp + 0x40]|call extern   ; g|mov rax, qword ptr [rsp + 0x48]|add rsp, 0x58|ret", False),
+        ("not above, the other way round", two, "xor eax, eax|cmp rcx, rdx|setbe al|ret", "xor eax, eax|cmp rdx, rcx|setae al|ret", True),
+        ("not above against below", two, "xor eax, eax|cmp rcx, rdx|setbe al|ret", "xor eax, eax|cmp rdx, rcx|seta al|ret", False),
+        ("flag in the lowest byte only", two, "push rbx|sub rsp, 0x20|test rcx, rcx|je L6|mov bl, 0x1|jmp L7|xor ebx, ebx|call extern   ; f|movzx eax, bl|add rsp, 0x20|pop rbx|ret", "push rsi|sub rsp, 0x20|test rcx, rcx|je L6|mov sil, 0x1|jmp L7|xor esi, esi|call extern   ; f|movzx eax, sil|add rsp, 0x20|pop rsi|ret", True),
+        ("flag in the lowest byte, read as a whole", two, "push rbx|sub rsp, 0x20|test rcx, rcx|je L6|mov bl, 0x1|jmp L7|xor ebx, ebx|call extern   ; f|movzx eax, bl|add rsp, 0x20|pop rbx|ret", "push rsi|sub rsp, 0x20|test rcx, rcx|je L6|mov sil, 0x1|jmp L7|xor esi, esi|call extern   ; f|mov eax, esi|add rsp, 0x20|pop rsi|ret", False),
         ("bool in al wrong", Sig(4, (8,)), "test rcx, rcx|sete al|ret", "xor eax, eax|test rcx, rcx|setne al|ret", False),
         ("whole result needed", Sig(4, (8,)), "xor eax, eax|test rcx, rcx|sete al|ret", "test rcx, rcx|sete al|ret", False),
         ("write before another function", two, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov ecx, edx|mov dword ptr [rbx], 0x1|call extern   ; f|add rsp, 0x20|pop rbx|ret",
@@ -2391,6 +2737,7 @@ if __name__ == "__main__":
     ap.add_argument("--survey", action="store_true", help="all problems of all functions, in one run")
     ap.add_argument("--left", action="store_true", help="like --survey, but only what the last survey could not prove (same listings)")
     ap.add_argument("--sample", type=int, default=0, metavar="N", help="try N functions that are not proven yet")
+    ap.add_argument("--only", default="", metavar="NAMES", help="these functions, or `smallest` with --sample N for the N smallest open ones")
     ap.add_argument("--offset", type=int, default=0, help="another sample")
     ap.add_argument("--part", default="", metavar="K/N", help="only part K of N of a survey, written to partK.json")
     ap.add_argument("--join", default="", metavar="FOLDER", help="put the parts together and count")
@@ -2400,8 +2747,8 @@ if __name__ == "__main__":
         raise SystemExit(self_test())
     if args.join:
         raise SystemExit(join(Path(args.join)))
-    if args.sample:
-        raise SystemExit(sample(args.sample, args.offset, args.seconds, args.longest))
+    if args.sample or args.only:
+        raise SystemExit(sample(args.sample or 5, args.offset, args.seconds, args.longest, args.only))
     if args.survey or args.left:
         raise SystemExit(survey(args.repos.split(","), args.seconds, args.longest, args.left, args.part))
     for name in filter(None, args.repos.split(",")):

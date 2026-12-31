@@ -30,7 +30,7 @@ from pathlib import Path
 
 import det_lifter as dl
 from build_oss_bench import FUNC_HDR_RE, INSN_RE, RELOC_RE
-from readable_lift.coff_data import jump_tables
+from readable_lift.coff_data import jump_tables, read_only_symbols
 from repo_diff import CMP, OPT, ROOT, WORKERS, _sh, gentle, unit_names
 
 OUT = ROOT / "out" / "oss_bench" / "match_check"
@@ -61,7 +61,8 @@ def listings(obj: Path) -> dict[str, Listing]:
     out: dict[str, Listing] = {}
     tables = jump_tables(obj)
     for name, rows in raw.items():
-        while rows and re.match(r"(nop|int3|cs nop|data16)", rows[-1][1]):   # padding behind the function
+        targets = {int(rows[0][0], 16) + t for (n, _o), to in tables.items() if n == name for t in to} if rows else set()
+        while rows and re.match(r"(nop|int3|cs nop|data16)", rows[-1][1]) and int(rows[-1][0], 16) not in targets:   # padding behind the function
             rows.pop()
         at = {int(a, 16): i for i, (a, _t, _r) in enumerate(rows)}
         done: Listing = []
@@ -193,6 +194,14 @@ def self_test() -> int:
         assert compare(base["f"], build("d", call="third")["f"]) == "different"      # another callee is no match
         assert compare(base["shift"], build("e", ret="b - a")["shift"]) == "same_opcodes"
         assert compare(base["shift"], build("g", ret="a / b")["shift"]) == "different"
+        # A switch whose impossible case leads behind the last instruction still has all its targets; a table of numbers is read-only, also next to one of addresses.
+        (Path(d) / "s.cpp").write_text("""extern "C" int g(int); extern "C" const long long numbers[4] = {5, 6, 7, 1LL << 40}; extern "C" const char *const names[2] = {"a", "b"};
+extern "C" int f(int x) { switch (x) { case 0: return g(1); case 1: g(2); return 7; case 2: return g(3) + 1; case 3: return g(9) * 3; case 5: g(8); g(4); return 1; default: __builtin_unreachable(); } }""", encoding="utf-8")
+        assert _sh(["clang++", "-O2", "-w", "-c", str(Path(d) / "s.cpp"), "-o", str(Path(d) / "s.obj")], dict(os.environ)).returncode == 0
+        switch = listings(Path(d) / "s.obj")["f"]
+        assert any(s.startswith(".table ") for _i, s in switch), switch
+        known = read_only_symbols(Path(d) / "s.obj")
+        assert "numbers" in known and "names" not in known, known
     assert compare([("lea rax, [rip]", ".rdata")], [("lea rax, [rip]", ".rdata")]) == "same_code"
     assert short("?adler32_z@tu_zlib_adler32@repo_zlib@ssere@@YA_K_K00@Z") == "adler32_z" and short("memcpy") == "memcpy"
     print("MATCH_CHECK_SELF_TEST: PASS")

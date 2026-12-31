@@ -85,7 +85,7 @@ uint32_t gzseek(uint64_t a1, uint32_t a2, uint32_t a3);
 uint64_t gzseek64(uint64_t a1, uint64_t a2, uint32_t a3);
 uint32_t gztell(uint64_t a1);
 uint64_t gztell64(uint64_t a1);
-uint32_t snprintf(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8, uint64_t a9, uint64_t a10, uint64_t a11, uint64_t a12);
+uint32_t snprintf(uint64_t a1, uint64_t a2, uint64_t a3, ...);
 } // namespace ssere::repo_zlib::tu_zlib_gzlib
 
 namespace ssere::repo_zlib::tu_zlib_gzread {
@@ -115,7 +115,7 @@ uint32_t gz_zero(uint64_t a1);
 uint32_t gzclose_w(uint64_t a1);
 uint32_t gzflush(uint64_t a1, uint32_t a2);
 uint64_t gzfwrite(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
-uint32_t gzprintf(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8, uint64_t a9, uint64_t a10, uint64_t a11, uint64_t a12);
+uint32_t gzprintf(uint64_t a1, uint64_t a2, ...);
 uint32_t gzputc(uint64_t a1, uint32_t a2);
 uint32_t gzputs(uint64_t a1, uint64_t a2);
 uint32_t gzsetparams(uint64_t a1, uint32_t a2, uint32_t a3);

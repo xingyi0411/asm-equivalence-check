@@ -37,6 +37,10 @@ inline XmmReg xmm_load128(uint64_t addr) noexcept {
 inline XmmReg xmm_const64(uint64_t lo, uint64_t hi) noexcept {
     XmmReg r{}; r.set64(lo, hi); return r;
 }
+template <typename F, int... I>
+inline void each_lane_of(F f, std::integer_sequence<int, I...>) noexcept { (f(I), ...); }
+template <int N, typename F>
+inline void each_lane(F f) noexcept { each_lane_of(f, std::make_integer_sequence<int, N>{}); }   // f(0), f(1), ... written out: one instruction must not become a loop
 inline XmmReg xmm_from_f32(float v) noexcept {
     XmmReg r{}; r.set_f32(0, v); return r;
 }
@@ -74,10 +78,10 @@ template <typename T> inline XmmReg xmm_div(const XmmReg& a, const XmmReg& b) no
 }
 template <typename T> inline XmmReg xmm_minmax(const XmmReg& a, const XmmReg& b, bool is_max) noexcept {
     XmmReg r{}; constexpr int N = 16 / static_cast<int>(sizeof(T));
-    for (int i = 0; i < N; ++i) {
+    each_lane<N>([&](int i) {
         T av = a.lane<T>(i), bv = b.lane<T>(i);
         r.set_lane<T>(i, is_max ? ((av > bv) ? av : bv) : ((av < bv) ? av : bv));
-    }
+    });
     return r;
 }
 template <typename T> inline XmmReg xmm_shl(const XmmReg& a, uint64_t c) noexcept {
@@ -92,12 +96,12 @@ template <typename T> inline XmmReg xmm_sar(const XmmReg& a, uint64_t c) noexcep
     using UT = typename std::make_unsigned<T>::type;
     XmmReg r{}; constexpr int N = 16 / static_cast<int>(sizeof(T)); constexpr uint64_t B = sizeof(T) * 8U;
     uint64_t sc = (c >= B) ? (B - 1U) : c;
-    for (int i = 0; i < N; ++i) {
+    each_lane<N>([&](int i) {
         UT uv = static_cast<UT>(a.lane<T>(i));
-        if (sc == 0U) { r.set_lane<T>(i, static_cast<T>(uv)); continue; }
+        if (sc == 0U) { r.set_lane<T>(i, static_cast<T>(uv)); return; }
         UT fill = ((uv >> (B - 1U)) != 0U) ? static_cast<UT>(~UT(0) << (B - sc)) : UT(0);
         r.set_lane<T>(i, static_cast<T>((uv >> sc) | fill));
-    }
+    });
     return r;
 }
 inline float f32_from_bits(uint32_t b) noexcept {
@@ -157,22 +161,22 @@ inline bool xmm_ucomi(FT a, FT b, int mode) noexcept {
 }
 inline XmmReg xmm_pshufd(const XmmReg& b, unsigned imm) noexcept {
     XmmReg r{};
-    for (int i = 0; i < 4; ++i) r.set_lane<uint32_t>(i, b.lane<uint32_t>((imm >> (i * 2)) & 3));
+    each_lane<4>([&](int i) { r.set_lane<uint32_t>(i, b.lane<uint32_t>((imm >> (i * 2)) & 3)); });
     return r;
 }
 inline XmmReg xmm_pshuflw(const XmmReg& b, unsigned imm) noexcept {
     XmmReg r = b;
-    for (int i = 0; i < 4; ++i) r.set_lane<uint16_t>(i, b.lane<uint16_t>((imm >> (i * 2)) & 3));
+    each_lane<4>([&](int i) { r.set_lane<uint16_t>(i, b.lane<uint16_t>((imm >> (i * 2)) & 3)); });
     return r;
 }
 inline XmmReg xmm_pshufhw(const XmmReg& b, unsigned imm) noexcept {
     XmmReg r = b;
-    for (int i = 0; i < 4; ++i) r.set_lane<uint16_t>(4 + i, b.lane<uint16_t>(4 + ((imm >> (i * 2)) & 3)));
+    each_lane<4>([&](int i) { r.set_lane<uint16_t>(4 + i, b.lane<uint16_t>(4 + ((imm >> (i * 2)) & 3))); });
     return r;
 }
 template <typename T> inline XmmReg xmm_unpck(const XmmReg& a, const XmmReg& b, bool high) noexcept {
     XmmReg r{}; constexpr int N = 16 / static_cast<int>(sizeof(T)); int base = high ? (N / 2) : 0;
-    for (int i = 0; i < N / 2; ++i) { r.set_lane<T>(i * 2, a.lane<T>(base + i)); r.set_lane<T>(i * 2 + 1, b.lane<T>(base + i)); }
+    each_lane<N / 2>([&](int i) { r.set_lane<T>(i * 2, a.lane<T>(base + i)); r.set_lane<T>(i * 2 + 1, b.lane<T>(base + i)); });
     return r;
 }
 template <typename T> inline XmmReg xmm_cmp(const XmmReg& a, const XmmReg& b, int mode, bool scalar_only = false) noexcept {
@@ -217,14 +221,14 @@ inline int32_t xmm_pmovmskb(const XmmReg& b) noexcept {
 #if defined(__SSE2__)
     return __builtin_ia32_pmovmskb128(reinterpret_cast<Vec<char>>(b.v));
 #endif
-    int32_t m = 0; for (int i = 0; i < 16; ++i) if (b.u8[i] & 0x80U) m |= (1 << i); return m;
+    int32_t m = 0; each_lane<16>([&](int i) { if (b.u8[i] & 0x80U) m |= (1 << i); }); return m;
 }
 inline int32_t xmm_movmskpd(const XmmReg& b) noexcept {
     return ((b.lane<uint64_t>(0) >> 63) & 1U) | (((b.lane<uint64_t>(1) >> 63) & 1U) << 1);
 }
 inline int32_t xmm_movmskps(const XmmReg& b) noexcept {
     int32_t m = 0;
-    for (int i = 0; i < 4; ++i) if (b.lane<uint32_t>(i) & 0x80000000U) m |= (1 << i);
+    each_lane<4>([&](int i) { if (b.lane<uint32_t>(i) & 0x80000000U) m |= (1 << i); });
     return m;
 }
 template <typename Dst, typename Src> inline Dst sat_cast(Src v) noexcept {
@@ -233,44 +237,44 @@ template <typename Dst, typename Src> inline Dst sat_cast(Src v) noexcept {
     return static_cast<Dst>(v);
 }
 inline XmmReg xmm_pack_i32_i16(const XmmReg& a, const XmmReg& b) noexcept {
-    XmmReg r{}; for (int i = 0; i < 4; ++i) { r.set_lane<int16_t>(i, sat_cast<int16_t>(a.lane<int32_t>(i))); r.set_lane<int16_t>(4 + i, sat_cast<int16_t>(b.lane<int32_t>(i))); } return r;
+    XmmReg r{}; each_lane<4>([&](int i) { r.set_lane<int16_t>(i, sat_cast<int16_t>(a.lane<int32_t>(i))); r.set_lane<int16_t>(4 + i, sat_cast<int16_t>(b.lane<int32_t>(i))); }); return r;
 }
 inline XmmReg xmm_pack_i16_i8(const XmmReg& a, const XmmReg& b) noexcept {
-    XmmReg r{}; for (int i = 0; i < 8; ++i) { r.set_lane<int8_t>(i, sat_cast<int8_t>(a.lane<int16_t>(i))); r.set_lane<int8_t>(8 + i, sat_cast<int8_t>(b.lane<int16_t>(i))); } return r;
+    XmmReg r{}; each_lane<8>([&](int i) { r.set_lane<int8_t>(i, sat_cast<int8_t>(a.lane<int16_t>(i))); r.set_lane<int8_t>(8 + i, sat_cast<int8_t>(b.lane<int16_t>(i))); }); return r;
 }
 inline XmmReg xmm_pack_i16_u8(const XmmReg& a, const XmmReg& b) noexcept {
-    XmmReg r{}; for (int i = 0; i < 8; ++i) { r.set_lane<uint8_t>(i, sat_cast<uint8_t>(a.lane<int16_t>(i))); r.set_lane<uint8_t>(8 + i, sat_cast<uint8_t>(b.lane<int16_t>(i))); } return r;
+    XmmReg r{}; each_lane<8>([&](int i) { r.set_lane<uint8_t>(i, sat_cast<uint8_t>(a.lane<int16_t>(i))); r.set_lane<uint8_t>(8 + i, sat_cast<uint8_t>(b.lane<int16_t>(i))); }); return r;
 }
 inline XmmReg xmm_psadbw(const XmmReg& a, const XmmReg& b) noexcept {
     XmmReg r{}; uint16_t s0 = 0, s1 = 0;
-    for (int i = 0; i < 8; ++i) { int d = static_cast<int>(a.u8[i]) - static_cast<int>(b.u8[i]); s0 = static_cast<uint16_t>(s0 + (d < 0 ? -d : d)); }
+    each_lane<8>([&](int i) { int d = static_cast<int>(a.u8[i]) - static_cast<int>(b.u8[i]); s0 = static_cast<uint16_t>(s0 + (d < 0 ? -d : d)); });
     for (int i = 8; i < 16; ++i) { int d = static_cast<int>(a.u8[i]) - static_cast<int>(b.u8[i]); s1 = static_cast<uint16_t>(s1 + (d < 0 ? -d : d)); }
     r.set_lane<uint64_t>(0, s0); r.set_lane<uint64_t>(1, s1); return r;
 }
 template <typename T> inline XmmReg xmm_add_sat_u(const XmmReg& a, const XmmReg& b, bool is_sub) noexcept {
     XmmReg r{}; constexpr int N = 16 / static_cast<int>(sizeof(T)); constexpr T MX = std::numeric_limits<T>::max();
-    for (int i = 0; i < N; ++i) {
+    each_lane<N>([&](int i) {
         T av = a.lane<T>(i), bv = b.lane<T>(i);
         r.set_lane<T>(i, is_sub ? ((av > bv) ? static_cast<T>(av - bv) : T(0)) : ((bv > static_cast<T>(MX - av)) ? MX : static_cast<T>(av + bv)));
-    }
+    });
     return r;
 }
 inline XmmReg xmm_pmaddwd(const XmmReg& a, const XmmReg& b) noexcept {
     XmmReg r{};
-    for (int i = 0; i < 4; ++i) {
+    each_lane<4>([&](int i) {
         int32_t p0 = static_cast<int32_t>(a.lane<int16_t>(2 * i)) * static_cast<int32_t>(b.lane<int16_t>(2 * i));
         int32_t p1 = static_cast<int32_t>(a.lane<int16_t>(2 * i + 1)) * static_cast<int32_t>(b.lane<int16_t>(2 * i + 1));
         r.set_lane<int32_t>(i, static_cast<int32_t>(static_cast<uint32_t>(p0) + static_cast<uint32_t>(p1)));
-    }
+    });
     return r;
 }
 inline XmmReg xmm_pmaddubsw(const XmmReg& a, const XmmReg& b) noexcept {
     XmmReg r{};
-    for (int i = 0; i < 8; ++i) {
+    each_lane<8>([&](int i) {
         int32_t p0 = static_cast<int32_t>(a.u8[2 * i]) * static_cast<int32_t>(b.lane<int8_t>(2 * i));
         int32_t p1 = static_cast<int32_t>(a.u8[2 * i + 1]) * static_cast<int32_t>(b.lane<int8_t>(2 * i + 1));
         r.set_lane<int16_t>(i, sat_cast<int16_t>(p0 + p1));
-    }
+    });
     return r;
 }
 """

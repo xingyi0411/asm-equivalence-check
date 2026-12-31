@@ -257,50 +257,41 @@
 256: movsd xmm1, qword ptr [rip]   ; __real@43f0000000000000
 257: ucomisd xmm1, xmm0
 258: jbe L16
-259: mov rax, rcx
-260: shr rax, 0x20
-261: mov edx, 0x43300000
-262: movd xmm2, edx
-263: movd xmm1, ecx
-264: punpckldq xmm1, xmm2
-265: mov edx, 0x45300000
-266: movd xmm2, edx
-267: movd xmm3, eax
-268: punpckldq xmm3, xmm2
-269: punpcklqdq xmm1, xmm3
-270: addpd xmm1, xmmword ptr [rip]   ; __xmm@c530000000000000c330000000000000
-271: movsd xmm2, qword ptr [rip]   ; __real@c3e0000000000000
-272: movapd xmm3, xmm0
-273: addsd xmm3, xmm2
-274: movsd xmm4, qword ptr [rip]   ; __real@43e0000000000000
-275: ucomisd xmm3, xmm4
-276: cvttsd2si rax, xmm3
-277: movabs rdx, -0x8000000000000000
-278: cmovae rax, rdx
-279: ucomisd xmm2, xmm3
-280: cmova rax, rdx
-281: movapd xmm2, xmm1
-282: cvttsd2si r8, xmm0
-283: unpckhpd xmm2, xmm1
-284: mov r9, r8
-285: sar r9, 0x3f
-286: and r9, rax
-287: mov r10, r8
-288: and r10, -0x100
-289: ucomisd xmm0, xmm4
-290: cmovae r9, rax
-291: cmovae r8, rdx
-292: addsd xmm2, xmm1
-293: cmovae r10, rdx
-294: or r8, r9
-295: cmp rcx, r8
-296: sete al
-297: ucomisd xmm2, xmm2
-298: setnp cl
-299: ucomisd xmm2, xmm0
-300: sete dl
-301: and dl, cl
-302: and dl, al
-303: movzx eax, dl
-304: or rax, r10
-305: jmp L16
+259: movq xmm1, rcx
+260: punpckldq xmm1, xmmword ptr [rip]   ; __xmm@00000000000000004530000043300000
+261: addpd xmm1, xmmword ptr [rip]   ; __xmm@c530000000000000c330000000000000
+262: movsd xmm2, qword ptr [rip]   ; __real@c3e0000000000000
+263: movapd xmm3, xmm0
+264: addsd xmm3, xmm2
+265: movsd xmm4, qword ptr [rip]   ; __real@43e0000000000000
+266: ucomisd xmm3, xmm4
+267: cvttsd2si rax, xmm3
+268: movabs rdx, -0x8000000000000000
+269: cmovae rax, rdx
+270: ucomisd xmm2, xmm3
+271: cmova rax, rdx
+272: movapd xmm2, xmm1
+273: cvttsd2si r8, xmm0
+274: unpckhpd xmm2, xmm1
+275: mov r9, r8
+276: sar r9, 0x3f
+277: and r9, rax
+278: mov r10, r8
+279: and r10, -0x100
+280: ucomisd xmm0, xmm4
+281: cmovae r9, rax
+282: cmovae r8, rdx
+283: addsd xmm2, xmm1
+284: cmovae r10, rdx
+285: or r8, r9
+286: cmp rcx, r8
+287: sete al
+288: ucomisd xmm2, xmm2
+289: setnp cl
+290: ucomisd xmm2, xmm0
+291: sete dl
+292: and dl, cl
+293: and dl, al
+294: movzx eax, dl
+295: or rax, r10
+296: jmp L16

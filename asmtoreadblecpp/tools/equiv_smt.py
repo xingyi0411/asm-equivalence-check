@@ -78,6 +78,18 @@ def _parity_even(val8: z3.BitVecRef) -> z3.BoolRef:
     return p == _bv(0, 1)
 
 
+def _compared(cf: z3.BoolRef, zf: z3.BoolRef) -> tuple[z3.BitVecRef, z3.BitVecRef] | None:
+    """The two values of the `cmp` or `sub` that set both flags."""
+    if z3.is_not(cf) and z3.is_app_of(cf.arg(0), z3.Z3_OP_ULEQ):       # simplified: not b <= a
+        a, b = cf.arg(0).arg(1), cf.arg(0).arg(0)
+    elif z3.is_app_of(cf, z3.Z3_OP_ULT):
+        a, b = cf.arg(0), cf.arg(1)
+    else:
+        return None
+    zf = z3.simplify(zf)
+    return (a, b) if zf.eq(z3.simplify(a == b)) or zf.eq(z3.simplify(b == a)) or zf.eq(z3.simplify(a - b == 0)) else None
+
+
 def _eval_cc_flags(cc: str, f: dict[str, z3.BoolRef]) -> z3.BoolRef:
     cf, zf, sf, of, pf = f["cf"], f["zf"], f["sf"], f["of"], f["pf"]
     c = cc.lower()
@@ -85,8 +97,10 @@ def _eval_cc_flags(cc: str, f: dict[str, z3.BoolRef]) -> z3.BoolRef:
     if c in ("ne", "nz"): return z3.Not(zf)
     if c in ("b", "c", "nae"): return cf
     if c in ("ae", "nb", "nc"): return z3.Not(cf)
-    if c in ("be", "na"): return z3.Or(cf, zf)
-    if c in ("a", "nbe"): return z3.And(z3.Not(cf), z3.Not(zf))
+    if c in ("be", "na", "a", "nbe"):
+        ab = _compared(cf, zf)      # one form for both orders of the operands: a <= b, not (a < b or a == b)
+        below = z3.ULE(*ab) if ab else z3.Or(cf, zf)
+        return below if c in ("be", "na") else z3.Not(below)
     if c == "s": return sf
     if c == "ns": return z3.Not(sf)
     if c == "o": return of

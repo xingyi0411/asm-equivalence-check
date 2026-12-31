@@ -1,39 +1,34 @@
 0: push rsi
 1: push rdi
 2: push rbx
-3: sub rsp, 0x60
+3: sub rsp, 0x20
 4: test ecx, ecx
-5: js L33
+5: js L28
 6: mov rsi, rdx
 7: mov ebx, ecx
 8: mov ecx, 0x13
 9: call extern   ; malloc
 10: test rax, rax
-11: je L33
+11: je L28
 12: mov rdi, rax
 13: mov ebx, ebx
-14: xorps xmm0, xmm0
-15: movups xmmword ptr [rsp + 0x50], xmm0
-16: movups xmmword ptr [rsp + 0x40], xmm0
-17: movups xmmword ptr [rsp + 0x30], xmm0
-18: movups xmmword ptr [rsp + 0x20], xmm0
-19: lea r8, [rip]   ; ??_C@_07EBNKNFJN@?$DMfd?3?$CFd?$DO?$AA@
-20: mov edx, 0x13
-21: mov rcx, rax
-22: mov r9, rbx
-23: call extern   ; snprintf
+14: lea r8, [rip]   ; ??_C@_07EBNKNFJN@?$DMfd?3?$CFd?$DO?$AA@
+15: mov edx, 0x13
+16: mov rcx, rax
+17: mov r9, rbx
+18: call extern   ; snprintf
+19: mov rcx, rdi
+20: mov rdx, rbx
+21: mov r8, rsi
+22: call extern   ; gz_open
+23: mov rsi, rax
 24: mov rcx, rdi
-25: mov rdx, rbx
-26: mov r8, rsi
-27: call extern   ; gz_open
-28: mov rsi, rax
-29: mov rcx, rdi
-30: call extern   ; free
-31: mov rax, rsi
-32: jmp L34
-33: xor eax, eax
-34: add rsp, 0x60
-35: pop rbx
-36: pop rdi
-37: pop rsi
-38: ret
+25: call extern   ; free
+26: mov rax, rsi
+27: jmp L29
+28: xor eax, eax
+29: add rsp, 0x20
+30: pop rbx
+31: pop rdi
+32: pop rsi
+33: ret
