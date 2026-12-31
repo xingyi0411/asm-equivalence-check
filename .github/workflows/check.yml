@@ -28,6 +28,9 @@ jobs:
         env:
           ASM_EQUIV_JOBS: "4"
           ASM_EQUIV_PATIENCE: ${{ inputs.patience }}
+      - run: python asmtoreadblecpp/tools/asm_equiv.py --mutants part${{ matrix.k }}.json
+        env:
+          ASM_EQUIV_JOBS: "4"
       - uses: actions/upload-artifact@v4
         with:
           name: part${{ matrix.k }}
