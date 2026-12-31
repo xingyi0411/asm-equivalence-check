@@ -1,5 +1,13 @@
 name: check
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: time for one function
+        default: "8"
+      patience:
+        description: factor for the time of one question
+        default: "1"
 permissions:
   contents: read
 jobs:
@@ -16,9 +24,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install z3-solver==5.5.0
-      - run: python asmtoreadblecpp/tools/asm_equiv.py --survey --repos xxHash,enet,zlib,lz4,yyjson --seconds 8 --longest 1500 --part ${{ matrix.k }}/20
+      - run: python asmtoreadblecpp/tools/asm_equiv.py --survey --repos xxHash,enet,zlib,lz4,yyjson --seconds ${{ inputs.seconds }} --longest 3000 --part ${{ matrix.k }}/20
         env:
           ASM_EQUIV_JOBS: "4"
+          ASM_EQUIV_PATIENCE: ${{ inputs.patience }}
       - uses: actions/upload-artifact@v4
         with:
           name: part${{ matrix.k }}

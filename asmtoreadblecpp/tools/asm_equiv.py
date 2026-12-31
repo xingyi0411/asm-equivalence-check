@@ -54,9 +54,10 @@ INT_ARGS = {"memset": {2}, "memchr": {2}}   # arguments of imports that are only
 # Number of register arguments of more C library functions, only to see what a function reads.
 LIBRARY = {"_errno": 0, "strerror": 1, "write": 3, "_write": 3, "read": 3, "_read": 3, "close": 1, "_close": 1, "_lseeki64": 3, "lseek": 3, "_strdup": 1, "abort": 0, "clock": 0}
 FIRST_ARG = frozenset({"memcpy", "memmove", "memset"})   # these return their first argument
-SOLVER_MS = 400
+PATIENCE = int(os.environ.get("ASM_EQUIV_PATIENCE", "1"))     # factor for the time of one question
+SOLVER_MS = 400 * PATIENCE
 JOBS = int(os.environ.get("ASM_EQUIV_JOBS", "6"))     # processes at the same time, all with low priority
-PATH_MS = 150         # for the question whether a branch can be taken
+PATH_MS = 150 * PATIENCE         # for the question whether a branch can be taken
 KEEP = 60             # parts of the largest value that is remembered at a meeting point
 AHEAD = 5             # rounds that one side may run a loop while the other is already behind it
 # A memory operand is loaded into this pretend register, so that the register model of equiv_smt handles it.
