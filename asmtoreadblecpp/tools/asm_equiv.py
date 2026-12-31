@@ -64,7 +64,7 @@ JOBS = int(os.environ.get("ASM_EQUIV_JOBS", "6"))     # processes at the same ti
 SHARE = False           # whether all attempts together get the time of one function, instead of each
 PATH_MS = 150 * PATIENCE         # for the question whether a branch can be taken
 KEEP = 150            # parts of the largest value that is remembered at a meeting point
-AHEAD = 5             # rounds that one side may run a loop while the other is already behind it
+AHEAD = 9             # rounds that one side may run a loop while the other is already behind it
 # A memory operand is loaded into this pretend register, so that the register model of equiv_smt handles it.
 dl.REG_MAP.update({"tmp64": ("r_tmp", 64), "tmp32": ("r_tmp", 32), "tmp16": ("r_tmp", 16), "tmp8": ("r_tmp", 8)})
 
@@ -430,6 +430,7 @@ class Prover:
         self.flats: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
         self.simple: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
         self.settled: dict[tuple, tuple] = {}
+        self.write_lists: dict[int, tuple[z3.ExprRef, tuple[int, ...]]] = {}
         self.comparing: set[tuple[int, int]] = set()        # pairs of memories that are being compared just now
         self.roots: dict[tuple, list[z3.ExprRef]] = {}      # variable parts of addresses, by fingerprint
         self.shown = False                          # whether the last comparison found numbers that show a real difference
@@ -487,11 +488,17 @@ class Prover:
                     if None in (f := self.fingerprint(x)):
                         continue
                     known = first.setdefault(("behind writes", f), [])
-                    twin = next((s for _r, s in known if self.same(s, x, [])), None)
+                    near = all_roots.setdefault(("behind writes", x.arg(1).get_id(), self.written(x.arg(0))), [])
+                    # The same writes first: equal only under the conditions, which may decide what was written.
+                    twin = next((s for _r, s in near[:7] if self.same(s, x, pc)), None)
+                    if twin is None:
+                        twin = next((s for _r, s in known if self.same(s, x, [])), None)
+                    if twin is None:
+                        near.append((x, x))
                     if twin is None:
                         known.append((x, x))
                     else:
-                        swap.append((x, twin))
+                        swap += [(x, twin), (twin, twin)]     # the twin stays as it is, also where a read inside it is replaced elsewhere
                     continue
                 if not z3.is_const(x.arg(0)):
                     continue
@@ -570,6 +577,10 @@ class Prover:
                 if u.eq(v) or self.alike(u, v, pc, 6):
                     return True
                 a, b = u, v
+        if not self.guessing and not (joined := self.join_reads(a, b, pc)).eq(b):
+            b = joined
+            if a.eq(b) or self.alike(a, b, pc, 6):
+                return True
         x, y = self.plain(a), self.plain(b)
         if x.eq(y):
             return True
@@ -596,6 +607,23 @@ class Prover:
                 f.write(json.dumps([a.sexpr()[:1500], b.sexpr()[:1500]]) + "\n")
         return False
 
+    def join_reads(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> z3.ExprRef:
+        """`b` with the reads of `a` wherever both read one address behind equal memories that are written in two forms.
+        Z3 then need not look into what was written, such as products."""
+        behind = lambda e: [x for x in parts_of(e, 1500) if z3.is_select(x) and z3.is_store(x.arg(0))]  # noqa: E731
+        if not (theirs := behind(b)):
+            return b
+        mine: dict[tuple, z3.ExprRef] = {}
+        for x in behind(a):
+            mine.setdefault((x.arg(1).get_id(), self.written(x.arg(0))), x)
+        swap = []
+        for y in theirs:
+            x = mine.get((y.arg(1).get_id(), self.written(y.arg(0))))
+            if x is not None and not x.eq(y) and self.same(x.arg(0), y.arg(0), pc):
+                swap += [(y, x), (x, x)]
+        self.shown = False
+        return z3.simplify(z3.substitute(b, *swap)) if swap else b
+
     def settle(self, e: z3.ExprRef, near: list[z3.BoolRef]) -> z3.ExprRef:
         """The expression without the choices that the conditions decide: `c ? x : y` is x where c must hold. Outer choices first."""
         key = (e.get_id(), *sorted(c.get_id() for c in near))
@@ -613,8 +641,18 @@ class Prover:
                 r = z3.simplify(z3.substitute(r, (choice, choice.arg(2))))
             else:
                 open_.add(choice.get_id())
+        if r is not e and self.fixed:           # the index of a constant table may be a number now
+            r = self.read_tables(r)
         self.settled[key] = (e, r, near)        # all stay alive, so their numbers are not given to other expressions
         return r
+
+    def read_tables(self, e: z3.ExprRef) -> z3.ExprRef:
+        """The expression with the contents of read-only data wherever its address is known by now."""
+        pairs = []
+        for x in parts_of(e, 1500):
+            if z3.is_select(x) and x.arg(0).eq(READ_ONLY) and (v := self.fixed_at(z3.simplify(x.arg(1)), 1)) is not None:
+                pairs.append((x, v))
+        return z3.simplify(z3.substitute(e, *pairs)) if pairs else e
 
     def differ(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         """Whether some numbers that fulfil the conditions give two different values. Then no proof can exist."""
@@ -701,6 +739,9 @@ class Prover:
             if z3.is_app_of(r, z3.Z3_OP_EXTRACT) and z3.is_app_of(x.arg(0), z3.Z3_OP_BMUL) and r.params()[1] == 0:
                 w = r.params()[0] + 1       # the low part of a product needs only the low parts of the factors
                 r = self.plain(z3.simplify(product([z3.Extract(w - 1, 0, c) for c in x.arg(0).children()])))
+            elif z3.is_app_of(r, z3.Z3_OP_EXTRACT) and x.arg(0).decl().kind() in (z3.Z3_OP_BADD, z3.Z3_OP_BMUL) and r.params()[0] + 1 < x.arg(0).size():
+                hi, lo = r.params()         # bits of a sum or product depend only on the bits below them: both sides get the same width
+                r = z3.simplify(z3.Extract(hi, lo, self.plain(z3.simplify(z3.Extract(hi, 0, x.arg(0))))))
             elif z3.is_app_of(r, z3.Z3_OP_BMUL):
                 r = self.times(r)
             done[k] = (x, r)                # x stays alive, so its number is not given to another expression
@@ -1520,6 +1561,8 @@ class Prover:
 
     def unless_impossible(self, pc: list[z3.BoolRef], compare: Callable):
         """What `compare` gives. Differences on a way that no input takes are none: then `Impossible` is raised."""
+        if self.two_reads(pc) and self.impossible(pc):
+            raise Impossible
         notes, self.notes = self.notes, []
         try:
             out, stop = compare(), None
@@ -1536,6 +1579,26 @@ class Prover:
         if stop:
             raise stop
         return out
+
+    def two_reads(self, pc: list[z3.BoolRef]) -> bool:
+        """Whether the conditions read one address behind different writes: often the same test, decided differently on the two sides."""
+        seen: dict[tuple, int] = {}
+        for c in pc:
+            for x in parts_of(c, 4000):
+                if z3.is_select(x) and z3.is_store(x.arg(0)) and seen.setdefault((x.arg(1).get_id(), self.written(x.arg(0))), x.arg(0).get_id()) != x.arg(0).get_id():
+                    return True
+        return False
+
+    def written(self, mem: z3.ExprRef) -> tuple[int, ...]:
+        """The addresses that were written, latest first, and the memory before: equal for the same writes with values in two forms."""
+        key = mem.get_id()
+        if key not in self.write_lists:
+            out, m = [], mem
+            while z3.is_store(m):
+                out.append(m.arg(1).get_id())
+                m = m.arg(0)
+            self.write_lists[key] = (mem, (*out, m.get_id()))
+        return self.write_lists[key][1]
 
     def compare_return(self, a: State, b: State, pc: list[z3.BoolRef]) -> None:
         if any(not z3.is_bv_value(r) or r.as_long() != BASE for r in (z3.simplify(s.regs["r_rsp"]) for s in (a, b))):
@@ -2026,7 +2089,31 @@ class Prover:
                 body = self.about_places(v, [(u, next((x for m, x in xs if m == chosen), xs[0][1])) for u, xs in use.values()])
                 if body is not None and size_of(body, 40) <= 40 and not any(body.eq(o.arg(1)) for o in out):
                     out.append(z3.BitVec(n, v.size()) == body)
-        return out[:36] + (self.zero_marks(values, pc) + self.sums(values) if self.peel else [])
+        return out[:36] + self.distances(values, holders) + (self.zero_marks(values, pc) + self.sums(values) if self.peel else [])
+
+    def distances(self, values: dict[str, z3.BitVecRef], holders: dict[int, tuple[z3.BitVecRef, list[tuple[str, z3.BitVecRef]]]]) -> list[z3.BoolRef]:
+        """`place == other place + rest` where the rest is a number or follows from places. Z3 merges sums, so the value of the
+        other place is no part of the sum any more, and `relations` does not see it."""
+        out: list[z3.BoolRef] = []
+        pairs = [(u, xs[0][1]) for u, xs in holders.values()]
+        wide = [(n, v) for n, v in values.items() if v.size() == 64 and v.num_args() and not on_stack(v) and not has_old(v) and size_of(v, 400) <= 400]
+        for n, v in wide:
+            if not z3.is_app_of(v, z3.Z3_OP_BADD):
+                continue
+            found = 0
+            for m, u in sorted(wide, key=lambda q: q[0][6] != n[6]):
+                if m == n or u.eq(v) or found == 2:
+                    continue
+                d = z3.simplify(v - u)
+                if size_of(d, 400) >= size_of(v, 400):
+                    continue
+                rest = d if z3.is_bv_value(d) else self.about_places(d, pairs)
+                if rest is not None and size_of(rest, 40) <= 40:
+                    g = z3.BitVec(n, 64) == z3.BitVec(m, 64) + rest
+                    self.guesses[g.get_id()] = g
+                    out.append(g)
+                    found += 1
+        return out[:12]
 
     def zero_marks(self, values: dict[str, z3.BitVecRef], pc: list[z3.BoolRef]) -> list[z3.BoolRef]:
         """Guesses for a place with one of two numbers in it: it says whether another place of the same side is 0. Checked at every arrival."""
