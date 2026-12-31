@@ -1,46 +1,47 @@
 0: test r8d, r8d
-1: js L33
-2: mov r9d, 0x80078071
+1: js L34
+2: mov r9d, 0xffff000f
 3: mov eax, r8d
-4: imul rax, r9
-5: shr rax, 0x2f
-6: imul r10d, eax, 0xffff000f
-7: add r10d, r8d
-8: movzx eax, cx
-9: mov r8d, edx
-10: shr r8d, 0x10
-11: shr ecx, 0x10
-12: add ecx, r8d
-13: sub ecx, r10d
-14: mov r8d, r10d
-15: imul r8d, eax
-16: mov r10, r8
-17: imul r10, r9
-18: shr r10, 0x2f
-19: imul r10d, r10d, 0xffff000f
-20: add r10d, r8d
-21: add rcx, r10
-22: lea r8d, [rcx + 0xfff1]
-23: mov r10d, eax
-24: or r10w, dx
-25: je L35
-26: movzx edx, dx
-27: add edx, eax
-28: dec edx
-29: cmp edx, 0xfff1
-30: lea rax, [r9 + rdx + 0x7ff77f9e]
-31: cmovb rax, rdx
-32: jmp L36
-33: mov eax, 0xffffffff
-34: ret
-35: mov eax, 0xfff0
-36: cmp r8, 0x1ffe2
-37: lea ecx, [r9 + rcx + 0x7ff77f9e]
-38: cmovb rcx, r8
-39: mov edx, ecx
-40: shl edx, 0x10
-41: lea r8d, [rdx + 0xf0000]
-42: cmp rcx, 0xfff1
-43: cmovb r8d, edx
-44: or eax, r8d
-45: ret
+4: mov r10d, 0x80078071
+5: imul r10, rax
+6: shr r10, 0x2f
+7: imul eax, r10d, 0xfff1
+8: sub r8d, eax
+9: movzx eax, cx
+10: mov r10d, r8d
+11: imul r10d, eax
+12: lea r11, [r9 - 0x7ff77f9e]
+13: imul r11, r10
+14: shr r11, 0x2f
+15: imul r11d, r11d, 0xffff000f
+16: add r11d, r10d
+17: mov r10d, edx
+18: shr r10d, 0x10
+19: shr ecx, 0x10
+20: add ecx, r10d
+21: sub ecx, r8d
+22: add rcx, r11
+23: lea r8d, [rcx + 0xfff1]
+24: mov r10d, eax
+25: or r10w, dx
+26: je L36
+27: movzx edx, dx
+28: add edx, eax
+29: dec edx
+30: lea rax, [rdx + r9]
+31: cmp edx, 0xfff1
+32: cmovb rax, rdx
+33: jmp L37
+34: mov eax, 0xffffffff
+35: ret
+36: mov eax, 0xfff0
+37: add ecx, r9d
+38: cmp r8, 0x1ffe2
+39: cmovb rcx, r8
+40: mov edx, ecx
+41: shl edx, 0x10
+42: lea r8d, [rdx + 0xf0000]
+43: cmp rcx, 0xfff1
+44: cmovb r8d, edx
+45: or eax, r8d
+46: ret

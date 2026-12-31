@@ -13,10 +13,10 @@
 12: lea rax, [rdi + 0xf0]
 13: movabs rdx, -0x7f7f7f7f7f7f7f7f
 14: mul rdx
-15: xor eax, eax
-16: cmp r10d, 0x2
-17: sete al
-18: shr rdx, 0x7
+15: shr rdx, 0x7
+16: xor eax, eax
+17: cmp r10d, 0x2
+18: sete al
 19: lea r11, [rdi + rdx]
 20: inc r11
 21: mov rdx, qword ptr [rsp + 0x78]
@@ -50,15 +50,15 @@
 49: movabs rdx, -0x7f7f7f7f7f7f7f7f
 50: mov rax, rcx
 51: mul rdx
-52: mov eax, edx
-53: not eax
-54: test eax, 0x180
-55: je L73
-56: shr edx, 0x7
+52: shr rdx, 0x7
+53: mov eax, edx
+54: not eax
+55: test al, 0x3
+56: je L73
 57: inc edx
 58: and edx, 0x3
 59: mov rax, rdx
-60: nop
+60: nop dword ptr [rax]
 61: mov r9, qword ptr [rsi]
 62: lea r10, [r9 + 0x1]
 63: mov qword ptr [rsi], r10

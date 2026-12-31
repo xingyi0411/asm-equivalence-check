@@ -413,7 +413,8 @@ class Prover:
         self.kept: dict[int, z3.ExprRef] = {}
         self.notes: list[str] | None = None  # a list: write down what cannot be proven and go on as if it were equal
         self.pure = PURE                    # functions that neither read nor write memory
-        self.peel, self.peeled = False, set()
+        self.peel, self.peeled = False, []
+        self.untouched: set[int] = set()    # values that a round of the loop did not change
         self.guesses: dict[int, z3.ExprRef] = {}
         self.reads = reads or {}            # function -> argument registers that its original code reads
         self.code = (orig, lifted)
@@ -1665,7 +1666,7 @@ class Prover:
                 for p, v in ps.items():
                     if k == "kb" and p in joined and ("ka", joined[p]) in {(f[0], f[1]) for f in out if f[0] == "ka"}:
                         v = pa[joined[p]]       # equal here, so one way to write it is enough
-                    if size_of(v, KEEP) <= KEEP:
+                    if size_of(v, KEEP) <= KEEP or v.get_id() in self.untouched:       # what the loop leaves alone stays, however large it is
                         self.kept[v.get_id()] = v
                         out.add((k, p, v.get_id(), v.size()))
             return out
@@ -1922,7 +1923,8 @@ class Prover:
         return None
 
     def attempt(self) -> None:
-        self.peeled = set()
+        self.peeled: list[tuple] = []
+        self.rounds: dict[int, tuple[State, tuple, dict[str, z3.BitVecRef]]] = {}      # states that go round a loop once, by their number
         self.firsts: dict[tuple, dict[str, z3.BitVecRef]] = {}      # values at the first arrival at a loop
         try:
             self.walk(None)
@@ -1943,6 +1945,7 @@ class Prover:
         work: list[tuple[int, int, State, State, list[z3.BoolRef]]] = [(0, 0, a, b, [])]
         while work:
             i, j, a, b, pc0 = work.pop()
+            self.came_from = self.rounds[id(a)][1:] if id(a) in self.rounds else (None, {})
             for pc1, kind, i2, s1 in self.run(0, i, a, pc0):
                 pairs = [(pc, kind, i2, s1, kind2, j2, s2, 0) for pc, kind2, j2, s2 in self.run(1, j, b, pc1)]
                 while pairs:
@@ -1982,9 +1985,13 @@ class Prover:
         for st, code in ((a, 0), (b, 1)):
             if not z3.is_bv_value(z3.simplify(st.regs["r_rsp"])):
                 raise Unproven("stack pointer")
-        if self.peel and key not in self.peeled:
-            self.peeled.add(key)
-            self.firsts[key] = self.place_values(a, b)
+        if self.peel and self.came_from[0] == key:
+            self.firsts[key] = self.came_from[1]        # this arrival went round once: compare with where that round began
+        elif self.peel and not any(k[:3] == key for k in known) and self.peeled.count(key) < 4 and not (key in self.peeled and self.moved(key, a, b)):
+            # Every way into the loop goes round once. A second way in is no second round, and would show no place that moves.
+            self.peeled.append(key)
+            self.firsts.setdefault(key, self.place_values(a, b))
+            self.rounds[id(a)] = (a, key, self.place_values(a, b))
             work.append((i, j, a, b, pc))
             return
         # Where a register or a slot holds the address of a local on one way and something else on another, the ways stay apart (at most four).
@@ -1998,6 +2005,8 @@ class Prover:
         self.seen = {id(a): self.places(a), id(b): self.places(b)}
         bad = self.different_locals(a, b, pc)
         if old is None:
+            was = self.firsts.get(key[:3], {}) if self.peel else {}
+            self.untouched = {v.get_id() for n, v in self.place_values(a, b).items() if n in was and was[n].eq(v) and not has_junk(v)}
             f = self.facts(a, b, pc, None)
             # (condition, the same about places instead of values)
             pairs = self.place_pairs(a, b)
@@ -2038,6 +2047,11 @@ class Prover:
         self.seen = {}
         now = self.place_values(na, nb)
         work.append((i, j, na, nb, [q for c, s in conds for q in ([c] if c is not None else []) + ([self.at_places(s, now)] if s is not None else [])]))
+
+    def moved(self, key: tuple, a: State, b: State) -> bool:
+        """Whether a place differs by a fixed number from the first arrival."""
+        was = self.firsts.get(key, {})
+        return any(n in was and was[n].size() == v.size() and not on_stack(v) and z3.is_bv_value(d := z3.simplify(v - was[n])) and d.as_long() for n, v in self.place_values(a, b).items())
 
     @staticmethod
     def at_places(shape: z3.BoolRef, now: dict[str, z3.BitVecRef]) -> z3.BoolRef:
@@ -2161,13 +2175,42 @@ class Prover:
                     g = x == s + z3.BitVecVal(d // base[1], w) * (base[2] - base[3])
                     self.guesses[g.get_id()] = g
                     out.append(g)
-        return out[:40]
+        return out[:40] + self.limits(moving)
+
+    def limits(self, moving: list[tuple[str, int, int, z3.BitVecRef, z3.BitVecRef]]) -> list[z3.BoolRef]:
+        """Guesses for a place that moves by a fixed step: its lowest bits stay those of the start (steps of 16 keep four bits), and it
+        does not pass the number it is compared with. Without them two counters with other steps could part. Checked at every arrival."""
+        out: list[z3.BoolRef] = []
+        for n, w, d, x, start in moving:
+            if w != x.size():
+                continue
+            low = min(6, (d & -d).bit_length() - 1)
+            out += [z3.Extract(k - 1, 0, x) == z3.Extract(k - 1, 0, start) for k in range(1, low + 1)]
+            code, step = self.code[n[6] == "b"], z3.BitVecVal(abs(d), w)
+            if d < 0:                   # counts down to 0
+                out += [z3.And(z3.ULE(x, start), z3.UGE(x, least)) for least in (step, step - 1) if d < -1 or least is step]
+            elif not z3.is_bv_value(start) or start.as_signed_long() < 0:      # counts up to 0 from below
+                out.append(z3.And(z3.UGE(x, start), z3.ULE(x, z3.BitVecVal(-d, w))))
+            if d > 0 and (here := re.fullmatch(r"place \w \('r', '(\w+)'\)", n)):       # the register that it is compared with
+                for c in code:
+                    regs = [dl.REG_MAP[q][0] for q in c.parts if q in dl.REG_MAP and dl.REG_MAP[q][1] == w] if c.op == "cmp" else []
+                    if len(regs) == 2 and here[1] in regs and regs[0] != regs[1]:
+                        end = z3.BitVec(f"{n[:8]}('r', '{regs[regs[0] == here[1]]}')", w)
+                        out.append(z3.And(z3.ULE(start, x), z3.ULE(x, end - step), z3.UGE(end, step)))
+            if not z3.is_bv_value(start):
+                continue
+            first = start.as_signed_long()
+            ends = {int(c.parts[1], 0) for c in code if c.op == "cmp" and re.fullmatch(r"-?0x[0-9a-f]+", c.parts[1])} | {0}
+            for end in sorted((e for e in ends if (e - first) * d > 0 and (e - first) % d == 0), key=lambda e: abs(e - first))[:4]:
+                a, b = sorted((first, end - d))
+                out.append(z3.And(x >= z3.BitVecVal(a, w), x <= z3.BitVecVal(b, w)))
+        return out[:60]
 
     def sums(self, values: dict[str, z3.BitVecRef]) -> list[z3.BoolRef]:
         """Guesses for places without an equal one on the other side: a multiple, a sum of two or a fixed distance. All are checked at every arrival."""
         got: list[tuple[str, int, tuple, bool]] = []
         for n, v in values.items():
-            if on_stack(v) or has_old(v) or v.size() not in (32, 64) or size_of(v, 200) > 200:
+            if on_stack(v) or has_old(v) or v.size() not in (32, 64) or size_of(v, 3000) > 3000:
                 continue
             for w in (64, 32) if v.size() == 64 else (32,):
                 u = self.low(v, w)
