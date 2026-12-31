@@ -35,6 +35,15 @@ jobs:
         with:
           name: part${{ matrix.k }}
           path: out/oss_bench/match_check/part*.json
+  selftest:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install z3-solver==5.5.0
+      - run: python asmtoreadblecpp/tools/asm_equiv.py --self-test
   total:
     needs: part
     runs-on: windows-latest
