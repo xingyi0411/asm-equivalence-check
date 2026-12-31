@@ -1,0 +1,111 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x150
+8: mov r12, qword ptr [rsp + 0x1b0]
+9: lea r15, [rsp + 0xb8]
+10: test r9, r9
+11: je L16
+12: movups xmm0, xmmword ptr [r9]
+13: movups xmm1, xmmword ptr [r9 + 0x10]
+14: movaps xmmword ptr [rsp + 0xa0], xmm1
+15: jmp L19
+16: movaps xmm0, xmmword ptr [rip + 0x10]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+17: movaps xmmword ptr [rsp + 0xa0], xmm0
+18: movaps xmm0, xmmword ptr [rip]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+19: movaps xmmword ptr [rsp + 0x90], xmm0
+20: mov qword ptr [rsp + 0x80], 0x0
+21: test r12, r12
+22: mov r13, r12
+23: cmove r13, r15
+24: test rcx, rcx
+25: je L60
+26: cmp byte ptr [rcx], 0x0
+27: je L60
+28: mov r14, rcx
+29: lea rax, [rsp + 0x80]
+30: lea r9, [rsp + 0x90]
+31: mov qword ptr [rsp + 0x30], r13
+32: mov qword ptr [rsp + 0x28], rax
+33: mov qword ptr [rsp + 0x20], 0x0
+34: xor esi, esi
+35: mov rcx, rdx
+36: xor edx, edx
+37: call extern   ; mut_write_root
+38: test rax, rax
+39: je L94
+40: mov rdi, rax
+41: lea rcx, [rsp + 0x88]
+42: mov qword ptr [rsp + 0x88], 0x0
+43: mov rbx, qword ptr [rsp + 0x80]
+44: lea r8, [rip]   ; ??_C@_02GMLFBBN@wb?$AA@
+45: mov rdx, r14
+46: call extern   ; fopen_s
+47: mov r14, qword ptr [rsp + 0x88]
+48: test r14, r14
+49: sete cl
+50: test eax, eax
+51: setne al
+52: or al, cl
+53: je L67
+54: test r12, r12
+55: cmovne r15, r12
+56: lea rax, [rip]   ; ??_C@_0BE@GDAFAJPC@failed?5to?5open?5file?$AA@
+57: mov qword ptr [r15 + 0x8], rax
+58: mov dword ptr [r13], 0x5
+59: jmp L91
+60: test r12, r12
+61: cmovne r15, r12
+62: lea rax, [rip]   ; ??_C@_0BG@BLLLCCPO@input?5path?5is?5invalid?$AA@
+63: mov qword ptr [r15 + 0x8], rax
+64: mov dword ptr [r13], 0x1
+65: xor esi, esi
+66: jmp L94
+67: mov edx, 0x1
+68: mov rcx, rdi
+69: mov r8, rbx
+70: mov r9, r14
+71: call extern   ; fwrite
+72: cmp rax, rbx
+73: jne L84
+74: mov rcx, r14
+75: call extern   ; fclose
+76: test eax, eax
+77: je L104
+78: test r12, r12
+79: cmovne r15, r12
+80: lea rax, [rip]   ; ??_C@_0BF@HLCPLLNN@failed?5to?5close?5file?$AA@
+81: mov qword ptr [r15 + 0x8], rax
+82: mov dword ptr [r13], 0x6
+83: jmp L91
+84: test r12, r12
+85: cmovne r15, r12
+86: lea rax, [rip]   ; ??_C@_0BF@CFLIMNFM@failed?5to?5write?5file?$AA@
+87: mov qword ptr [r15 + 0x8], rax
+88: mov dword ptr [r13], 0x6
+89: mov rcx, r14
+90: call extern   ; fclose
+91: mov rcx, qword ptr [rsp + 0xa8]
+92: mov rdx, rdi
+93: call qword ptr [rsp + 0xa0]
+94: mov eax, esi
+95: add rsp, 0x150
+96: pop rbx
+97: pop rdi
+98: pop rsi
+99: pop r12
+100: pop r13
+101: pop r14
+102: pop r15
+103: ret
+104: mov rcx, qword ptr [rsp + 0xa8]
+105: mov rdx, rdi
+106: call qword ptr [rsp + 0xa0]
+107: and ebx, 0xffffff00
+108: inc ebx
+109: mov esi, ebx
+110: jmp L94

@@ -1,0 +1,102 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rsi, rdx
+4: mov rdi, rcx
+5: movzx ecx, byte ptr [rdx + 0x28]
+6: call extern   ; enet_protocol_command_size
+7: movzx ecx, word ptr [rsi + 0x24]
+8: add eax, dword ptr [rdi + 0x64]
+9: add eax, ecx
+10: mov dword ptr [rdi + 0x64], eax
+11: movzx eax, byte ptr [rsi + 0x29]
+12: cmp rax, 0xff
+13: je L29
+14: lea rax, [rax + 4*rax]
+15: shl eax, 0x4
+16: add rax, qword ptr [rdi + 0x40]
+17: movzx ecx, byte ptr [rsi + 0x28]
+18: test cl, cl
+19: js L36
+20: cmp cl, 0x3f
+21: ja L49
+22: mov edx, 0x3
+23: cmp dword ptr [rsi + 0x20], 0x0
+24: jne L41
+25: inc word ptr [rax + 0x2]
+26: cmp edx, 0x2
+27: jne L43
+28: jmp L56
+29: mov ecx, dword ptr [rdi + 0xdc]
+30: inc ecx
+31: mov word ptr [rdi + 0xdc], cx
+32: mov edx, 0x2
+33: cmp edx, 0x2
+34: jne L43
+35: jmp L56
+36: mov ecx, dword ptr [rax]
+37: inc ecx
+38: mov word ptr [rax], cx
+39: mov word ptr [rax + 0x2], 0x0
+40: mov edx, 0x2
+41: cmp edx, 0x2
+42: je L56
+43: cmp edx, 0x4
+44: je L58
+45: movzx ecx, word ptr [rax]
+46: mov word ptr [rsi + 0x10], cx
+47: movzx eax, word ptr [rax + 0x2]
+48: jmp L58
+49: inc word ptr [rdi + 0x136]
+50: mov word ptr [rsi + 0x10], 0x0
+51: mov edx, 0x4
+52: xor eax, eax
+53: xor ecx, ecx
+54: cmp edx, 0x2
+55: jne L43
+56: mov word ptr [rsi + 0x10], cx
+57: xor eax, eax
+58: mov word ptr [rsi + 0x12], ax
+59: mov qword ptr [rsi + 0x14], 0x0
+60: mov word ptr [rsi + 0x26], 0x0
+61: call qword ptr [rip]   ; __imp_htons
+62: mov word ptr [rsi + 0x2a], ax
+63: mov rax, qword ptr [rdi + 0x10]
+64: mov ecx, dword ptr [rax + 0x58]
+65: inc ecx
+66: mov dword ptr [rax + 0x58], ecx
+67: mov dword ptr [rsi + 0x1c], ecx
+68: movzx eax, byte ptr [rsi + 0x28]
+69: mov ecx, eax
+70: and ecx, 0xf
+71: cmp ecx, 0x7
+72: je L77
+73: cmp ecx, 0x9
+74: jne L98
+75: lea rax, [rdi + 0x136]
+76: jmp L78
+77: lea rax, [rsi + 0x12]
+78: xor ecx, ecx
+79: test cl, cl
+80: jne L85
+81: movzx ecx, word ptr [rax]
+82: call qword ptr [rip]   ; __imp_htons
+83: mov word ptr [rsi + 0x2c], ax
+84: movzx eax, byte ptr [rsi + 0x28]
+85: test al, al
+86: jns L90
+87: mov eax, 0x100
+88: cmp qword ptr [rsi + 0x58], 0x0
+89: jne L91
+90: mov eax, 0x110
+91: add rdi, rax
+92: mov rcx, rdi
+93: mov rdx, rsi
+94: add rsp, 0x28
+95: pop rdi
+96: pop rsi
+97: jmp extern   ; enet_list_insert
+98: mov cl, 0x1
+99: test cl, cl
+100: je L81
+101: jmp L85

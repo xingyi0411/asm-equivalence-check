@@ -1,0 +1,37 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rsi, rcx
+5: lea rax, [rcx + 0x120]
+6: mov rcx, qword ptr [rcx + 0x120]
+7: cmp rcx, rax
+8: jne L11
+9: xor edi, edi
+10: jmp L31
+11: mov rdi, rdx
+12: call extern   ; enet_list_remove
+13: mov rbx, rax
+14: test rdi, rdi
+15: je L18
+16: movzx eax, byte ptr [rbx + 0x15]
+17: mov byte ptr [rdi], al
+18: mov rdi, qword ptr [rbx + 0x58]
+19: dec qword ptr [rdi]
+20: mov rcx, qword ptr [rbx + 0x50]
+21: test rcx, rcx
+22: je L24
+23: call extern   ; enet_free
+24: mov rcx, rbx
+25: call extern   ; enet_free
+26: mov rax, qword ptr [rsi + 0x1c0]
+27: xor ecx, ecx
+28: sub rax, qword ptr [rdi + 0x18]
+29: cmovae rcx, rax
+30: mov qword ptr [rsi + 0x1c0], rcx
+31: mov rax, rdi
+32: add rsp, 0x20
+33: pop rbx
+34: pop rdi
+35: pop rsi
+36: ret

@@ -1,0 +1,12 @@
+0: sub rsp, 0x28
+1: cmp edx, 0x7fffffff
+2: mov eax, 0x7fffffff
+3: cmovae edx, eax
+4: call qword ptr [rip]   ; __imp_listen
+5: xor ecx, ecx
+6: cmp eax, -0x1
+7: sete cl
+8: neg ecx
+9: mov eax, ecx
+10: add rsp, 0x28
+11: ret

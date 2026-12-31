@@ -1,0 +1,34 @@
+0: sub rsp, 0x38
+1: xor eax, eax
+2: cmp r9d, 0x7e000000
+3: ja L16
+4: test r9d, r9d
+5: je L19
+6: mov eax, r9d
+7: and eax, 0x7fffffff
+8: mov r10d, 0x80808081
+9: imul r10, rax
+10: shr r10, 0x27
+11: lea eax, [r10 + r9]
+12: add eax, 0x10
+13: mov dword ptr [rsp + 0x20], eax
+14: mov dword ptr [rsp + 0x28], 0x1
+15: call extern   ; LZ4_compress_fast_continue_unguarded
+16: nop
+17: add rsp, 0x38
+18: ret
+19: mov eax, dword ptr [rcx + 0x4018]
+20: test rax, rax
+21: je L31
+22: add rax, qword ptr [rcx + 0x4000]
+23: cmp rax, rdx
+24: je L27
+25: mov qword ptr [rcx + 0x4000], rdx
+26: mov dword ptr [rcx + 0x4018], 0x0
+27: mov byte ptr [r8], 0x0
+28: mov eax, 0x1
+29: add rsp, 0x38
+30: ret
+31: test rdx, rdx
+32: jne L25
+33: jmp L27

@@ -1,0 +1,90 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x38
+5: movaps xmmword ptr [rsp + 0x20], xmm6
+6: test rcx, rcx
+7: je L82
+8: cmp qword ptr [rcx], 0x0
+9: je L82
+10: mov rsi, rcx
+11: lea rax, [rdx + 0x18]
+12: test rdx, rdx
+13: lea rcx, [rip + 0x18]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+14: cmovne rcx, rax
+15: lea rdi, [rip]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+16: mov rcx, qword ptr [rcx]
+17: mov rbx, rdx
+18: mov rax, rdx
+19: cmove rax, rdi
+20: mov edx, 0x78
+21: call qword ptr [rax]
+22: test rax, rax
+23: je L82
+24: test rbx, rbx
+25: cmovne rdi, rbx
+26: xorps xmm6, xmm6
+27: movups xmmword ptr [rax + 0x60], xmm6
+28: movups xmmword ptr [rax + 0x50], xmm6
+29: movups xmmword ptr [rax + 0x40], xmm6
+30: movups xmmword ptr [rax + 0x30], xmm6
+31: movups xmmword ptr [rax + 0x20], xmm6
+32: movups xmmword ptr [rax + 0x10], xmm6
+33: movups xmmword ptr [rax], xmm6
+34: mov qword ptr [rax + 0x70], 0x0
+35: movups xmm0, xmmword ptr [rdi]
+36: movups xmm1, xmmword ptr [rdi + 0x10]
+37: movups xmmword ptr [rax + 0x8], xmm0
+38: movups xmmword ptr [rax + 0x18], xmm1
+39: mov qword ptr [rax + 0x38], 0x100
+40: mov qword ptr [rax + 0x40], 0x10000000
+41: mov qword ptr [rax + 0x60], 0x180
+42: mov qword ptr [rax + 0x68], 0x18000000
+43: mov rdx, qword ptr [rsi]
+44: mov rsi, rax
+45: mov rcx, rax
+46: xor r8d, r8d
+47: xor r9d, r9d
+48: call extern   ; yyjson_val_mut_copy
+49: test rax, rax
+50: je L55
+51: mov rcx, rax
+52: mov rax, rsi
+53: mov qword ptr [rsi], rcx
+54: jmp L83
+55: mov rbx, qword ptr [rsi + 0x18]
+56: mov rdi, qword ptr [rsi + 0x20]
+57: movups xmmword ptr [rsi + 0x18], xmm6
+58: movups xmmword ptr [rsi + 0x8], xmm6
+59: mov rdx, qword ptr [rsi + 0x48]
+60: test rdx, rdx
+61: je L69
+62: nop word ptr cs:[rax + rax]
+63: mov r14, qword ptr [rdx]
+64: mov rcx, rdi
+65: call rbx
+66: mov rdx, r14
+67: test r14, r14
+68: jne L63
+69: mov rdx, qword ptr [rsi + 0x70]
+70: test rdx, rdx
+71: je L79
+72: nop dword ptr [rax]
+73: mov r14, qword ptr [rdx]
+74: mov rcx, rdi
+75: call rbx
+76: mov rdx, r14
+77: test r14, r14
+78: jne L73
+79: mov rcx, rdi
+80: mov rdx, rsi
+81: call rbx
+82: xor eax, eax
+83: movaps xmm6, xmmword ptr [rsp + 0x20]
+84: add rsp, 0x38
+85: pop rbx
+86: pop rdi
+87: pop rsi
+88: pop r14
+89: ret

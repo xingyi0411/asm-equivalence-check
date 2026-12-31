@@ -1,0 +1,37 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov rbx, r9
+6: mov rdi, r8
+7: mov r14, rdx
+8: mov rsi, rcx
+9: mov ecx, 0x60
+10: call extern   ; enet_malloc
+11: test rax, rax
+12: je L31
+13: mov ecx, dword ptr [rsp + 0x70]
+14: movups xmm0, xmmword ptr [r14]
+15: movups xmm1, xmmword ptr [r14 + 0x10]
+16: movups xmm2, xmmword ptr [r14 + 0x20]
+17: movups xmmword ptr [rax + 0x48], xmm2
+18: movups xmmword ptr [rax + 0x38], xmm1
+19: movups xmmword ptr [rax + 0x28], xmm0
+20: mov dword ptr [rax + 0x20], ebx
+21: mov word ptr [rax + 0x24], cx
+22: mov qword ptr [rax + 0x58], rdi
+23: test rdi, rdi
+24: je L26
+25: inc qword ptr [rdi]
+26: mov rcx, rsi
+27: mov rdx, rax
+28: mov rsi, rax
+29: call extern   ; enet_peer_setup_outgoing_command
+30: mov rax, rsi
+31: add rsp, 0x28
+32: pop rbx
+33: pop rdi
+34: pop rsi
+35: pop r14
+36: ret

@@ -1,0 +1,21 @@
+0: mov eax, 0xffffffff
+1: test rcx, rcx
+2: je L14
+3: mov r9d, dword ptr [rcx + 0x18]
+4: cmp r9d, 0x79b1
+5: setne r8b
+6: cmp r9d, 0x1c4f
+7: setne r9b
+8: test edx, edx
+9: js L14
+10: and r8b, r9b
+11: jne L14
+12: cmp dword ptr [rcx + 0x28], 0x0
+13: je L15
+14: ret
+15: cmp edx, 0x9
+16: mov eax, 0x8
+17: cmovae eax, edx
+18: mov dword ptr [rcx + 0x2c], eax
+19: xor eax, eax
+20: ret

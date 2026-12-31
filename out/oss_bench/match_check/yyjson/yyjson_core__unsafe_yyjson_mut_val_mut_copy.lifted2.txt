@@ -1,0 +1,121 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x20
+8: mov rbx, r9
+9: mov r15, rdx
+10: mov rsi, rcx
+11: lea rdi, [rcx + 0x50]
+12: mov r13, qword ptr [rcx + 0x50]
+13: cmp qword ptr [rcx + 0x58], r13
+14: jne L22
+15: lea rdx, [rsi + 0x8]
+16: mov r8d, 0x1
+17: mov rcx, rdi
+18: call extern   ; unsafe_yyjson_val_pool_grow
+19: test al, al
+20: je L50
+21: mov r13, qword ptr [rdi]
+22: lea rax, [r13 + 0x18]
+23: mov qword ptr [rdi], rax
+24: test r13, r13
+25: je L50
+26: mov r14, qword ptr [r15]
+27: mov qword ptr [r13], r14
+28: mov eax, r14d
+29: not eax
+30: test al, 0x6
+31: jne L52
+32: cmp r14, 0x100
+33: jb L110
+34: mov r14, qword ptr [r15 + 0x8]
+35: mov r15, qword ptr [r14 + 0x10]
+36: xor ebx, ebx
+37: mov rcx, rsi
+38: mov rdx, r14
+39: xor r8d, r8d
+40: xor r9d, r9d
+41: call extern   ; unsafe_yyjson_mut_val_mut_copy
+42: test rax, rax
+43: je L111
+44: mov rdi, rax
+45: mov qword ptr [r13 + 0x8], rax
+46: cmp r15, r14
+47: jne L93
+48: mov rax, rdi
+49: jmp L108
+50: xor ebx, ebx
+51: jmp L111
+52: mov eax, r14d
+53: and eax, 0x3
+54: cmp eax, 0x1
+55: jne L85
+56: mov rdi, qword ptr [rsi + 0x28]
+57: mov rax, qword ptr [rsi + 0x30]
+58: lea r12, [rsi + 0x28]
+59: sub rax, rdi
+60: shr r14, 0x8
+61: mov r15, qword ptr [r15 + 0x8]
+62: cmp rax, r14
+63: ja L73
+64: lea r8, [r14 + 0x1]
+65: add rsi, 0x8
+66: mov rcx, r12
+67: mov rdx, rsi
+68: mov r9, rbx
+69: call extern   ; unsafe_yyjson_str_pool_grow
+70: test al, al
+71: je L88
+72: mov rdi, qword ptr [r12]
+73: lea rax, [rdi + r14]
+74: inc rax
+75: mov qword ptr [r12], rax
+76: test rdi, rdi
+77: je L88
+78: mov rcx, rdi
+79: mov rdx, r15
+80: mov r8, r14
+81: call extern   ; memcpy
+82: mov byte ptr [rdi + r14], 0x0
+83: lea rax, [r13 + 0x8]
+84: jmp L109
+85: mov rdi, qword ptr [r15 + 0x8]
+86: lea rax, [r13 + 0x8]
+87: jmp L109
+88: add r13, 0x8
+89: xor edi, edi
+90: mov rax, r13
+91: xor r13d, r13d
+92: jmp L109
+93: xor ebx, ebx
+94: nop word ptr cs:[rax + rax]
+95: mov rcx, rsi
+96: mov rdx, r15
+97: xor r8d, r8d
+98: xor r9d, r9d
+99: call extern   ; unsafe_yyjson_mut_val_mut_copy
+100: mov qword ptr [rdi + 0x10], rax
+101: test rax, rax
+102: je L111
+103: mov r15, qword ptr [r15 + 0x10]
+104: mov rdi, rax
+105: cmp r15, r14
+106: jne L95
+107: mov rdi, qword ptr [r13 + 0x8]
+108: add rax, 0x10
+109: mov qword ptr [rax], rdi
+110: mov rbx, r13
+111: mov rax, rbx
+112: add rsp, 0x20
+113: pop rbx
+114: pop rdi
+115: pop rsi
+116: pop r12
+117: pop r13
+118: pop r14
+119: pop r15
+120: ret

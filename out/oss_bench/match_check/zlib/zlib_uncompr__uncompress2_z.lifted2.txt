@@ -1,0 +1,106 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x120
+8: mov eax, 0xfffffffe
+9: test r9, r9
+10: je L42
+11: test rdx, rdx
+12: je L42
+13: mov rdi, qword ptr [r9]
+14: test r8, r8
+15: sete r10b
+16: test rdi, rdi
+17: setne r11b
+18: test r10b, r11b
+19: jne L42
+20: mov rbx, qword ptr [rdx]
+21: test rbx, rbx
+22: setne r10b
+23: test rcx, rcx
+24: sete r11b
+25: test r11b, r10b
+26: jne L42
+27: mov r12, rcx
+28: mov r15, r9
+29: mov r14, rdx
+30: lea rsi, [rsp + 0x40]
+31: mov qword ptr [rsp + 0x40], r8
+32: mov dword ptr [rsp + 0x48], 0x0
+33: xorps xmm0, xmm0
+34: movaps xmmword ptr [rsi + 0x30], xmm0
+35: mov qword ptr [rsi + 0x40], 0x0
+36: lea rdx, [rip]   ; ??_C@_0P@JBAIKKCF@1?44?40?41?9motley?$AA@
+37: mov rcx, rsi
+38: mov r8d, 0x58
+39: call extern   ; inflateInit_
+40: test eax, eax
+41: je L51
+42: add rsp, 0x120
+43: pop rbx
+44: pop rdi
+45: pop rsi
+46: pop r12
+47: pop r13
+48: pop r14
+49: pop r15
+50: ret
+51: lea rax, [rsp + 0x90]
+52: mov rcx, rbx
+53: or rcx, r12
+54: cmovne rax, r12
+55: mov qword ptr [rsp + 0x50], rax
+56: mov r12d, 0xffffffff
+57: xor r13d, r13d
+58: cmp rbx, r12
+59: mov eax, 0xffffffff
+60: cmovb rax, rbx
+61: mov dword ptr [rsp + 0x58], eax
+62: sub rbx, rax
+63: nop word ptr cs:[rax + rax]
+64: cmp dword ptr [rsp + 0x48], 0x0
+65: je L74
+66: mov rcx, rsi
+67: xor edx, edx
+68: call extern   ; inflate
+69: test eax, eax
+70: jne L81
+71: cmp dword ptr [rsp + 0x58], 0x0
+72: jne L64
+73: jmp L58
+74: mov rax, rdi
+75: sub rax, r12
+76: cmovae rdi, r12
+77: mov dword ptr [rsp + 0x48], edi
+78: cmovb rax, r13
+79: mov rdi, rax
+80: jmp L66
+81: mov ecx, dword ptr [rsp + 0x48]
+82: mov edx, dword ptr [rsp + 0x58]
+83: add rdi, rcx
+84: sub qword ptr [r15], rdi
+85: add rbx, rdx
+86: sub qword ptr [r14], rbx
+87: mov rcx, rsi
+88: mov esi, eax
+89: call extern   ; inflateEnd
+90: cmp esi, -0x5
+91: je L101
+92: mov eax, esi
+93: cmp esi, 0x1
+94: je L99
+95: cmp eax, 0x2
+96: jne L42
+97: mov eax, 0xfffffffd
+98: jmp L42
+99: xor eax, eax
+100: jmp L42
+101: xor eax, eax
+102: test rdi, rdi
+103: sete al
+104: lea eax, [2*rax - 0x5]
+105: jmp L42

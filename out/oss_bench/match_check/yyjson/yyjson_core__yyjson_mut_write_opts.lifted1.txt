@@ -1,0 +1,56 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0x38
+7: mov r10, r8
+8: mov r8, rdx
+9: mov rbx, qword ptr [rsp + 0x90]
+10: test rcx, rcx
+11: je L39
+12: mov rsi, rcx
+13: mov rcx, qword ptr [rcx]
+14: mov r14, qword ptr [rsi + 0x70]
+15: xor r11d, r11d
+16: test r14, r14
+17: je L41
+18: movabs rdi, -0x5555555555555555
+19: movabs r15, 0x5555555555555555
+20: mov r12, r14
+21: jmp L26
+22: nop dword ptr [rax + rax]
+23: mov r12, qword ptr [r12]
+24: test r12, r12
+25: je L41
+26: mov rax, rdi
+27: mul qword ptr [r12 + 0x8]
+28: shr rdx, 0x4
+29: add r11, rdx
+30: dec r11
+31: cmp r12, r14
+32: jne L23
+33: mov rax, qword ptr [rsi + 0x58]
+34: sub rax, qword ptr [rsi + 0x50]
+35: sar rax, 0x3
+36: imul rax, r15
+37: add r11, rax
+38: jmp L23
+39: xor ecx, ecx
+40: xor r11d, r11d
+41: mov qword ptr [rsp + 0x30], rbx
+42: mov qword ptr [rsp + 0x28], r9
+43: mov qword ptr [rsp + 0x20], 0x0
+44: mov rdx, r11
+45: mov r9, r10
+46: call extern   ; mut_write_root
+47: nop
+48: add rsp, 0x38
+49: pop rbx
+50: pop rdi
+51: pop rsi
+52: pop r12
+53: pop r14
+54: pop r15
+55: ret

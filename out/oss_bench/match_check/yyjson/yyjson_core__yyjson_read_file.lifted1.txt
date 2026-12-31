@@ -1,0 +1,57 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0xf8
+7: lea r12, [rsp + 0x50]
+8: test r9, r9
+9: mov rsi, r9
+10: cmove rsi, r12
+11: test rcx, rcx
+12: je L31
+13: mov rdi, r9
+14: mov ebx, edx
+15: mov rdx, rcx
+16: mov r14, r8
+17: lea rcx, [rsp + 0x48]
+18: mov qword ptr [rsp + 0x48], 0x0
+19: lea r8, [rip]   ; ??_C@_02JDPG@rb?$AA@
+20: call extern   ; fopen_s
+21: test eax, eax
+22: je L37
+23: test rdi, rdi
+24: cmovne r12, rdi
+25: mov qword ptr [r12 + 0x10], 0x0
+26: lea rax, [rip]   ; ??_C@_0BE@HHDIFFCA@failed?5to?5read?5file?$AA@
+27: mov qword ptr [r12 + 0x8], rax
+28: mov dword ptr [rsi], 0xc
+29: xor eax, eax
+30: jmp L49
+31: mov qword ptr [rsi + 0x10], 0x0
+32: lea rax, [rip]   ; ??_C@_0BD@MCPMCOHD@input?5path?5is?5NULL?$AA@
+33: mov qword ptr [rsi + 0x8], rax
+34: mov dword ptr [rsi], 0x1
+35: xor eax, eax
+36: jmp L49
+37: mov r15, qword ptr [rsp + 0x48]
+38: test r15, r15
+39: je L23
+40: mov edx, ebx
+41: mov rcx, r15
+42: mov r8, r14
+43: mov r9, rsi
+44: call extern   ; yyjson_read_fp
+45: mov rsi, rax
+46: mov rcx, r15
+47: call extern   ; fclose
+48: mov rax, rsi
+49: add rsp, 0xf8
+50: pop rbx
+51: pop rdi
+52: pop rsi
+53: pop r12
+54: pop r14
+55: pop r15
+56: ret

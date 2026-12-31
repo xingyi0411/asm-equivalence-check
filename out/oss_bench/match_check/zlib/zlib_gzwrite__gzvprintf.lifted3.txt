@@ -1,0 +1,138 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x30
+6: mov eax, 0xfffffffe
+7: test rcx, rcx
+8: je L113
+9: mov rsi, rcx
+10: cmp dword ptr [rcx + 0x18], 0x79b1
+11: jne L113
+12: cmp dword ptr [rsi + 0x78], 0x0
+13: je L16
+14: cmp dword ptr [rsi + 0x4c], 0x0
+15: je L113
+16: mov r15, r8
+17: mov rdi, rdx
+18: mov rcx, rsi
+19: xor edx, edx
+20: xor r8d, r8d
+21: call extern   ; gz_error
+22: cmp dword ptr [rsi + 0x28], 0x0
+23: jne L28
+24: mov rcx, rsi
+25: call extern   ; gz_init
+26: cmp eax, -0x1
+27: je L78
+28: cmp qword ptr [rsi + 0x70], 0x0
+29: je L34
+30: mov rcx, rsi
+31: call extern   ; gz_zero
+32: cmp eax, -0x1
+33: je L78
+34: mov rbx, qword ptr [rsi + 0x88]
+35: test rbx, rbx
+36: je L61
+37: mov eax, dword ptr [rsi + 0x28]
+38: mov ecx, dword ptr [rsi + 0x90]
+39: add rcx, rbx
+40: add rax, qword ptr [rsi + 0x30]
+41: cmp rcx, rax
+42: jbe L65
+43: mov rcx, rsi
+44: xor edx, edx
+45: xor r8d, r8d
+46: xor r9d, r9d
+47: call extern   ; gz_comp
+48: mov r8d, dword ptr [rsi + 0x90]
+49: mov rbx, qword ptr [rsi + 0x30]
+50: test r8, r8
+51: je L64
+52: mov rdx, qword ptr [rsi + 0x88]
+53: mov rcx, rbx
+54: call extern   ; memmove
+55: mov rbx, qword ptr [rsi + 0x30]
+56: mov qword ptr [rsi + 0x88], rbx
+57: mov eax, dword ptr [rsi + 0x90]
+58: cmp eax, dword ptr [rsi + 0x28]
+59: seta cl
+60: jmp L66
+61: xor ecx, ecx
+62: xor ebx, ebx
+63: jmp L66
+64: mov qword ptr [rsi + 0x88], rbx
+65: xor ecx, ecx
+66: mov eax, dword ptr [rsi + 0x78]
+67: test eax, eax
+68: je L82
+69: mov edx, dword ptr [rsi + 0x4c]
+70: test cl, cl
+71: je L80
+72: test edx, edx
+73: je L113
+74: lea r8, [rip]   ; ??_C@_0BK@GHHIBHJP@stalled?5write?5on?5gzprintf?$AA@
+75: mov edx, 0xfffffffb
+76: mov rcx, rsi
+77: call extern   ; gz_error
+78: mov eax, dword ptr [rsi + 0x78]
+79: jmp L113
+80: test edx, edx
+81: je L113
+82: mov eax, dword ptr [rsi + 0x90]
+83: test rax, rax
+84: jne L87
+85: mov rbx, qword ptr [rsi + 0x30]
+86: mov qword ptr [rsi + 0x88], rbx
+87: mov ecx, dword ptr [rsi + 0x28]
+88: dec ecx
+89: add rbx, rax
+90: mov byte ptr [rcx + rbx], 0x0
+91: mov r14d, dword ptr [rsi + 0x28]
+92: call extern   ; __local_stdio_printf_options
+93: mov rcx, qword ptr [rax]
+94: or rcx, 0x2
+95: mov qword ptr [rsp + 0x28], r15
+96: mov qword ptr [rsp + 0x20], 0x0
+97: mov rdx, rbx
+98: mov r8, r14
+99: mov r9, rdi
+100: call extern   ; __stdio_common_vsprintf
+101: mov ecx, eax
+102: xor eax, eax
+103: test ecx, ecx
+104: mov edi, 0xffffffff
+105: cmovns edi, ecx
+106: je L113
+107: mov ecx, dword ptr [rsi + 0x28]
+108: cmp ecx, edi
+109: jbe L113
+110: dec ecx
+111: cmp byte ptr [rbx + rcx], 0x0
+112: je L120
+113: add rsp, 0x30
+114: pop rbx
+115: pop rdi
+116: pop rsi
+117: pop r14
+118: pop r15
+119: ret
+120: add dword ptr [rsi + 0x90], edi
+121: add qword ptr [rsi + 0x10], rdi
+122: mov rcx, rsi
+123: call extern   ; gz_vacate
+124: test eax, eax
+125: je L131
+126: sub dword ptr [rsi + 0x90], edi
+127: sub qword ptr [rsi + 0x10], rdi
+128: cmp dword ptr [rsi + 0x4c], 0x0
+129: jne L74
+130: jmp L78
+131: mov eax, dword ptr [rsi + 0x78]
+132: test eax, eax
+133: je L136
+134: cmp dword ptr [rsi + 0x4c], 0x0
+135: cmove edi, eax
+136: mov eax, edi
+137: jmp L113

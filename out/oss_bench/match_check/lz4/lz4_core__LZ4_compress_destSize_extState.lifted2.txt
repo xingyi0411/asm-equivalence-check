@@ -1,0 +1,9 @@
+0: sub rsp, 0x38
+1: mov eax, dword ptr [rsp + 0x60]
+2: mov r10d, dword ptr [rsp + 0x68]
+3: mov dword ptr [rsp + 0x28], r10d
+4: mov dword ptr [rsp + 0x20], eax
+5: call extern   ; LZ4_compress_destSize_extState_unguarded
+6: nop
+7: add rsp, 0x38
+8: ret

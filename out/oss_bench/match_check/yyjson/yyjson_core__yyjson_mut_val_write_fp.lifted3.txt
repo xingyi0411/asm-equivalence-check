@@ -1,0 +1,78 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x140
+8: mov rsi, rcx
+9: mov r12, qword ptr [rsp + 0x1a0]
+10: lea r15, [rsp + 0xa8]
+11: test r9, r9
+12: je L17
+13: movups xmm0, xmmword ptr [r9]
+14: movups xmm1, xmmword ptr [r9 + 0x10]
+15: movaps xmmword ptr [rsp + 0x90], xmm1
+16: jmp L20
+17: movaps xmm0, xmmword ptr [rip + 0x10]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+18: movaps xmmword ptr [rsp + 0x90], xmm0
+19: movaps xmm0, xmmword ptr [rip]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+20: movaps xmmword ptr [rsp + 0x80], xmm0
+21: mov qword ptr [rsp + 0x78], 0x0
+22: test r12, r12
+23: mov r13, r12
+24: cmove r13, r15
+25: test rsi, rsi
+26: je L62
+27: lea rax, [rsp + 0x78]
+28: lea r9, [rsp + 0x80]
+29: mov qword ptr [rsp + 0x30], r13
+30: mov qword ptr [rsp + 0x28], rax
+31: mov qword ptr [rsp + 0x20], 0x0
+32: xor edi, edi
+33: mov rcx, rdx
+34: xor edx, edx
+35: call extern   ; mut_write_root
+36: test rax, rax
+37: je L68
+38: mov rbx, rax
+39: mov r14, qword ptr [rsp + 0x78]
+40: mov edx, 0x1
+41: mov rcx, rax
+42: mov r8, r14
+43: mov r9, rsi
+44: call extern   ; fwrite
+45: mov ecx, r14d
+46: and ecx, 0xffffff00
+47: xor edi, edi
+48: cmp rax, r14
+49: sete dil
+50: or rdi, rcx
+51: cmp rax, r14
+52: je L58
+53: test r12, r12
+54: cmovne r15, r12
+55: lea rax, [rip]   ; ??_C@_0BE@BJKAPKBH@file?5writing?5failed?$AA@
+56: mov qword ptr [r15 + 0x8], rax
+57: mov dword ptr [r13], 0x6
+58: mov rcx, qword ptr [rsp + 0x98]
+59: mov rdx, rbx
+60: call qword ptr [rsp + 0x90]
+61: jmp L68
+62: test r12, r12
+63: cmovne r15, r12
+64: lea rax, [rip]   ; ??_C@_0BE@DKCMNPFO@input?5fp?5is?5invalid?$AA@
+65: mov qword ptr [r15 + 0x8], rax
+66: mov dword ptr [r13], 0x1
+67: xor edi, edi
+68: mov eax, edi
+69: add rsp, 0x140
+70: pop rbx
+71: pop rdi
+72: pop rsi
+73: pop r12
+74: pop r13
+75: pop r14
+76: pop r15
+77: ret

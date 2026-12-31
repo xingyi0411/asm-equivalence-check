@@ -1,0 +1,28 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0xe8
+3: mov rsi, rcx
+4: mov ecx, 0x10000
+5: call extern   ; enet_malloc
+6: mov qword ptr [rsp + 0x40], rax
+7: test rax, rax
+8: je L22
+9: lea rdx, [rsp + 0x40]
+10: lea rax, [rip]   ; enet_compress__enet_range_coder_compress
+11: mov qword ptr [rsp + 0x48], rax
+12: lea rax, [rip]   ; enet_compress__enet_range_coder_decompress
+13: mov qword ptr [rsp + 0x50], rax
+14: lea rax, [rip]   ; enet_compress__enet_range_coder_destroy
+15: mov qword ptr [rsp + 0x58], rax
+16: xor edi, edi
+17: mov rcx, rsi
+18: xor r8d, r8d
+19: xor r9d, r9d
+20: call extern   ; enet_host_compress
+21: jmp L23
+22: mov edi, 0xffffffff
+23: mov eax, edi
+24: add rsp, 0xe8
+25: pop rdi
+26: pop rsi
+27: ret

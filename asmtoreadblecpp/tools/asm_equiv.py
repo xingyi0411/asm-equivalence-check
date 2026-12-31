@@ -50,7 +50,7 @@ MEM = re.compile(r"(?:(\w+) ptr )?(?:(\w\w):)?\[([^\]]*)\]$")
 FLAGS = ("cf", "zf", "sf", "of", "pf")
 STALE = {**dict.fromkeys(("shl", "sal", "shr", "sar", "rol", "ror", "shld", "shrd", "adc", "sbb"), ("cf", "of", "pf")), "imul": ("zf", "sf", "pf"), "mul": ("zf", "sf", "pf"),
          **dict.fromkeys(("tzcnt", "lzcnt", "popcnt", "bsf", "bsr"), ("cf", "of", "sf", "pf")), **dict.fromkeys(("bt", "bts", "btr", "btc"), ("of", "sf", "pf")), "div": FLAGS, "idiv": FLAGS}
-INT_ARGS = {"memset": {2}, "memchr": {2}}   # arguments of imports that are only 32 bits wide
+INT_ARGS = {"memset": {2}, "memchr": {2}, "write": {1, 3}, "_write": {1, 3}, "read": {1, 3}, "_read": {1, 3}, "close": {1}, "_close": {1}, "fseek": {2, 3}, "fputc": {1}, "strerror": {1}}   # arguments of imports that are only 32 bits wide
 # Number of register arguments of more C library functions, only to see what a function reads.
 LIBRARY = {"_errno": 0, "strerror": 1, "write": 3, "_write": 3, "read": 3, "_read": 3, "close": 1, "_close": 1, "_lseeki64": 3, "lseek": 3, "_strdup": 1, "abort": 0, "clock": 0}
 FIRST_ARG = frozenset({"memcpy", "memmove", "memset"})   # these return their first argument
@@ -325,11 +325,15 @@ class Prover:
         self.prints: dict[int, tuple] = {}
         self.flats: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
         self.simple: dict[int, tuple[z3.ExprRef, z3.ExprRef]] = {}
+        self.shown = False                          # whether the last comparison found numbers that show a real difference
         self.gave_up, self.unknown = False, 0        # whether the last question and how many questions had no answer in time
 
     # ------------------------------------------------------------ questions to Z3
 
     def problem(self, text: str) -> None:
+        if self.shown:              # with numbers for which both sides differ, all of them values that can be there
+            text += " (REAL)"
+            self.shown = False
         if self.notes is None:
             raise Unproven(text)
         if text not in self.notes:
@@ -360,9 +364,11 @@ class Prover:
 
     def same(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         a, b = z3.simplify(a), z3.simplify(b)
+        self.shown = False
         if a.eq(b):
             return True
         if z3.is_bv_value(a) and z3.is_bv_value(b):
+            self.shown = not self.guessing
             return False
         key = (self.guessing, a.get_id(), b.get_id(), *(c.get_id() for c in pc))
         if key not in self.answers:
@@ -381,6 +387,7 @@ class Prover:
             return True
         near = self.relevant(pc, [a, b])
         if self.differ(a, b, near):
+            self.shown = not self.guessing and all(re.match(r"(a\d+|mem|mem!m!\d+|sym .*|result!\d+)$", x.decl().name()) for e in (a, b, *near) for x in leaves(e) if z3.is_const(x) and x.decl().kind() == z3.Z3_OP_UNINTERPRETED)
             return False
         pn = [self.plain(c) for c in near]
         easy, whole = [*map(self.flat, pn), self.flat(x) != self.flat(y)], [*pn, x != y]
@@ -560,6 +567,13 @@ class Prover:
             if d.as_long() == 0:
                 return mem.arg(2)
             mem = mem.arg(0)
+        while z3.is_const(mem) and (f := FILLED.get(mem.decl().name())):       # memory after a memset
+            d = z3.simplify(addr - f[1])
+            if not z3.is_bv_value(d):
+                break
+            if d.as_long() < f[2]:
+                return f[3]
+            return Prover.look(f[0], addr)
         return z3.Select(mem, addr)
 
     def alike(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef], depth: int) -> bool:
@@ -1047,6 +1061,7 @@ class Prover:
 
     def check_call(self, i: int, a: State, j: int, b: State, pc: list[z3.BoolRef]) -> tuple[State, State, int, int]:
         x, y = self.code[0][i], self.code[1][j]
+        self.exact = False      # whether both sides go on with their own memory, which was not compared
 
         def target(c: Insn, st: State) -> tuple[str, z3.BitVecRef | None]:
             p = c.parts[0]
@@ -1064,14 +1079,16 @@ class Prover:
             self.problem("different call target")
         sig = self.sigs.get(n1)
         if sig is None and n1:
-            k = KNOWN_EXT_ARITY.get(dl._sanitize_ident(n1))
+            k = KNOWN_EXT_ARITY.get(dl._sanitize_ident(n1), LIBRARY.get(n1))
             if k is not None:
-                sig = Sig(8, tuple(4 if q in INT_ARGS.get(n1, ()) else 8 for q in range(1, k + 1)))
+                sig = Sig(0 if n1 in GIVES_NOTHING else 4 if n1 in GIVES_INT else 8, tuple(4 if q in INT_ARGS.get(n1, ()) else 8 for q in range(1, k + 1)))
         # The arguments behind the fourth are on the stack, one place higher when the return address is already there.
         if n1 not in ("__chkstk",):
             count = len(sig.params) if sig else 12
             locals_given: list[tuple[int, int]] = []
             passed: set[int] = set()
+            if n1 == "memset":
+                self.same_range(a, b)
             for q in range(count):
                 if q < 4 and n1 in self.reads and ARGS[q] not in self.reads[n1]:
                     continue        # left over in the original, and whatever the lifted code passes has no effect
@@ -1103,7 +1120,11 @@ class Prover:
                     continue
                 if not self.same(u, v, pc):
                     self.problem(f"argument {q + 1} of {n1 or 'a pointer call'}")
-            pure = n1 in self.pure
+            if n1 == "memset" and (filled := self.fill(a, b)):
+                a, b = filled
+                self.exact = True
+                return a, b, RETURNED if x.op[0] == "j" else i + 1, RETURNED if y.op[0] == "j" else j + 1
+            pure = self.exact = n1 in self.pure
             if not pure and not self.same(a.mem, b.mem, pc):
                 self.problem(f"memory at the call of {n1 or 'a pointer'}")
             a, b = a.copy(), b.copy()
@@ -1132,6 +1153,65 @@ class Prover:
             if n1 in FIRST_ARG:
                 a.regs["r_rax"], b.regs["r_rax"] = first
         return a, b, RETURNED if x.op[0] == "j" else i + 1, RETURNED if y.op[0] == "j" else j + 1
+
+    def set_with(self, st: State) -> tuple[z3.BitVecRef, int, z3.BitVecRef] | None:
+        """(address, length, byte) of a memset with a fixed length outside the stack."""
+        p, v, n = (z3.simplify(st.regs[r]) for r in ARGS[:3])
+        v = z3.simplify(z3.Extract(7, 0, v))
+        return (p, n.as_long(), v) if z3.is_bv_value(n) and 0 < n.as_long() < 1 << 30 and not on_stack(p) and not has_junk(v) else None
+
+    def same_range(self, a: State, b: State) -> None:
+        """Where one side sets a few bytes more than the other, these are written one by one, so that both set the same range."""
+        s, t = self.set_with(a), self.set_with(b)
+        if not s or not t or not s[2].eq(t[2]):
+            return
+        d = z3.simplify(t[0] - s[0])
+        if not z3.is_bv_value(d):
+            return
+        d = d.as_signed_long()
+        lo, hi = max(0, d), min(s[1], d + t[1])
+        if hi - lo < 16 or (d == 0 and s[1] == t[1]) or max(s[1], t[1]) - (hi - lo) > 64:
+            return
+        for st, (p, n, v), at in ((a, s, 0), (b, t, d)):
+            for o in (*range(at, lo), *range(hi, at + n)):
+                st.mem = z3.Store(st.mem, z3.simplify(s[0] + o), v)
+            st.regs["r_rcx"], st.regs["r_r8"] = z3.simplify(s[0] + lo), z3.BitVecVal(hi - lo, 64)
+            st.regs["r_tmp set"] = p
+
+    def fill(self, a: State, b: State) -> tuple[State, State] | None:
+        """Both sides after the same memset. What was written before stays as a write behind it, except in the range, so that a write before
+        the memset on one side and behind it on the other are the same."""
+        s, t = self.set_with(a), self.set_with(b)
+        if not s or not t or s[1] != t[1] or not s[0].eq(t[0]) or not s[2].eq(t[2]):
+            return None
+        p, n, v = s
+        wa, wb = self.writes(a.mem), self.writes(b.mem)
+        if wa is None or wb is None or not wa[0].eq(wb[0]):
+            return None
+        base = z3.Array(f"mem!{fresh('m', 1)}", z3.BitVecSort(64), z3.BitVecSort(8))
+        FILLED[base.decl().name()] = (wa[0], p, n, v)
+        out = []
+        for st, w in ((a, wa), (b, wb)):
+            st, m = st.copy(), base
+            for addr, x in w[1]:
+                d = z3.simplify(addr - p)
+                if z3.is_bv_value(d):
+                    if d.as_long() >= n:
+                        m = z3.Store(m, addr, x)
+                else:
+                    m = z3.Store(m, addr, z3.simplify(z3.If(z3.ULT(d, n), v, x)))
+            st.mem = m
+            first = st.regs.pop("r_tmp set", p)
+            for reg in VOLATILE:
+                st.regs[reg] = junk()
+            for reg in XMMS[:6]:
+                st.regs[reg] = junk(128)
+            st.regs["r_rax"] = first
+            rsp = z3.simplify(st.regs["r_rsp"]).as_long() - BASE
+            for o in [o for o in st.units if o < rsp]:
+                del st.units[o]
+            out.append(st)
+        return out[0], out[1]
 
     def share_locals(self, a: State, b: State, given: list[tuple[int, int]], passed: set[int], tail: bool, pc: list[z3.BoolRef]) -> None:
         """The called function may read and write the locals: they must be equal now, and get new but equal contents."""
@@ -1176,6 +1256,8 @@ class Prover:
         return on_stack(u) and u.as_long() < BASE and v.as_long() == u.as_long() + d
 
     def check_return(self, a: State, b: State, pc: list[z3.BoolRef]) -> None:
+        if any(not z3.is_bv_value(r) or r.as_long() != BASE for r in (z3.simplify(s.regs["r_rsp"]) for s in (a, b))):
+            self.problem("stack pointer at the return")
         if self.own.ret:
             u, v = a.regs["r_rax"], b.regs["r_rax"]
             if self.own.ret == 1:
@@ -1255,6 +1337,9 @@ class Prover:
                     ok = u is not None and self.same(self.low(u, w), z3.BitVecVal(q, w), pc)
                 elif k == "cb":
                     ok = v is not None and self.same(self.low(v, w), z3.BitVecVal(p, w), pc)
+                elif k in ("ja", "jb"):
+                    x = u if k == "ja" else v
+                    ok = x is not None and left_over(z3.simplify(z3.Extract(63, 32, x)))
                 elif k in ("za", "zb"):
                     x = u if k == "za" else v
                     ok = x is not None and self.same(z3.Extract(63, 32, x), z3.BitVecVal(0, 32), pc)
@@ -1284,6 +1369,8 @@ class Prover:
                         by.setdefault((lv.get_id(), w), []).append(p)
                     else:
                         out |= {("eq", q, p, w) for q in by.get((lv.get_id(), w), ())}
+                if v.size() == 64 and not left_over(v) and left_over(z3.simplify(z3.Extract(63, 32, v))):
+                    out.add(("ja", p, None, 64) if k == "ca" else ("jb", None, p, 64))
                 if v.size() == 64 and self.same(z3.Extract(63, 32, v), z3.BitVecVal(0, 32), pc):
                     out.add(("za", p, None, 64) if k == "ca" else ("zb", None, p, 64))
         # Values that are equal but written differently: try those that have no partner yet. A constant is no partner:
@@ -1321,6 +1408,7 @@ class Prover:
             return x
         const: dict[tuple, int] = {}
         zero: set[tuple] = set()
+        old_half = {(k[1], p if k == "ja" else q) for k, p, q, _w in facts if k in ("ja", "jb")}
         for k, p, q, w in facts:
             if k == "eq":
                 parent[root(("a", p, w))] = root(("b", q, w))
@@ -1362,7 +1450,7 @@ class Prover:
             if lo is None:
                 lo = z3.Extract(31, 0, full) if full is not None else junk(32)
             if hi is None:
-                hi = z3.Extract(63, 32, full) if full is not None else junk(32)
+                hi = z3.Extract(63, 32, full) if full is not None else fresh("junk", 32) if (side, p) in old_half else junk(32)
             return z3.simplify(z3.Concat(hi, lo))
         for side, st in (("a", a), ("b", b)):
             for p, v in self.places(st).items():
@@ -1495,8 +1583,8 @@ class Prover:
                             continue
                         if len(work) > 200:
                             raise Unproven("too many paths")
-                        if t1.mem.eq(s1.mem) and t2.mem.eq(s2.mem):
-                            work.append((i3, j3, t1, t2, pc))   # a pure function: the memory was not compared, so go on with what it is
+                        if self.exact:
+                            work.append((i3, j3, t1, t2, pc))   # the memory was not compared, so go on with what it is
                         else:
                             self.meet(("c", i3, j3), i3, j3, t1, t2, pc, known, work)
                     elif kind == "loop":
@@ -1688,7 +1776,10 @@ class Prover:
         return pairs
 
 
+GIVES_NOTHING = frozenset(("free", "exit", "abort", "qsort"))
+GIVES_INT = frozenset(("snprintf", "sprintf", "printf", "fprintf", "vsnprintf", "memcmp", "strcmp", "strncmp", "fclose", "fseek", "fflush", "ferror", "feof", "fputc", "fgetc", "puts", "toupper", "tolower", "abs", "atoi"))
 PURE = frozenset(("htons", "htonl", "ntohs", "ntohl"))
+FILLED: dict[str, tuple[z3.ArrayRef, z3.BitVecRef, int, z3.BitVecRef]] = {}      # memory after a memset -> (memory before, address, length, byte)
 RETURNED = -7       # the place "after" a tail call
 
 
@@ -1809,6 +1900,7 @@ def reads_of(code: dict[tuple[str, str], list[Insn]]) -> dict[tuple[str, str], f
             r |= {"r_rcx", "r_rdx"} - w
         return r, w
     facts = {}
+    unset: dict[tuple[str, str], set[str]] = {}
     changed = True
     while changed:
         changed = False
@@ -1828,8 +1920,32 @@ def reads_of(code: dict[tuple[str, str], list[Insn]]) -> dict[tuple[str, str], f
                     if n != live[i]:
                         live[i], again = n, True
             got = frozenset(r for r in ARGS if live[0] & {r, low(r)}) if insns else frozenset(ARGS)
+            got -= unset.get(k, set())
             if got != reads[k]:
                 reads[k], changed = got, True
+        if not changed:
+            # A register that some caller leaves as an earlier call left it is no parameter: the source would pass an undefined value.
+            # It looked like one because a call through a pointer may read every argument register.
+            for k, insns in code.items():
+                old: list[set[str] | None] = [None] * len(insns)
+                todo = [(0, set())] if insns else []
+                while todo:
+                    i, s = todo.pop()
+                    if old[i] is not None and s <= old[i]:
+                        continue
+                    old[i] = s = s | (old[i] or set())
+                    r, w = facts[k][i]
+                    if insns[i].op == "call" and insns[i].sym != "__chkstk":
+                        s = set(ARGS)
+                    else:
+                        s = s - {x.removesuffix("/low") for x in w}
+                    todo += [(n, s) for n in successors(insns, i)]
+                for i, c in enumerate(insns):
+                    if old[i] and (c.op == "call" or (c.op[0] == "j" and c.to < 0)) and c.parts and c.parts[0] == "extern":
+                        callee = next((q for q in ((k[0], c.sym), *owners.get(c.sym, ())) if q in reads), None)
+                        if callee and (more := (old[i] & reads[callee]) - unset.get(callee, set())):
+                            unset.setdefault(callee, set()).update(more)
+                            changed = True
     return reads
 
 
@@ -1864,10 +1980,10 @@ def mutate(code: list[Insn], pick: int) -> tuple[list[Insn], str]:
 
 
 def prove_pair(job: tuple[str, str, int] | tuple[str, str, int, int]) -> tuple[str, str]:
-    """`pick`: plant that mistake. Otherwise all builds are tried; the reason of the first one is reported."""
+    """`pick`: plant that mistake, in the build named behind it. Otherwise all builds are tried; the reason of the first one is reported."""
     repo, name, seconds, *pick = job
-    first = ""
-    for build in range(1 if pick else len(VARIANTS) + 1):
+    first, only = "", pick.pop() if len(pick) == 2 else 0
+    for build in (only,) if pick else range(len(VARIANTS) + 1):
         if build and not (listing_file(repo, name, build).is_file() and listing_file(repo, name, build).stat().st_size > 2):
             continue
         v = prove_build(repo, name, seconds, build, *pick)
@@ -1911,20 +2027,20 @@ def prove_build(repo: str, name: str, seconds: int, build: int, *pick: int) -> s
 
 
 def survey_one(job: tuple[str, str, int]) -> tuple[str, str, list[str]]:
-    """All problems of one function, in the build with the original settings."""
-    repo, name, seconds = job
+    """All problems of one function, in the build with the original settings or in the one named last in `job`."""
+    repo, name, seconds, build = (*job, 0)[:4]
     unit, fn = name.split("::")
     gentle()
     notes: list[str] = []
     try:
-        orig, lifted = parse(OUT / repo / f"{name.replace('::', '__')}.original.txt"), parse(listing_file(repo, name, 0))
+        orig, lifted = parse(OUT / repo / f"{name.replace('::', '__')}.original.txt"), parse(listing_file(repo, name, build))
         sigs = signatures(repo)
         by_name = {n: s for (u, n), s in sigs.items()} | {n: s for (u, n), s in sigs.items() if u == unit}
-        names, bad = data_names(repo, unit, orig, lifted, 0)
+        names, bad = data_names(repo, unit, orig, lifted, build)
         if bad:
             notes.append(f"data {bad}")
         reads = argument_reads(repo, unit)      # before the clock starts
-        prover = Prover(orig, lifted, sigs[unit, fn], by_name, names, time.time() + seconds, reads, constants(repo, unit, 0))
+        prover = Prover(orig, lifted, sigs[unit, fn], by_name, names, time.time() + seconds, reads, constants(repo, unit, build))
         prover.pure = pure_functions(repo)
         prover.notes = notes
         prover.prove()
@@ -1935,8 +2051,22 @@ def survey_one(job: tuple[str, str, int]) -> tuple[str, str, list[str]]:
     return repo, name, notes
 
 
+def survey_builds(job: tuple[str, str, int]) -> tuple[str, str, list[str], int]:
+    """`survey_one` for every build until one is proven: each is the same C++, compiled with other settings. The problems are those of the first."""
+    repo, name, seconds = job
+    first, seen = survey_one(job)[2], {listing_file(repo, name, 0).read_bytes()}
+    for build in range(1, len(VARIANTS) + 1) if first else ():
+        f = listing_file(repo, name, build)
+        if not f.is_file() or f.stat().st_size < 3 or f.read_bytes() in seen:
+            continue
+        seen.add(f.read_bytes())
+        if not survey_one((repo, name, seconds, build))[2]:
+            return repo, name, [], build
+    return repo, name, first, 0
+
+
 def survey(repos: list[str], seconds: int, longest: int, left: bool = False, part: str = "") -> int:
-    """One queue for all repos. Writes survey.json: {repo: {function: [size, problems]}}; no problems means equivalent."""
+    """One queue for all repos. Writes survey.json: {repo: {function: [size, problems, build]}}; no problems means equivalent in that build."""
     jobs, out = [], {r: {} for r in repos}
     before = json.loads((OUT / "survey.json").read_text()) if left else {}
     for r in repos:
@@ -1946,7 +2076,7 @@ def survey(repos: list[str], seconds: int, longest: int, left: bool = False, par
             size = fingerprint(r, n, signatures(r))[1]
             out[r][n] = [size, ["STOP too long"]]
             if left and before.get(r, {}).get(n, [0, [""]])[1] == []:
-                out[r][n][1] = []       # proven in the last survey of the same listings
+                out[r][n][1:] = before[r][n][1:]        # proven in the last survey of the same listings
             elif size <= longest:
                 jobs.append((size, r, n))
     todo = sorted(jobs, reverse=True)
@@ -1957,8 +2087,8 @@ def survey(repos: list[str], seconds: int, longest: int, left: bool = False, par
         for s, r, name in todo:
             out[r][name] = [s, ["STOP not run"]]
     with ProcessPoolExecutor(JOBS) as ex:
-        for r, n, notes in ex.map(survey_one, [(r, n, seconds) for _s, r, n in todo]):
-            out[r][n][1] = notes
+        for r, n, notes, build in ex.map(survey_builds, [(r, n, seconds) for _s, r, n in todo]):
+            out[r][n][1:] = [notes, build]
     if part:
         (OUT / f"part{part.split('/')[0]}.json").write_text(json.dumps(out), encoding="utf-8")
         print(f"part {part}: {len(todo)} functions, {sum(not v[1] for x in out.values() for v in x.values())} equivalent")
@@ -1967,8 +2097,8 @@ def survey(repos: list[str], seconds: int, longest: int, left: bool = False, par
     (OUT / "survey.json").write_text(json.dumps(others | out, indent=1), encoding="utf-8")
     group = Counter()
     for r in repos:
-        print(r, "equivalent with the original settings:", sum(not v[1] for v in out[r].values()), "of", len(out[r]), "not identical")
-        for _size, notes in out[r].values():
+        print(r, "equivalent:", sum(not v[1] for v in out[r].values()), "of", len(out[r]), "not identical;", sum(not v[1] and v[2:] not in ([], [0]) for v in out[r].values()), "of them only with other settings")
+        for _size, notes, *_build in out[r].values():
             group.update({re.sub(r"0x[0-9a-f]+|\d+", "N", re.sub(r" (?:of|the call of) .*", " of a call", x)) for x in notes})
     for k, c in group.most_common(40):
         print(f"{c:4} {k}")
@@ -2050,7 +2180,8 @@ def join(folder: Path) -> int:
                 d[r].setdefault(n, [0, ["STOP too long"]])
         eq = sum(not v[1] for v in d[r].values())
         total = [total[0] + same, total[1] + eq, total[2] + len(res)]
-        print(f"{r}: {same} identical + {eq} proven = {same + eq} of {len(res)}")
+        other = sum(not v[1] and v[2:] not in ([], [0]) for v in d[r].values())
+        print(f"{r}: {same} identical + {eq} proven ({other} only with other settings) = {same + eq} of {len(res)}")
     print(f"TOTAL from {len(files)} parts: {total[0]} identical + {total[1]} proven = {total[0] + total[1]} of {total[2]}")
     (OUT / "survey_joined.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     return 0
@@ -2064,10 +2195,10 @@ def sample(count: int, offset: int, seconds: int, longest: int) -> int:
     pick = open_[offset % step::step][:count]
     start = time.time()
     with ProcessPoolExecutor(JOBS) as ex:
-        got = list(ex.map(survey_one, [(r, n, seconds) for _s, r, n in reversed(pick)]))
-    for r, n, notes in sorted(got, key=lambda x: d[x[0]][x[1]][0]):
+        got = list(ex.map(survey_builds, [(r, n, seconds) for _s, r, n in reversed(pick)]))
+    for r, n, notes, build in sorted(got, key=lambda x: d[x[0]][x[1]][0]):
         print(f"{'NEW ' if not notes else '    '}{d[r][n][0]:4} {r} {n.split('::')[1]}: {'; '.join(notes)[:110] or 'equivalent'}   (was: {'; '.join(d[r][n][1])[:60]})")
-        d[r][n][1] = notes
+        d[r][n][1:] = [notes, build]
     (OUT / "survey.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     print(f"SAMPLE: {sum(not x[2] for x in got)} of {len(got)} now equivalent, {len(open_)} were open, {time.time() - start:.0f} s")
     return 0
@@ -2078,7 +2209,7 @@ def mutants(repos: str, count: int = 0) -> int:
     `repos` may also be the file of one part of a survey."""
     part = repos.endswith(".json")
     found = json.loads((OUT / (repos if part else "survey.json")).read_text())
-    jobs = [(r, n, 4, k) for r in (found if part else repos.split(",")) for n, v in found[r].items() if not v[1] for k in (1, 8, 29)]
+    jobs = [(r, n, 4, k, *(v[2:] or [0])) for r in (found if part else repos.split(",")) for n, v in found[r].items() if not v[1] for k in (1, 8, 29)]
     if count:
         jobs = jobs[::max(1, len(jobs) // count)][:count]
     with ProcessPoolExecutor(JOBS) as ex:
@@ -2168,6 +2299,13 @@ def self_test() -> int:
         ("other write around a pure function", two, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov ecx, edx|mov dword ptr [rbx], 0x1|call extern   ; htons|add rsp, 0x20|pop rbx|ret",
          "push rbx|sub rsp, 0x20|mov rbx, rcx|mov ecx, edx|call extern   ; htons|mov dword ptr [rbx], 0x2|add rsp, 0x20|pop rbx|ret", False),
         ("bool in al", Sig(4, (8,)), "test rcx, rcx|sete al|ret", "xor eax, eax|test rcx, rcx|sete al|ret", True),
+        ("nothing returned after free", Sig(8, (8,)), "push rbx|sub rsp, 0x20|call extern   ; free|test rax, rax|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|call extern   ; free|xor eax, eax|add rsp, 0x20|pop rbx|ret", True),
+        ("result of malloc", Sig(8, (8,)), "push rbx|sub rsp, 0x20|call extern   ; malloc|test rax, rax|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|call extern   ; malloc|xor eax, eax|add rsp, 0x20|pop rbx|ret", False),
+        ("frame size wrong", ret64, "sub rsp, 0x28|call extern   ; f|add rsp, 0x28|ret", "sub rsp, 0x29|call extern   ; f|add rsp, 0x28|ret", False),
+        ("memset in two pieces", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|mov dword ptr [rcx + 0x8], 0x0|add rcx, 0xc|xor edx, edx|mov r8d, 0x54|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", True),
+        ("write before or after memset", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov qword ptr [rcx], 0x7|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, qword ptr [rbx + 0x10]|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov qword ptr [rbx], 0x7|xor eax, eax|add rsp, 0x20|pop rbx|ret", True),
+        ("memset over a write", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov qword ptr [rcx + 0x8], 0x7|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov qword ptr [rbx + 0x8], 0x7|mov rax, rbx|add rsp, 0x20|pop rbx|ret", False),
+        ("memset too short", ret64, "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0x8|xor edx, edx|mov r8d, 0x58|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", "push rbx|sub rsp, 0x20|mov rbx, rcx|add rcx, 0xc|xor edx, edx|mov r8d, 0x54|call extern   ; memset|mov rax, rbx|add rsp, 0x20|pop rbx|ret", False),
         ("bool in al wrong", Sig(4, (8,)), "test rcx, rcx|sete al|ret", "xor eax, eax|test rcx, rcx|setne al|ret", False),
         ("whole result needed", Sig(4, (8,)), "xor eax, eax|test rcx, rcx|sete al|ret", "test rcx, rcx|sete al|ret", False),
         ("write before another function", two, "push rbx|sub rsp, 0x20|mov rbx, rcx|mov ecx, edx|mov dword ptr [rbx], 0x1|call extern   ; f|add rsp, 0x20|pop rbx|ret",

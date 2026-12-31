@@ -1,0 +1,16 @@
+0: mov eax, 0x4118
+1: call extern   ; __chkstk
+2: sub rsp, rax
+3: mov rax, r8
+4: mov r8, rdx
+5: mov rdx, rcx
+6: lea rcx, [rsp + 0x68]
+7: mov dword ptr [rsp + 0x50], r9d
+8: mov dword ptr [rsp + 0x58], 0x1
+9: mov dword ptr [rsp + 0x20], r9d
+10: mov dword ptr [rsp + 0x28], 0x1
+11: mov r9, rax
+12: call extern   ; LZ4_compress_destSize_extState_internal
+13: nop
+14: add rsp, 0x4118
+15: ret

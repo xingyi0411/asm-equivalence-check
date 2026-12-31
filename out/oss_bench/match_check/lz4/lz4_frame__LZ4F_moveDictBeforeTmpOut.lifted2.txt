@@ -1,0 +1,55 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x20
+8: mov rsi, rdx
+9: mov rax, qword ptr [rcx + 0xd8]
+10: cmp rax, 0x10000
+11: setb r8b
+12: mov rdx, qword ptr [rcx + 0xb8]
+13: mov rdi, qword ptr [rcx + 0xd0]
+14: mov rbx, rdi
+15: sub rbx, rdx
+16: setne r9b
+17: test r8b, r9b
+18: je L39
+19: mov r8d, 0x10000
+20: sub r8, rax
+21: cmp r8, rbx
+22: cmovae r8, rbx
+23: lea r12, [rcx + 0xc8]
+24: mov rdx, qword ptr [rcx + 0xc8]
+25: lea r14, [rcx + 0xe0]
+26: lea r15, [rcx + 0xc0]
+27: mov rax, qword ptr [rcx + 0xe0]
+28: add rax, r8
+29: sub rdx, rax
+30: add rdx, qword ptr [rcx + 0xc0]
+31: sub rdi, r8
+32: mov r13, rcx
+33: mov rcx, rdi
+34: call extern   ; memcpy
+35: mov rdx, qword ptr [r13 + 0xb8]
+36: mov rcx, r12
+37: mov rax, rdi
+38: jmp L42
+39: lea r15, [rcx + 0xc0]
+40: lea r14, [rcx + 0xe0]
+41: add rcx, 0xc8
+42: mov qword ptr [r15], rdx
+43: add rbx, rsi
+44: add rbx, qword ptr [r14]
+45: mov qword ptr [rcx], rbx
+46: add rsp, 0x20
+47: pop rbx
+48: pop rdi
+49: pop rsi
+50: pop r12
+51: pop r13
+52: pop r14
+53: pop r15
+54: ret

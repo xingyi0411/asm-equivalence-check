@@ -1,0 +1,66 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x40
+4: mov rsi, rcx
+5: mov edi, dword ptr [rcx + 0x2c]
+6: lea ecx, [rdi + rdi]
+7: call extern   ; malloc
+8: mov qword ptr [rsi + 0x30], rax
+9: test rax, rax
+10: je L45
+11: cmp dword ptr [rsi + 0x40], 0x0
+12: je L17
+13: mov qword ptr [rsi + 0x88], 0x0
+14: mov dword ptr [rsi + 0x28], edi
+15: xor eax, eax
+16: jmp L50
+17: mov rbx, rax
+18: mov rcx, rdi
+19: call extern   ; malloc
+20: mov qword ptr [rsi + 0x38], rax
+21: test rax, rax
+22: je L43
+23: xorps xmm0, xmm0
+24: movups xmmword ptr [rsi + 0xb8], xmm0
+25: mov qword ptr [rsi + 0xc8], 0x0
+26: mov edx, dword ptr [rsi + 0x60]
+27: mov eax, dword ptr [rsi + 0x64]
+28: lea rcx, [rsi + 0x88]
+29: lea r8, [rip]   ; ??_C@_0P@JBAIKKCF@1?44?40?41?9motley?$AA@
+30: mov qword ptr [rsp + 0x30], r8
+31: mov dword ptr [rsp + 0x28], eax
+32: mov dword ptr [rsp + 0x38], 0x58
+33: mov dword ptr [rsp + 0x20], 0x8
+34: mov r8d, 0x8
+35: mov r9d, 0x1f
+36: call extern   ; deflateInit2_
+37: test eax, eax
+38: je L55
+39: mov rcx, qword ptr [rsi + 0x38]
+40: call extern   ; free
+41: mov rcx, qword ptr [rsi + 0x30]
+42: jmp L44
+43: mov rcx, rbx
+44: call extern   ; free
+45: lea r8, [rip]   ; ??_C@_0O@BNNCBLEN@out?5of?5memory?$AA@
+46: mov edx, 0xfffffffc
+47: mov rcx, rsi
+48: call extern   ; gz_error
+49: mov eax, 0xffffffff
+50: add rsp, 0x40
+51: pop rbx
+52: pop rdi
+53: pop rsi
+54: ret
+55: mov qword ptr [rsi + 0x88], 0x0
+56: mov ecx, dword ptr [rsi + 0x2c]
+57: mov dword ptr [rsi + 0x28], ecx
+58: xor eax, eax
+59: cmp dword ptr [rsi + 0x40], 0x0
+60: jne L50
+61: mov dword ptr [rsi + 0xa0], ecx
+62: mov rcx, qword ptr [rsi + 0x38]
+63: mov qword ptr [rsi + 0x98], rcx
+64: mov qword ptr [rsi + 0x8], rcx
+65: jmp L50

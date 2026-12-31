@@ -1,0 +1,42 @@
+0: push rsi
+1: mov eax, dword ptr [rcx + 0x16f4]
+2: lea r9d, [rax + 0x1]
+3: mov r10, qword ptr [rcx + 0x16e8]
+4: mov dword ptr [rcx + 0x16f4], r9d
+5: mov byte ptr [r10 + rax], dl
+6: mov eax, dword ptr [rcx + 0x16f4]
+7: lea r9d, [rax + 0x1]
+8: mov rsi, qword ptr [rcx + 0x16e8]
+9: mov dword ptr [rcx + 0x16f4], r9d
+10: mov byte ptr [rsi + rax], dh
+11: mov eax, dword ptr [rcx + 0x16f4]
+12: lea r9d, [rax + 0x1]
+13: mov r10, qword ptr [rcx + 0x16e8]
+14: mov dword ptr [rcx + 0x16f4], r9d
+15: mov byte ptr [r10 + rax], r8b
+16: mov eax, r8d
+17: test edx, edx
+18: je L33
+19: inc dword ptr [rcx + 0x1704]
+20: lea r8, [rip]   ; g_zlib_trees__length_code
+21: movzx eax, byte ptr [rax + r8]
+22: inc word ptr [rcx + 4*rax + 0x4c0]
+23: lea eax, [rdx - 0x1]
+24: mov r8d, eax
+25: shr r8d, 0x7
+26: add r8d, 0x100
+27: cmp edx, 0x101
+28: cmovb r8d, eax
+29: lea rax, [rip]   ; g_zlib_trees__dist_code
+30: movzx eax, byte ptr [r8 + rax]
+31: mov edx, 0x9b0
+32: jmp L34
+33: mov edx, 0xbc
+34: add rdx, rcx
+35: inc word ptr [rdx + 4*rax]
+36: mov edx, dword ptr [rcx + 0x16f4]
+37: xor eax, eax
+38: cmp edx, dword ptr [rcx + 0x16f8]
+39: sete al
+40: pop rsi
+41: ret

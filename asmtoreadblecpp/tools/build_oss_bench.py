@@ -9,6 +9,7 @@ Nothing is written to C:\\; all build outputs stay under out/oss_bench/.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -16,6 +17,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +31,9 @@ ENET = ROOT / "_tools" / "third_party" / "enet"
 LUA = ROOT / "_tools" / "third_party" / "lua"
 LZ4 = ROOT / "_tools" / "third_party" / "lz4"
 ZLIB = ROOT / "_tools" / "third_party" / "zlib"
+BOX2D = ROOT / "_tools" / "third_party" / "box2d_v2"         # 2.4.1, the last C++ line
+VCVARS = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft Visual Studio/2022/BuildTools/VC/Auxiliary/Build/vcvars64.bat"
+MSVC_FLAGS = ("/O2", "/MD", "/GS-", "/EHs-c-", "/D_HAS_EXCEPTIONS=0", "/DNDEBUG", "/std:c++17")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asm_db  # noqa: E402
 import asm_fuzzy  # noqa: E402
@@ -49,12 +54,28 @@ def _env() -> dict[str, str]:
     return env
 
 
+@functools.lru_cache(maxsize=1)
+def msvc_env() -> dict[str, str]:
+    """The environment of Microsoft's compiler (Build Tools 2022, x64)."""
+    p = subprocess.run(f'"{VCVARS}" >nul && set', shell=True, capture_output=True, text=True, env=_env())
+    env = dict(ln.split("=", 1) for ln in p.stdout.splitlines() if "=" in ln)
+    if "VCToolsVersion" not in env:
+        raise RuntimeError(f"Microsoft's compiler was not found: {VCVARS}")
+    return env
+
+
+def compile_msvc(obj: Path, src: Path, flags: list[str]) -> subprocess.CompletedProcess:
+    env = msvc_env()
+    cl = Path(env["VCToolsInstallDir"]) / "bin" / "Hostx64" / "x64" / "cl.exe"
+    return subprocess.run([str(cl), "/nologo", "/c", *MSVC_FLAGS, *flags, str(src), f"/Fo{obj}"], env=env, capture_output=True, text=True)
+
+
 def compile_unit(name: str, compiler: str, src: Path, flags: list[str], env: dict[str, str]) -> Path:
     obj = OUT_OBJ / f"{name}.obj"
     cmd = [compiler, "-O2", "-c", str(src), "-o", str(obj), *flags]
-    p = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    p = compile_msvc(obj, src, flags) if compiler == "cl" else subprocess.run(cmd, env=env, capture_output=True, text=True)
     if p.returncode != 0:
-        raise RuntimeError(f"Compile failed for {name} (rc={p.returncode}):\n{p.stderr[:1500]}")
+        raise RuntimeError(f"Compile failed for {name} (rc={p.returncode}):\n{(p.stderr or p.stdout)[:1500]}")
     return obj
 
 
@@ -95,6 +116,8 @@ def extract_functions(obj: Path, repo: str, unit: str, src_path: Path, env: dict
 
     for raw in p.stdout.splitlines():
         mh = FUNC_HDR_RE.match(raw)
+        if mh and mh.group(1).startswith("$"):
+            continue        # a label of Microsoft's compiler inside a function
         if mh:
             _flush()
             cur_sym = mh.group(1)
@@ -205,6 +228,7 @@ def seed_bench_db(db_path: Path, funcs: list[dict]) -> dict[str, int]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--skip-build", action="store_true")
+    ap.add_argument("--only", default="", metavar="REPO", help="build only this repo; the objects of the others stay as they are")
     args = ap.parse_args()
 
     OUT_OBJ.mkdir(parents=True, exist_ok=True)
@@ -238,12 +262,16 @@ def main() -> int:
     ]
 
     targets.extend(_load_wave_targets())
+    targets.extend((f.stem, "box2d2", "cl", f, ["/I" + str(BOX2D / "include"), "/I" + str(BOX2D / "src")]) for f in sorted((BOX2D / "src").rglob("*.cpp")))
+    with ThreadPoolExecutor(6) as ex:
+        for u in ex.map(lambda x: compile_unit(x[0], x[2], x[3], x[4], env).name, [x for x in targets if args.only and x[1] == args.only]):
+            print("built", u)
 
     all_funcs: list[dict] = []
     summary: dict[str, dict] = {}
     for unit, repo, compiler, src, flags in targets:
         obj = OUT_OBJ / f"{unit}.obj"
-        if not args.skip_build or not obj.is_file():
+        if not (args.skip_build or args.only) or not obj.is_file():
             obj = compile_unit(unit, compiler, src, flags, env)
         funcs = extract_functions(obj, repo, unit, src, env)
         # Filter out pure compiler thunks / empty stubs (< 3 insns) for clean summary.

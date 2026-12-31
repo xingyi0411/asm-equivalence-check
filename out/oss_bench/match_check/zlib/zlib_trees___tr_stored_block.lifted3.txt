@@ -1,0 +1,100 @@
+0: push rsi
+1: push rdi
+2: push rbp
+3: push rbx
+4: sub rsp, 0x28
+5: mov esi, r8d
+6: mov rdi, rcx
+7: mov eax, dword ptr [rcx + 0x1710]
+8: mov r10d, r9d
+9: mov ecx, eax
+10: shl r10d, cl
+11: mov r11d, r8d
+12: or r10w, word ptr [rdi + 0x170c]
+13: cmp eax, 0xd
+14: jg L19
+15: movzx r8d, r10w
+16: mov word ptr [rdi + 0x170c], r10w
+17: add eax, 0x3
+18: jmp L38
+19: mov word ptr [rdi + 0x170c], r10w
+20: mov eax, dword ptr [rdi + 0x28]
+21: lea ecx, [rax + 0x1]
+22: mov r8, qword ptr [rdi + 0x10]
+23: mov dword ptr [rdi + 0x28], ecx
+24: mov byte ptr [r8 + rax], r10b
+25: mov eax, dword ptr [rdi + 0x28]
+26: lea ecx, [rax + 0x1]
+27: movzx r8d, byte ptr [rdi + 0x170d]
+28: mov r10, qword ptr [rdi + 0x10]
+29: mov dword ptr [rdi + 0x28], ecx
+30: mov byte ptr [r10 + rax], r8b
+31: movzx r8d, r9w
+32: mov eax, dword ptr [rdi + 0x1710]
+33: mov cl, 0x10
+34: sub cl, al
+35: shr r8d, cl
+36: mov word ptr [rdi + 0x170c], r8w
+37: add eax, -0xd
+38: mov dword ptr [rdi + 0x1710], eax
+39: cmp eax, 0x8
+40: jg L44
+41: test eax, eax
+42: jg L50
+43: jmp L56
+44: mov eax, dword ptr [rdi + 0x28]
+45: lea ecx, [rax + 0x1]
+46: mov r9, qword ptr [rdi + 0x10]
+47: mov dword ptr [rdi + 0x28], ecx
+48: mov byte ptr [r9 + rax], r8b
+49: movzx r8d, byte ptr [rdi + 0x170d]
+50: mov eax, dword ptr [rdi + 0x28]
+51: lea ecx, [rax + 0x1]
+52: mov r9, qword ptr [rdi + 0x10]
+53: mov dword ptr [rdi + 0x28], ecx
+54: mov byte ptr [r9 + rax], r8b
+55: mov eax, dword ptr [rdi + 0x1710]
+56: dec eax
+57: and eax, 0x7
+58: inc eax
+59: mov dword ptr [rdi + 0x1714], eax
+60: mov word ptr [rdi + 0x170c], 0x0
+61: mov dword ptr [rdi + 0x1710], 0x0
+62: mov eax, dword ptr [rdi + 0x28]
+63: lea ecx, [rax + 0x1]
+64: mov r8, qword ptr [rdi + 0x10]
+65: mov dword ptr [rdi + 0x28], ecx
+66: mov byte ptr [r8 + rax], sil
+67: mov eax, dword ptr [rdi + 0x28]
+68: lea ecx, [rax + 0x1]
+69: mov rbx, qword ptr [rdi + 0x10]
+70: mov dword ptr [rdi + 0x28], ecx
+71: mov rcx, r11
+72: mov byte ptr [rbx + rax], ch
+73: mov rbx, r11
+74: xor rbx, 0xffff
+75: mov eax, dword ptr [rdi + 0x28]
+76: lea ecx, [rax + 0x1]
+77: mov r9, qword ptr [rdi + 0x10]
+78: mov dword ptr [rdi + 0x28], ecx
+79: mov byte ptr [r9 + rax], bl
+80: mov eax, dword ptr [rdi + 0x28]
+81: lea ecx, [rax + 0x1]
+82: mov rbp, qword ptr [rdi + 0x10]
+83: mov dword ptr [rdi + 0x28], ecx
+84: mov byte ptr [rbp + rax], bh
+85: test esi, esi
+86: je L92
+87: mov r8, r11
+88: mov ebx, dword ptr [rdi + 0x28]
+89: add rbx, qword ptr [rdi + 0x10]
+90: mov rcx, rbx
+91: call extern   ; memcpy
+92: add dword ptr [rdi + 0x28], esi
+93: mov rax, rbx
+94: add rsp, 0x28
+95: pop rbx
+96: pop rbp
+97: pop rdi
+98: pop rsi
+99: ret

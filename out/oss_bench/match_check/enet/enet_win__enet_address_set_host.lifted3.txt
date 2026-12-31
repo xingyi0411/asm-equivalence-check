@@ -1,0 +1,26 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rdi, rdx
+4: mov rsi, rcx
+5: mov rcx, rdx
+6: call qword ptr [rip]   ; __imp_gethostbyname
+7: test rax, rax
+8: je L20
+9: cmp word ptr [rax + 0x10], 0x2
+10: jne L20
+11: mov rax, qword ptr [rax + 0x18]
+12: mov rax, qword ptr [rax]
+13: mov eax, dword ptr [rax]
+14: mov dword ptr [rsi], eax
+15: xor eax, eax
+16: add rsp, 0x28
+17: pop rdi
+18: pop rsi
+19: ret
+20: mov rcx, rsi
+21: mov rdx, rdi
+22: add rsp, 0x28
+23: pop rdi
+24: pop rsi
+25: jmp extern   ; enet_address_set_host_ip

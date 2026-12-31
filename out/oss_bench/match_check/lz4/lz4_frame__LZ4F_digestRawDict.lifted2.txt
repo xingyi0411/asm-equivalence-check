@@ -1,0 +1,88 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov rsi, rcx
+6: movups xmm0, xmmword ptr [rcx]
+7: movups xmm1, xmmword ptr [rcx + 0x10]
+8: movups xmmword ptr [rcx + 0x120], xmm1
+9: movups xmmword ptr [rcx + 0x110], xmm0
+10: xorps xmm0, xmm0
+11: movups xmmword ptr [rcx + 0x130], xmm0
+12: mov qword ptr [rcx + 0x140], 0x0
+13: cmp r8, 0x10000
+14: mov edi, 0x10000
+15: lea rbx, [rdx + r8 - 0x10000]
+16: cmovbe rbx, rdx
+17: cmovb rdi, r8
+18: cmp dword ptr [rcx + 0x40], 0x2
+19: jl L26
+20: lea r14, [rsi + 0x150]
+21: mov rcx, qword ptr [rsi + 0x150]
+22: test rcx, rcx
+23: je L32
+24: mov edx, 0x40038
+25: jmp L53
+26: lea r14, [rsi + 0x148]
+27: mov rcx, qword ptr [rsi + 0x148]
+28: test rcx, rcx
+29: je L39
+30: mov edx, 0x4020
+31: jmp L70
+32: mov rax, qword ptr [rsi]
+33: test rax, rax
+34: je L46
+35: mov rcx, qword ptr [rsi + 0x18]
+36: mov edx, 0x40038
+37: call rax
+38: jmp L48
+39: mov rax, qword ptr [rsi]
+40: test rax, rax
+41: je L63
+42: mov rcx, qword ptr [rsi + 0x18]
+43: mov edx, 0x4020
+44: call rax
+45: jmp L65
+46: mov ecx, 0x40038
+47: call extern   ; malloc
+48: mov qword ptr [r14], rax
+49: test rax, rax
+50: je L86
+51: mov edx, 0x40038
+52: mov rcx, rax
+53: call extern   ; LZ4_initStreamHC
+54: mov rcx, qword ptr [rsi + 0x150]
+55: mov edx, dword ptr [rsi + 0x40]
+56: call extern   ; LZ4_setCompressionLevel
+57: mov rcx, qword ptr [rsi + 0x150]
+58: mov rdx, rbx
+59: mov r8, rdi
+60: call extern   ; LZ4_loadDictHC
+61: mov eax, 0x140
+62: jmp L76
+63: mov ecx, 0x4020
+64: call extern   ; malloc
+65: mov qword ptr [r14], rax
+66: test rax, rax
+67: je L86
+68: mov edx, 0x4020
+69: mov rcx, rax
+70: call extern   ; LZ4_initStream
+71: mov rcx, qword ptr [r14]
+72: mov rdx, rbx
+73: mov r8d, edi
+74: call extern   ; LZ4_loadDict
+75: mov eax, 0x138
+76: mov rcx, qword ptr [r14]
+77: mov qword ptr [rsi + rax], rcx
+78: add rsi, 0x110
+79: mov rax, rsi
+80: add rsp, 0x28
+81: pop rbx
+82: pop rdi
+83: pop rsi
+84: pop r14
+85: ret
+86: xor esi, esi
+87: jmp L79

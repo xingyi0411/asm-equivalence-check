@@ -1,0 +1,168 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0x28
+7: cmp rdx, 0xfff
+8: ja L158
+9: mov rdi, rdx
+10: mov rbx, rcx
+11: mov r12, r8
+12: mov r15, r9
+13: mov ecx, 0x2b10
+14: call extern   ; enet_malloc
+15: test rax, rax
+16: je L158
+17: mov rsi, rax
+18: mov r8d, 0x2b10
+19: mov rcx, rax
+20: xor edx, edx
+21: call extern   ; memset
+22: imul r14, rdi, 0x1c8
+23: mov rcx, r14
+24: call extern   ; enet_malloc
+25: mov qword ptr [rsi + 0x28], rax
+26: test rax, rax
+27: je L156
+28: mov rcx, rax
+29: xor edx, edx
+30: mov r8, r14
+31: call extern   ; memset
+32: mov ecx, 0x2
+33: call extern   ; enet_socket_create
+34: mov qword ptr [rsi], rax
+35: cmp rax, -0x1
+36: je L154
+37: test rbx, rbx
+38: je L69
+39: mov rcx, rax
+40: mov rdx, rbx
+41: call extern   ; enet_socket_bind
+42: mov rcx, qword ptr [rsi]
+43: test eax, eax
+44: js L151
+45: mov edx, 0x1
+46: mov r8d, 0x1
+47: call extern   ; enet_socket_set_option
+48: mov rcx, qword ptr [rsi]
+49: mov edx, 0x2
+50: mov r8d, 0x1
+51: call extern   ; enet_socket_set_option
+52: mov rcx, qword ptr [rsi]
+53: mov edx, 0x3
+54: mov r8d, 0x40000
+55: call extern   ; enet_socket_set_option
+56: mov rcx, qword ptr [rsi]
+57: mov edx, 0x4
+58: mov r8d, 0x40000
+59: call extern   ; enet_socket_set_option
+60: lea r14, [rsi + 0x8]
+61: mov rcx, qword ptr [rsi]
+62: mov rdx, r14
+63: call extern   ; enet_socket_get_address
+64: test eax, eax
+65: jns L85
+66: mov rax, qword ptr [rbx]
+67: mov qword ptr [r14], rax
+68: jmp L85
+69: mov edx, 0x1
+70: mov rcx, rax
+71: mov r8d, 0x1
+72: call extern   ; enet_socket_set_option
+73: mov rcx, qword ptr [rsi]
+74: mov edx, 0x2
+75: mov r8d, 0x1
+76: call extern   ; enet_socket_set_option
+77: mov rcx, qword ptr [rsi]
+78: mov edx, 0x3
+79: mov r8d, 0x40000
+80: call extern   ; enet_socket_set_option
+81: mov rcx, qword ptr [rsi]
+82: mov edx, 0x4
+83: mov r8d, 0x40000
+84: call extern   ; enet_socket_set_option
+85: mov ebx, dword ptr [rsp + 0x80]
+86: mov dword ptr [rsi + 0x20], esi
+87: call extern   ; enet_host_random_seed
+88: add eax, dword ptr [rsi + 0x20]
+89: rol eax, 0x10
+90: mov dword ptr [rsi + 0x20], eax
+91: lea rax, [r12 - 0x1]
+92: cmp rax, 0xff
+93: mov eax, 0xff
+94: cmovb rax, r12
+95: mov qword ptr [rsi + 0x38], rax
+96: mov dword ptr [rsi + 0x10], r15d
+97: mov dword ptr [rsi + 0x14], ebx
+98: movabs rax, 0x57000000000
+99: mov qword ptr [rsi + 0x18], rax
+100: mov dword ptr [rsi + 0x24], 0x0
+101: mov qword ptr [rsi + 0x30], rdi
+102: mov dword ptr [rsi + 0x58], 0x0
+103: mov qword ptr [rsi + 0x670], 0x0
+104: mov dword ptr [rsi + 0x2ab8], 0x0
+105: mov word ptr [rsi + 0x2abc], 0x0
+106: xorps xmm0, xmm0
+107: movups xmmword ptr [rsi + 0xa88], xmm0
+108: movups xmmword ptr [rsi + 0xa98], xmm0
+109: movups xmmword ptr [rsi + 0xaa8], xmm0
+110: movups xmmword ptr [rsi + 0x2ac0], xmm0
+111: movups xmmword ptr [rsi + 0x2ad0], xmm0
+112: movups xmmword ptr [rsi + 0x2ae0], xmm0
+113: mov qword ptr [rsi + 0x2af0], 0x0
+114: movaps xmm0, xmmword ptr [rip]   ; k_init_2af8
+115: movups xmmword ptr [rsi + 0x2af8], xmm0
+116: mov qword ptr [rsi + 0x2b08], 0x2000000
+117: mov rcx, rsi
+118: add rcx, 0x48
+119: call extern   ; enet_list_clear
+120: cmp qword ptr [rsi + 0x30], 0x0
+121: je L159
+122: mov rdi, qword ptr [rsi + 0x28]
+123: nop dword ptr [rax + rax]
+124: mov qword ptr [rdi + 0x10], rsi
+125: mov eax, dword ptr [rsi + 0x28]
+126: mov ecx, edi
+127: sub ecx, eax
+128: shr ecx, 0x3
+129: imul eax, ecx, 0xffffee09
+130: mov word ptr [rdi + 0x1a], ax
+131: mov word ptr [rdi + 0x20], 0xffff
+132: mov qword ptr [rdi + 0x30], 0x0
+133: lea rcx, [rdi + 0xe0]
+134: call extern   ; enet_list_clear
+135: lea rcx, [rdi + 0xf0]
+136: call extern   ; enet_list_clear
+137: lea rcx, [rdi + 0x110]
+138: call extern   ; enet_list_clear
+139: lea rcx, [rdi + 0x100]
+140: call extern   ; enet_list_clear
+141: lea rcx, [rdi + 0x120]
+142: call extern   ; enet_list_clear
+143: mov rcx, rdi
+144: call extern   ; enet_peer_reset
+145: imul rax, qword ptr [rsi + 0x30], 0x1c8
+146: add rax, qword ptr [rsi + 0x28]
+147: add rdi, 0x1c8
+148: cmp rdi, rax
+149: jb L124
+150: jmp L159
+151: cmp rcx, -0x1
+152: je L154
+153: call extern   ; enet_socket_destroy
+154: mov rcx, qword ptr [rsi + 0x28]
+155: call extern   ; enet_free
+156: mov rcx, rsi
+157: call extern   ; enet_free
+158: xor esi, esi
+159: mov rax, rsi
+160: add rsp, 0x28
+161: pop rbx
+162: pop rdi
+163: pop rsi
+164: pop r12
+165: pop r14
+166: pop r15
+167: ret

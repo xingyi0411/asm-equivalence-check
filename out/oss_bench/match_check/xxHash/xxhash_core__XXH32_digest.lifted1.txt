@@ -1,0 +1,96 @@
+0: cmp dword ptr [rcx + 0x4], 0x0
+1: je L14
+2: mov eax, dword ptr [rcx + 0x8]
+3: rol eax
+4: mov r8d, dword ptr [rcx + 0xc]
+5: rol r8d, 0x7
+6: add r8d, eax
+7: mov eax, dword ptr [rcx + 0x10]
+8: rol eax, 0xc
+9: mov edx, dword ptr [rcx + 0x14]
+10: rol edx, 0x12
+11: add edx, eax
+12: add edx, r8d
+13: jmp L16
+14: mov edx, 0x165667b1
+15: add edx, dword ptr [rcx + 0x10]
+16: add edx, dword ptr [rcx]
+17: mov eax, dword ptr [rcx + 0x28]
+18: and eax, 0xf
+19: add rcx, 0x18
+20: cmp eax, 0x4
+21: jb L36
+22: mov r8d, eax
+23: and r8d, -0x4
+24: mov r9, rcx
+25: mov r10, r8
+26: nop
+27: imul r11d, dword ptr [r9], 0xc2b2ae3d
+28: add r11d, edx
+29: rol r11d, 0x11
+30: imul edx, r11d, 0x27d4eb2f
+31: add r9, 0x4
+32: add r10, -0x4
+33: jne L27
+34: and eax, 0x3
+35: add rcx, r8
+36: test rax, rax
+37: je L83
+38: mov r8, rax
+39: and r8, 0x3
+40: je L57
+41: mov r9, rcx
+42: mov r10, r8
+43: nop dword ptr [rax]
+44: movzx r11d, byte ptr [r9]
+45: imul r11d, r11d, 0x165667b1
+46: add r11d, edx
+47: rol r11d, 0xb
+48: imul edx, r11d, 0x9e3779b1
+49: inc r9
+50: dec r10
+51: jne L44
+52: cmp rax, 0x4
+53: jb L83
+54: add rcx, r8
+55: and eax, -0x4
+56: jmp L60
+57: cmp eax, 0x4
+58: jb L83
+59: nop dword ptr [rax + rax]
+60: movzx r8d, byte ptr [rcx]
+61: imul r8d, r8d, 0x165667b1
+62: add r8d, edx
+63: rol r8d, 0xb
+64: movzx edx, byte ptr [rcx + 0x1]
+65: imul edx, edx, 0x165667b1
+66: imul r8d, r8d, 0x9e3779b1
+67: add r8d, edx
+68: rol r8d, 0xb
+69: movzx edx, byte ptr [rcx + 0x2]
+70: imul edx, edx, 0x165667b1
+71: imul r8d, r8d, 0x9e3779b1
+72: add r8d, edx
+73: rol r8d, 0xb
+74: movzx edx, byte ptr [rcx + 0x3]
+75: imul edx, edx, 0x165667b1
+76: imul r8d, r8d, 0x9e3779b1
+77: add r8d, edx
+78: rol r8d, 0xb
+79: imul edx, r8d, 0x9e3779b1
+80: add rcx, 0x4
+81: add rax, -0x4
+82: jne L60
+83: mov eax, edx
+84: shr eax, 0xf
+85: xor eax, edx
+86: mov ecx, 0x85ebca77
+87: imul ecx, eax
+88: mov eax, ecx
+89: shr eax, 0xd
+90: xor eax, ecx
+91: imul ecx, eax, 0xc2b2ae3d
+92: mov eax, ecx
+93: shr eax, 0x10
+94: xor eax, ecx
+95: ret

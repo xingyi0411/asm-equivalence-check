@@ -1,0 +1,243 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x38
+9: mov eax, 0xffffffff
+10: test r8d, r8d
+11: js L233
+12: mov r14, rdx
+13: mov edi, r8d
+14: add r9, qword ptr [rsp + 0xa0]
+15: mov qword ptr [rsp + 0x30], r9
+16: add rdi, rdx
+17: mov qword ptr [rsp + 0x28], rcx
+18: mov r13, rcx
+19: mov r12, rdx
+20: jmp L25
+21: nop word ptr cs:[rax + rax]
+22: mov esi, 0x3
+23: test esi, esi
+24: jne L224
+25: movzx ebp, byte ptr [r13]
+26: mov eax, ebp
+27: shr eax, 0x4
+28: mov r15, r13
+29: inc r15
+30: cmp eax, 0xf
+31: jne L42
+32: xor r13d, r13d
+33: nop word ptr cs:[rax + rax]
+34: movzx eax, byte ptr [r15]
+35: add r13, rax
+36: inc r15
+37: cmp rax, 0xff
+38: je L34
+39: add r13, 0xf
+40: jmp L43
+41: nop dword ptr [rax + rax]
+42: mov r13, rax
+43: mov rax, rdi
+44: sub rax, r12
+45: mov esi, 0x1
+46: cmp rax, r13
+47: jb L23
+48: mov rcx, r12
+49: mov rdx, r15
+50: mov r8, r13
+51: call extern   ; memmove
+52: add r12, r13
+53: mov rax, rdi
+54: sub rax, r12
+55: add r15, r13
+56: cmp rax, 0xc
+57: jb L22
+58: mov ecx, ebp
+59: not cl
+60: lea r13, [r15 + 0x2]
+61: test cl, 0xf
+62: jne L72
+63: xor ebp, ebp
+64: nop word ptr cs:[rax + rax]
+65: movzx ecx, byte ptr [r13]
+66: add rbp, rcx
+67: inc r13
+68: cmp rcx, 0xff
+69: je L65
+70: add rbp, 0xf
+71: jmp L73
+72: and ebp, 0xf
+73: add rbp, 0x4
+74: cmp rax, rbp
+75: jb L23
+76: mov rbx, r12
+77: sub rbx, r14
+78: mov rax, qword ptr [rsp + 0xa0]
+79: lea rcx, [rbx + rax]
+80: movzx eax, word ptr [r15]
+81: cmp rcx, rax
+82: jb L23
+83: sub rbx, rax
+84: jae L99
+85: mov r15, rbx
+86: neg r15
+87: mov rax, qword ptr [rsp + 0x30]
+88: lea rdx, [rax + rbx]
+89: mov rcx, r12
+90: cmp rbp, r15
+91: jae L107
+92: mov r8, rbp
+93: call extern   ; memmove
+94: xor ebx, ebx
+95: xor esi, esi
+96: cmp esi, 0xa
+97: jbe L114
+98: jmp L23
+99: mov rbx, r12
+100: sub rbx, rax
+101: cmp rbp, 0x1
+102: mov esi, 0x0
+103: adc esi, 0x8
+104: cmp esi, 0xa
+105: jbe L114
+106: jmp L23
+107: mov r8, r15
+108: call extern   ; memmove
+109: add rbx, rbp
+110: mov esi, 0xa
+111: mov rbp, r15
+112: cmp esi, 0xa
+113: ja L23
+114: mov eax, esi
+115: lea rcx, [rip]   ; .table 119,23,23,23,23,23,23,23,135,216,119
+116: movsxd rax, dword ptr [rcx + 4*rax]
+117: add rax, rcx
+118: jmp rax
+119: add r12, rbp
+120: mov rbp, rbx
+121: mov rax, r14
+122: test rbx, rbx
+123: je L217
+124: cmp rbp, 0x4
+125: jb L138
+126: mov rdx, r12
+127: sub rdx, rax
+128: mov ecx, 0x0
+129: cmp rdx, 0x20
+130: jb L190
+131: cmp rbp, 0x20
+132: jae L140
+133: xor ecx, ecx
+134: jmp L170
+135: mov rax, rbx
+136: cmp rbp, 0x4
+137: jae L126
+138: xor ecx, ecx
+139: jmp L190
+140: mov rcx, rbp
+141: and rcx, -0x20
+142: test bpl, 0x1c
+143: mov edx, 0x0
+144: mov r8d, 0xb
+145: cmove edx, r8d
+146: cmp rbp, rcx
+147: mov r8d, 0x9
+148: cmove edx, r8d
+149: lea r8, [rcx - 0x20]
+150: mov r9, rax
+151: mov r10, r12
+152: movups xmm0, xmmword ptr [r9]
+153: movups xmm1, xmmword ptr [r9 + 0x10]
+154: movups xmmword ptr [r10], xmm0
+155: movups xmmword ptr [r10 + 0x10], xmm1
+156: test r8, r8
+157: mov esi, 0xd
+158: cmove esi, edx
+159: add r10, 0x20
+160: add r9, 0x20
+161: add r8, -0x20
+162: cmp esi, 0xd
+163: je L152
+164: cmp esi, 0xb
+165: je L190
+166: cmp esi, 0x9
+167: je L216
+168: test esi, esi
+169: jne L23
+170: mov rdx, rcx
+171: mov rcx, rbp
+172: and rcx, -0x4
+173: xor r8d, r8d
+174: cmp rbp, rcx
+175: sete r8b
+176: lea r8d, [r8 + 8*r8]
+177: lea r9, [rcx - 0x4]
+178: mov r10d, dword ptr [rax + rdx]
+179: mov dword ptr [r12 + rdx], r10d
+180: cmp r9, rdx
+181: lea rdx, [rdx + 0x4]
+182: mov esi, 0xe
+183: cmove esi, r8d
+184: cmp esi, 0xe
+185: je L178
+186: cmp esi, 0x9
+187: je L216
+188: test esi, esi
+189: jne L23
+190: mov r8, rbp
+191: mov rdx, rcx
+192: and r8, 0x3
+193: je L201
+194: mov rdx, rcx
+195: nop dword ptr [rax]
+196: movzx r9d, byte ptr [rax + rdx]
+197: mov byte ptr [r12 + rdx], r9b
+198: inc rdx
+199: dec r8
+200: jne L196
+201: sub rcx, rbp
+202: cmp rcx, -0x4
+203: ja L216
+204: nop word ptr [rax + rax]
+205: movzx ecx, byte ptr [rax + rdx]
+206: mov byte ptr [r12 + rdx], cl
+207: movzx ecx, byte ptr [rax + rdx + 0x1]
+208: mov byte ptr [r12 + rdx + 0x1], cl
+209: movzx ecx, byte ptr [rax + rdx + 0x2]
+210: mov byte ptr [r12 + rdx + 0x2], cl
+211: movzx ecx, byte ptr [rax + rdx + 0x3]
+212: mov byte ptr [r12 + rdx + 0x3], cl
+213: add rdx, 0x4
+214: cmp rbp, rdx
+215: jne L205
+216: mov rbx, rbp
+217: add r12, rbx
+218: mov rax, rdi
+219: sub rax, r12
+220: xor esi, esi
+221: cmp rax, 0x5
+222: setb sil
+223: jmp L23
+224: cmp esi, 0x3
+225: jne L232
+226: cmp r12, rdi
+227: mov eax, 0xffffffff
+228: jne L233
+229: sub r15d, dword ptr [rsp + 0x28]
+230: mov eax, r15d
+231: jmp L233
+232: mov eax, 0xffffffff
+233: add rsp, 0x38
+234: pop rbx
+235: pop rbp
+236: pop rdi
+237: pop rsi
+238: pop r12
+239: pop r13
+240: pop r14
+241: pop r15
+242: ret

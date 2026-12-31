@@ -1,0 +1,26 @@
+0: push rsi
+1: sub rsp, 0x20
+2: test rcx, rcx
+3: je L22
+4: mov rax, qword ptr [rcx + 0x20]
+5: test rax, rax
+6: je L10
+7: mov rsi, rcx
+8: call rax
+9: mov rcx, rsi
+10: test byte ptr [rcx + 0x8], 0x4
+11: jne L19
+12: mov rax, qword ptr [rcx + 0x10]
+13: test rax, rax
+14: je L19
+15: mov rsi, rcx
+16: mov rcx, rax
+17: call extern   ; enet_free
+18: mov rcx, rsi
+19: add rsp, 0x20
+20: pop rsi
+21: jmp extern   ; enet_free
+22: nop
+23: add rsp, 0x20
+24: pop rsi
+25: ret

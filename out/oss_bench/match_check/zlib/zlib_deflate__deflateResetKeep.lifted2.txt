@@ -1,0 +1,77 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov eax, 0xfffffffe
+4: test rcx, rcx
+5: je L73
+6: cmp qword ptr [rcx + 0x30], 0x0
+7: je L73
+8: cmp qword ptr [rcx + 0x38], 0x0
+9: je L73
+10: mov rsi, qword ptr [rcx + 0x28]
+11: test rsi, rsi
+12: je L73
+13: cmp qword ptr [rsi], rcx
+14: jne L73
+15: mov edx, dword ptr [rsi + 0x8]
+16: lea r8d, [rdx - 0x72]
+17: cmp r8d, -0x39
+18: jb L24
+19: lea r8d, [rdx + 0x7]
+20: movzx r8d, r8b
+21: movabs r9, 0x100400400011001
+22: bt r9, r8
+23: jb L28
+24: cmp rdx, 0x2a
+25: je L28
+26: cmp edx, 0x29a
+27: jne L73
+28: mov dword ptr [rcx + 0xc], 0x0
+29: mov qword ptr [rcx + 0x1c], 0x0
+30: mov dword ptr [rcx + 0x24], 0x0
+31: mov dword ptr [rcx + 0x48], 0x2
+32: mov dword ptr [rsi + 0x28], 0x0
+33: mov rax, qword ptr [rsi + 0x10]
+34: mov qword ptr [rsi + 0x20], rax
+35: mov eax, dword ptr [rsi + 0x2c]
+36: test eax, eax
+37: jns L40
+38: neg eax
+39: mov dword ptr [rsi + 0x2c], eax
+40: mov rdi, rcx
+41: cmp eax, 0x2
+42: mov eax, 0x39
+43: mov ecx, 0x2a
+44: cmove ecx, eax
+45: mov dword ptr [rsi + 0x8], ecx
+46: jne L52
+47: xor ecx, ecx
+48: xor edx, edx
+49: xor r8d, r8d
+50: call extern   ; crc32
+51: jmp L56
+52: xor ecx, ecx
+53: xor edx, edx
+54: xor r8d, r8d
+55: call extern   ; adler32
+56: mov dword ptr [rdi + 0x4c], eax
+57: mov qword ptr [rsi + 0x30], 0x0
+58: mov dword ptr [rsi + 0x40], 0xfffffffe
+59: cmp dword ptr [rsi + 0xac], 0x0
+60: mov edi, 0x0
+61: jne L63
+62: mov edi, dword ptr [rsi + 0x1704]
+63: mov rcx, rsi
+64: call extern   ; _tr_init
+65: mov dword ptr [rsi + 0x1704], edi
+66: mov eax, dword ptr [rsi + 0x94]
+67: mov dword ptr [rsi + 0x84], eax
+68: mov dword ptr [rsi + 0x88], 0x2
+69: mov dword ptr [rsi + 0x90], 0x0
+70: movabs rax, 0x200000000
+71: mov qword ptr [rsi + 0x9c], rax
+72: xor eax, eax
+73: add rsp, 0x28
+74: pop rdi
+75: pop rsi
+76: ret

@@ -1,0 +1,11 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov rsi, rcx
+3: call extern   ; enet_time_get
+4: mov dword ptr [rsi + 0x40], eax
+5: mov rcx, rsi
+6: xor edx, edx
+7: xor r8d, r8d
+8: add rsp, 0x20
+9: pop rsi
+10: jmp extern   ; enet_protocol_send_outgoing_commands

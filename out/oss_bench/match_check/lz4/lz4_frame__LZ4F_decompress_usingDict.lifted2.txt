@@ -1,0 +1,17 @@
+0: push rsi
+1: sub rsp, 0x30
+2: mov r10, qword ptr [rsp + 0x78]
+3: mov rax, qword ptr [rsp + 0x60]
+4: cmp dword ptr [rcx + 0x44], 0x2
+5: jg L10
+6: mov r11, qword ptr [rsp + 0x70]
+7: mov rsi, qword ptr [rsp + 0x68]
+8: mov qword ptr [rcx + 0xc0], rsi
+9: mov qword ptr [rcx + 0xc8], r11
+10: mov qword ptr [rsp + 0x28], r10
+11: mov qword ptr [rsp + 0x20], rax
+12: call extern   ; LZ4F_decompress
+13: nop
+14: add rsp, 0x30
+15: pop rsi
+16: ret

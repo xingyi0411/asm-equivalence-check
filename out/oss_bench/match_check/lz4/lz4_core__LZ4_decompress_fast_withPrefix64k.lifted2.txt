@@ -1,0 +1,199 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x38
+9: mov edi, 0xffffffff
+10: test r8d, r8d
+11: js L188
+12: mov esi, r8d
+13: add rsi, rdx
+14: mov qword ptr [rsp + 0x28], rcx
+15: mov qword ptr [rsp + 0x30], rdx
+16: mov r12, rdx
+17: mov qword ptr [rsp + 0x20], rsi
+18: nop word ptr cs:[rax + rax]
+19: movzx ebp, byte ptr [rcx]
+20: mov r15d, ebp
+21: shr r15d, 0x4
+22: mov r14, rcx
+23: inc r14
+24: cmp r15d, 0xf
+25: jne L34
+26: xor r15d, r15d
+27: nop dword ptr [rax]
+28: movzx eax, byte ptr [r14]
+29: add r15, rax
+30: inc r14
+31: cmp rax, 0xff
+32: je L28
+33: add r15, 0xf
+34: mov rax, rsi
+35: sub rax, r12
+36: cmp rax, r15
+37: jb L188
+38: mov rcx, r12
+39: mov rdx, r14
+40: mov r8, r15
+41: call extern   ; memmove
+42: lea rax, [r15 + r12]
+43: mov r8, rsi
+44: sub r8, rax
+45: add r14, r15
+46: cmp r8, 0xc
+47: jb L184
+48: and ebp, 0xf
+49: lea rcx, [r14 + 0x2]
+50: cmp rbp, 0xf
+51: jne L60
+52: xor ebp, ebp
+53: nop dword ptr [rax]
+54: movzx edx, byte ptr [rcx]
+55: add rbp, rdx
+56: inc rcx
+57: cmp rdx, 0xff
+58: je L54
+59: add rbp, 0xf
+60: lea rdx, [rbp + 0x4]
+61: cmp r8, rdx
+62: jb L188
+63: movzx ebx, word ptr [r14]
+64: mov r8, rax
+65: sub r8, qword ptr [rsp + 0x30]
+66: add r8, 0xffff
+67: cmp r8, rbx
+68: jb L188
+69: test rdx, rdx
+70: je L173
+71: cmp rbp, -0x5
+72: ja L80
+73: mov r9d, 0x0
+74: cmp bx, 0x20
+75: jb L133
+76: cmp rdx, 0x20
+77: jae L82
+78: xor r9d, r9d
+79: jmp L102
+80: xor r9d, r9d
+81: jmp L133
+82: mov r9, rdx
+83: and r9, -0x20
+84: lea r8, [r15 + r12]
+85: sub r8, rbx
+86: mov r10, r9
+87: neg r10
+88: mov r11, rax
+89: nop dword ptr [rax + rax]
+90: movups xmm0, xmmword ptr [r8]
+91: movups xmm1, xmmword ptr [r8 + 0x10]
+92: movups xmmword ptr [r11], xmm0
+93: movups xmmword ptr [r11 + 0x10], xmm1
+94: add r8, 0x20
+95: add r11, 0x20
+96: add r10, 0x20
+97: jne L90
+98: cmp rdx, r9
+99: je L173
+100: test dl, 0x1c
+101: je L133
+102: mov r11, r9
+103: mov r9, rdx
+104: and r9, -0x4
+105: lea rdi, [rax + r11]
+106: xor esi, esi
+107: cmp rdx, r9
+108: sete sil
+109: shl esi, 0x3
+110: mov r8, rbx
+111: neg r8
+112: sub r11, r9
+113: add r11, 0x4
+114: nop dword ptr [rax]
+115: mov r10d, dword ptr [r8 + rdi]
+116: mov dword ptr [rdi], r10d
+117: add rdi, 0x4
+118: test r11, r11
+119: mov r13d, 0xc
+120: cmove r13d, esi
+121: mov r10d, r13d
+122: shr r10d, 0x2
+123: add r11, 0x4
+124: cmp r10d, 0x3
+125: je L115
+126: cmp r10d, 0x2
+127: je L170
+128: cmp r10d, 0x1
+129: mov edi, 0xffffffff
+130: mov rsi, qword ptr [rsp + 0x20]
+131: je L180
+132: nop word ptr [rax + rax]
+133: mov r8, rbp
+134: mov r10, r9
+135: and r8, 0x3
+136: je L148
+137: lea r11, [r15 + r12]
+138: sub r11, rbx
+139: mov r10, r9
+140: nop word ptr cs:[rax + rax]
+141: movzx esi, byte ptr [r11 + r10]
+142: mov byte ptr [rax + r10], sil
+143: inc r10
+144: dec r8
+145: jne L141
+146: lea r14, [rax + r10]
+147: mov rsi, qword ptr [rsp + 0x20]
+148: sub rbp, r9
+149: cmp rbp, -0x4
+150: ja L173
+151: add r15, r12
+152: sub r15, rbx
+153: mov r8, rdx
+154: mov r9, rax
+155: nop
+156: movzx r11d, byte ptr [r10 + r15]
+157: mov byte ptr [r10 + r9], r11b
+158: movzx r11d, byte ptr [r10 + r15 + 0x1]
+159: mov byte ptr [r10 + r9 + 0x1], r11b
+160: movzx r11d, byte ptr [r10 + r15 + 0x2]
+161: mov byte ptr [r10 + r9 + 0x2], r11b
+162: movzx r11d, byte ptr [r10 + r15 + 0x3]
+163: mov byte ptr [r10 + r9 + 0x3], r11b
+164: add r15, 0x4
+165: add r9, 0x4
+166: add r8, -0x4
+167: cmp r10, r8
+168: jne L156
+169: jmp L173
+170: mov edi, 0xffffffff
+171: mov rsi, qword ptr [rsp + 0x20]
+172: nop word ptr [rax + rax]
+173: add rdx, rax
+174: mov r8, rsi
+175: sub r8, rdx
+176: xor r13d, r13d
+177: mov r12, rdx
+178: cmp r8, 0x5
+179: jb L188
+180: test r13d, r13d
+181: je L19
+182: cmp r13d, 0x3
+183: jne L188
+184: cmp rsi, rax
+185: jne L188
+186: sub r14d, dword ptr [rsp + 0x28]
+187: mov edi, r14d
+188: mov eax, edi
+189: add rsp, 0x38
+190: pop rbx
+191: pop rbp
+192: pop rdi
+193: pop rsi
+194: pop r12
+195: pop r13
+196: pop r14
+197: pop r15
+198: ret

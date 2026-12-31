@@ -1,0 +1,48 @@
+0: push rsi
+1: push rdi
+2: push rbp
+3: push rbx
+4: sub rsp, 0x28
+5: mov esi, 0xfffffffe
+6: test rcx, rcx
+7: je L41
+8: cmp dword ptr [rcx + 0x18], 0x1c4f
+9: jne L41
+10: cmp dword ptr [rcx + 0x28], 0x0
+11: je L21
+12: lea rax, [rcx + 0x88]
+13: mov rsi, rcx
+14: mov rcx, rax
+15: call extern   ; inflateEnd
+16: mov rcx, qword ptr [rsi + 0x38]
+17: call extern   ; free
+18: mov rcx, qword ptr [rsi + 0x30]
+19: call extern   ; free
+20: mov rcx, rsi
+21: xor eax, eax
+22: cmp dword ptr [rcx + 0x78], -0x5
+23: setne al
+24: lea ebp, [rax + 4*rax]
+25: add ebp, -0x5
+26: xor esi, esi
+27: mov rdi, rcx
+28: xor edx, edx
+29: xor r8d, r8d
+30: call extern   ; gz_error
+31: mov rcx, qword ptr [rdi + 0x20]
+32: call extern   ; free
+33: mov ecx, dword ptr [rdi + 0x1c]
+34: call extern   ; close
+35: mov ebx, eax
+36: mov rcx, rdi
+37: call extern   ; free
+38: neg ebx
+39: sbb esi, esi
+40: or esi, ebp
+41: mov eax, esi
+42: add rsp, 0x28
+43: pop rbx
+44: pop rbp
+45: pop rdi
+46: pop rsi
+47: ret

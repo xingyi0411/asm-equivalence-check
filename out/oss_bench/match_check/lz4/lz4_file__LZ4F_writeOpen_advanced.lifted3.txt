@@ -1,0 +1,186 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0xe8
+9: mov rax, rcx
+10: mov ecx, 0x15
+11: test rax, rax
+12: je L78
+13: mov qword ptr [rax], 0x0
+14: test rdx, rdx
+15: je L78
+16: mov rbx, r9
+17: mov rdi, r8
+18: test r8, r8
+19: mov rsi, rdx
+20: mov rbp, rax
+21: je L24
+22: mov r14d, dword ptr [rdi]
+23: jmp L25
+24: xor r14d, r14d
+25: mov ecx, r14d
+26: call extern   ; LZ4F_getBlockSize
+27: mov r15, rax
+28: mov rcx, rax
+29: call extern   ; LZ4F_isError
+30: mov r8d, 0xffffffff
+31: xor edx, edx
+32: and r8, rax
+33: setne dl
+34: mov ecx, 0x2
+35: cmove rcx, r14
+36: xor edx, 0x5
+37: test rdi, rdi
+38: je L45
+39: test r8, r8
+40: jne L45
+41: cmp dword ptr [rdi + 0x4], 0x1
+42: jbe L69
+43: mov edx, 0x4
+44: mov ecx, 0x3
+45: cmp edx, 0x6
+46: je L77
+47: cmp edx, 0x5
+48: jne L78
+49: lea r12, [rsp + 0x40]
+50: movups xmm0, xmmword ptr [rbx]
+51: movups xmm1, xmmword ptr [rbx + 0x10]
+52: movaps xmmword ptr [rsp + 0x50], xmm1
+53: movaps xmmword ptr [rsp + 0x40], xmm0
+54: mov rcx, r12
+55: mov edx, 0x64
+56: mov r8, rdi
+57: mov r9, rbx
+58: call extern   ; LZ4F_createCompressionContext_advanced
+59: mov r13, rax
+60: test rax, rax
+61: je L88
+62: mov rax, qword ptr [rbx]
+63: test rax, rax
+64: je L93
+65: mov rcx, qword ptr [rbx + 0x18]
+66: mov edx, 0x50
+67: call rax
+68: jmp L95
+69: mov edx, 0x6
+70: cmp dword ptr [rdi + 0x1c], 0x1
+71: ja L74
+72: cmp dword ptr [rdi + 0x8], 0x2
+73: sbb edx, 0x0
+74: mov rcx, r14
+75: cmp edx, 0x6
+76: jne L47
+77: mov ecx, 0x4
+78: add rsp, 0xe8
+79: pop rbx
+80: pop rbp
+81: pop rdi
+82: pop rsi
+83: pop r12
+84: pop r13
+85: pop r14
+86: pop r15
+87: jmp extern   ; LZ4F_encodeError
+88: xor ecx, ecx
+89: mov r14, r13
+90: test r13, r13
+91: jne L99
+92: jmp L150
+93: mov ecx, 0x50
+94: call extern   ; malloc
+95: mov r14, rax
+96: mov rcx, r13
+97: test r13, r13
+98: je L150
+99: test r14, r14
+100: je L126
+101: xorps xmm0, xmm0
+102: movups xmmword ptr [r14 + 0x38], xmm0
+103: movups xmmword ptr [r14 + 0x28], xmm0
+104: movups xmmword ptr [r14 + 0x18], xmm0
+105: movups xmmword ptr [r14 + 0x8], xmm0
+106: mov qword ptr [r14 + 0x48], 0x0
+107: mov qword ptr [r14], rcx
+108: movups xmm0, xmmword ptr [rbx]
+109: movups xmm1, xmmword ptr [rbx + 0x10]
+110: movups xmmword ptr [r14 + 0x30], xmm0
+111: movups xmmword ptr [r14 + 0x40], xmm1
+112: mov qword ptr [r14 + 0x8], rsi
+113: mov qword ptr [r14 + 0x28], 0x0
+114: mov qword ptr [r14 + 0x18], r15
+115: mov rcx, r15
+116: mov rdx, rdi
+117: call extern   ; LZ4F_compressBound
+118: mov qword ptr [r14 + 0x20], rax
+119: mov r8, qword ptr [rbx]
+120: test r8, r8
+121: je L131
+122: mov rcx, qword ptr [rbx + 0x18]
+123: mov rdx, rax
+124: call r8
+125: jmp L133
+126: xor edx, edx
+127: xor r8d, r8d
+128: xor r9d, r9d
+129: call extern   ; LZ4F_freeCompressionContext
+130: jmp L150
+131: mov rcx, rax
+132: call extern   ; malloc
+133: mov qword ptr [r14 + 0x10], rax
+134: test rax, rax
+135: je L148
+136: mov rcx, qword ptr [r14]
+137: mov r8d, 0x13
+138: mov rdx, r12
+139: mov r9, rdi
+140: call extern   ; LZ4F_compressBegin
+141: mov rdi, rax
+142: mov rcx, rax
+143: call extern   ; LZ4F_isError
+144: test eax, eax
+145: je L163
+146: mov rcx, rdi
+147: jmp L175
+148: mov rcx, r14
+149: call extern   ; freeWriteFileResources
+150: mov ecx, 0x9
+151: call extern   ; LZ4F_encodeError
+152: nop
+153: add rsp, 0xe8
+154: pop rbx
+155: pop rbp
+156: pop rdi
+157: pop rsi
+158: pop r12
+159: pop r13
+160: pop r14
+161: pop r15
+162: ret
+163: mov edx, 0x1
+164: mov rcx, r12
+165: mov r8, rdi
+166: mov r9, rsi
+167: call extern   ; fwrite
+168: cmp rdi, rax
+169: jne L172
+170: xor ecx, ecx
+171: jmp L175
+172: mov ecx, 0x16
+173: call extern   ; LZ4F_encodeError
+174: mov rcx, rax
+175: mov rsi, rcx
+176: call extern   ; LZ4F_isError
+177: test eax, eax
+178: je L183
+179: mov rcx, r14
+180: call extern   ; freeWriteFileResources
+181: mov rax, rsi
+182: jmp L152
+183: mov qword ptr [rbp], r14
+184: xor eax, eax
+185: jmp L152

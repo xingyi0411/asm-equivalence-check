@@ -1,0 +1,42 @@
+0: push rsi
+1: test r8d, r8d
+2: je L39
+3: mov eax, edx
+4: mov r9d, 0x80000000
+5: mov r10d, 0xedb88320
+6: xor edx, edx
+7: nop word ptr cs:[rax + rax]
+8: mov ecx, ecx
+9: test r9d, r8d
+10: je L14
+11: mov r11, rcx
+12: jmp L24
+13: nop dword ptr [rax]
+14: mov rsi, rcx
+15: shr rsi
+16: mov r11, rsi
+17: xor r11, r10
+18: test cl, 0x1
+19: cmove r11, rsi
+20: shr r9d
+21: mov rcx, r11
+22: test r9d, r8d
+23: je L14
+24: xor rdx, r11
+25: lea ecx, [r9 - 0x1]
+26: test ecx, r8d
+27: je L36
+28: mov rsi, r11
+29: shr rsi
+30: mov ecx, esi
+31: xor ecx, r10d
+32: test r11b, 0x1
+33: cmove ecx, esi
+34: shr r9d
+35: jmp L8
+36: xor eax, edx
+37: pop rsi
+38: ret
+39: xor eax, eax
+40: pop rsi
+41: ret

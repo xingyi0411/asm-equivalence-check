@@ -1,0 +1,78 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbp
+5: push rbx
+6: test r8, r8
+7: js L70
+8: mov r9d, 0x80000000
+9: je L50
+10: mov eax, 0x3
+11: lea r10, [rip]   ; g_zlib_crc32_x2n_table
+12: lea r11, [r9 + 0x6db88320]
+13: jmp L22
+14: nop
+15: mov r9, rbx
+16: mov rsi, r8
+17: shr rsi
+18: inc eax
+19: cmp r8, 0x1
+20: mov r8, rsi
+21: jbe L48
+22: test r8b, 0x1
+23: je L16
+24: mov esi, eax
+25: and esi, 0x1f
+26: mov esi, dword ptr [r10 + 4*rsi]
+27: mov edi, 0x80000000
+28: xor ebx, ebx
+29: jmp L39
+30: nop dword ptr [rax]
+31: shr edi
+32: mov r14d, r9d
+33: shr r14d
+34: mov r15, r14
+35: xor r15, r11
+36: test r9b, 0x1
+37: cmove r15, r14
+38: mov r9, r15
+39: test edi, esi
+40: je L31
+41: mov r14d, r9d
+42: xor rbx, r14
+43: lea ebp, [rdi - 0x1]
+44: test ebp, esi
+45: je L15
+46: shr rdi
+47: jmp L32
+48: test r9, r9
+49: je L70
+50: xor eax, eax
+51: mov r8d, 0x80000000
+52: jmp L61
+53: nop
+54: mov r11d, r10d
+55: shr r11d
+56: mov ecx, r11d
+57: xor ecx, 0xedb88320
+58: test r10b, 0x1
+59: cmove ecx, r11d
+60: shr r8d
+61: mov r10d, ecx
+62: test r9d, r8d
+63: je L54
+64: xor eax, r10d
+65: lea ecx, [r8 - 0x1]
+66: test ecx, r9d
+67: jne L54
+68: xor eax, edx
+69: jmp L71
+70: xor eax, eax
+71: pop rbx
+72: pop rbp
+73: pop rdi
+74: pop rsi
+75: pop r14
+76: pop r15
+77: ret

@@ -1,0 +1,65 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0x28
+7: test rcx, rcx
+8: je L56
+9: mov rsi, r9
+10: mov rdi, r8
+11: mov rbx, rcx
+12: mov rax, qword ptr [rcx + 0x18]
+13: mov r14, qword ptr [rcx + 0x20]
+14: xorps xmm0, xmm0
+15: movups xmmword ptr [rcx + 0x8], xmm0
+16: movups xmmword ptr [rcx + 0x18], xmm0
+17: mov rdx, qword ptr [rcx + 0x48]
+18: test rdx, rdx
+19: mov r12, rax
+20: je L31
+21: nop
+22: mov r15, qword ptr [rdx]
+23: mov rcx, r14
+24: mov r8, rdi
+25: mov r9, rsi
+26: call r12
+27: mov rax, r12
+28: mov rdx, r15
+29: test r15, r15
+30: jne L22
+31: mov rdx, qword ptr [rbx + 0x70]
+32: test rdx, rdx
+33: je L44
+34: nop word ptr cs:[rax + rax]
+35: mov r15, qword ptr [rdx]
+36: mov rcx, r14
+37: mov r8, rdi
+38: mov r9, rsi
+39: call r12
+40: mov rax, r12
+41: mov rdx, r15
+42: test r15, r15
+43: jne L35
+44: mov rcx, r14
+45: mov rdx, rbx
+46: mov r8, rdi
+47: mov r9, rsi
+48: add rsp, 0x28
+49: pop rbx
+50: pop rdi
+51: pop rsi
+52: pop r12
+53: pop r14
+54: pop r15
+55: jmp rax
+56: nop
+57: add rsp, 0x28
+58: pop rbx
+59: pop rdi
+60: pop rsi
+61: pop r12
+62: pop r14
+63: pop r15
+64: ret

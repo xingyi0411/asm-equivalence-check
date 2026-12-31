@@ -1,0 +1,20 @@
+0: cmp ecx, 0x10300
+1: jae L4
+2: mov eax, 0xffffffff
+3: ret
+4: mov rcx, qword ptr [rdx]
+5: mov rax, qword ptr [rdx + 0x8]
+6: test rcx, rcx
+7: je L13
+8: test rax, rax
+9: je L2
+10: mov qword ptr [rip], rcx   ; g_enet_callbacks_callbacks_0
+11: mov qword ptr [rip], rax   ; g_enet_callbacks_callbacks_1
+12: jmp L15
+13: test rax, rax
+14: jne L2
+15: mov rax, qword ptr [rdx + 0x10]
+16: test rax, rax
+17: je extern   ; enet_initialize
+18: mov qword ptr [rip], rax   ; g_enet_callbacks_callbacks_2
+19: jmp extern   ; enet_initialize

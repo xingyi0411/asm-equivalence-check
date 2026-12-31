@@ -1,0 +1,20 @@
+0: push rsi
+1: sub rsp, 0xe0
+2: mov rsi, rdx
+3: lea rdx, [rsp + 0x50]
+4: lea r8, [rsp + 0x4c]
+5: mov dword ptr [rsp + 0x4c], 0x10
+6: call qword ptr [rip]   ; __imp_getsockname
+7: cmp eax, -0x1
+8: je L16
+9: mov eax, dword ptr [rsp + 0x54]
+10: mov dword ptr [rsi], eax
+11: movzx ecx, word ptr [rsp + 0x52]
+12: call qword ptr [rip]   ; __imp_ntohs
+13: mov word ptr [rsi + 0x4], ax
+14: xor eax, eax
+15: jmp L17
+16: mov eax, 0xffffffff
+17: add rsp, 0xe0
+18: pop rsi
+19: ret

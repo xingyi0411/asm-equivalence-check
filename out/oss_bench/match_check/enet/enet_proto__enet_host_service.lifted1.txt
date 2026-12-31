@@ -1,0 +1,1491 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x1d8
+9: movaps xmmword ptr [rsp + 0x1c0], xmm6
+10: mov rdi, r8
+11: mov r12, rdx
+12: mov rsi, rcx
+13: test rdx, rdx
+14: je L24
+15: mov dword ptr [r12], 0x0
+16: mov qword ptr [r12 + 0x8], 0x0
+17: mov qword ptr [r12 + 0x18], 0x0
+18: mov rcx, rsi
+19: mov rdx, r12
+20: call extern   ; enet_protocol_dispatch_incoming_commands
+21: mov ecx, 0x1
+22: test eax, eax
+23: jne L1479
+24: lea rbp, [rsp + 0x110]
+25: call extern   ; enet_time_get
+26: mov dword ptr [rsi + 0x40], eax
+27: add edi, eax
+28: lea rcx, [rsi + 0x1ab8]
+29: mov qword ptr [rsp + 0x100], rcx
+30: lea rcx, [rsi + 0x48]
+31: mov qword ptr [rsp + 0xb0], rcx
+32: lea r13, [rsi + 0x2ab8]
+33: mov qword ptr [rsp + 0xc0], r13
+34: mov dword ptr [rsp + 0xcc], edi
+35: mov qword ptr [rsp + 0x88], r12
+36: lea rbx, [rsi + 0xab8]
+37: mov qword ptr [rsp + 0x40], 0x0
+38: xorps xmm6, xmm6
+39: mov qword ptr [rsp + 0x38], rbx
+40: mov ecx, dword ptr [rsi + 0x18]
+41: mov edx, eax
+42: sub edx, ecx
+43: sub ecx, eax
+44: cmp edx, 0x5265c00
+45: cmovb ecx, edx
+46: cmp ecx, 0x3e8
+47: jb L50
+48: mov rcx, rsi
+49: call extern   ; enet_host_bandwidth_throttle
+50: mov r8d, 0x1
+51: mov rcx, rsi
+52: mov rdx, r12
+53: call extern   ; enet_protocol_send_outgoing_commands
+54: mov ecx, eax
+55: cmp eax, -0x1
+56: je L1479
+57: cmp ecx, 0x1
+58: je L1478
+59: xor r15d, r15d
+60: jmp L67
+61: mov r13, qword ptr [rsp + 0xc0]
+62: mov rbx, qword ptr [rsp + 0x38]
+63: nop word ptr [rax + rax]
+64: inc r15d
+65: cmp r15d, 0x100
+66: je L1424
+67: mov qword ptr [rsp + 0x118], rbx
+68: mov qword ptr [rsp + 0x110], 0x1000
+69: mov rcx, qword ptr [rsi]
+70: mov rdx, r13
+71: mov r8, rbp
+72: mov r9d, 0x1
+73: call extern   ; enet_socket_receive
+74: cmp eax, -0x2
+75: je L64
+76: mov eax, eax
+77: test eax, eax
+78: js L1474
+79: test rax, rax
+80: je L1424
+81: mov qword ptr [rsi + 0x2ac0], rbx
+82: mov qword ptr [rsi + 0x2ac8], rax
+83: add dword ptr [rsi + 0x2ad8], eax
+84: inc dword ptr [rsi + 0x2adc]
+85: mov r8, qword ptr [rsi + 0x2ae0]
+86: test r8, r8
+87: je L98
+88: mov rdi, qword ptr [rsp + 0x88]
+89: mov rcx, rsi
+90: mov rdx, rdi
+91: call r8
+92: mov rcx, rax
+93: cmp ecx, 0x1
+94: je L127
+95: cmp ecx, -0x1
+96: je L1479
+97: mov rax, qword ptr [rsi + 0x2ac8]
+98: cmp rax, 0x2
+99: jb L64
+100: mov rax, qword ptr [rsi + 0x2ac0]
+101: mov qword ptr [rsp + 0x108], rax
+102: movzx ecx, word ptr [rax]
+103: call qword ptr [rip]   ; __imp_ntohs
+104: movzx r14d, ax
+105: mov ecx, r14d
+106: and ecx, 0xfff
+107: mov rax, qword ptr [rsi + 0xa90]
+108: cmp rcx, 0xfff
+109: jne L133
+110: xor r12d, r12d
+111: xor ecx, ecx
+112: test rax, rax
+113: setne cl
+114: mov r8d, r14d
+115: shr r8d, 0xf
+116: lea edx, [r8 + r8]
+117: lea ebx, [rdx + 4*rcx]
+118: lea rdi, [rbx + 0x2]
+119: test r14d, 0x4000
+120: jne L155
+121: test rax, rax
+122: je L203
+123: test r12, r12
+124: je L188
+125: mov eax, dword ptr [r12 + 0x1c]
+126: jmp L189
+127: test rdi, rdi
+128: je L64
+129: mov rax, qword ptr [rsp + 0x88]
+130: cmp dword ptr [rax], 0x0
+131: je L64
+132: jmp L1478
+133: cmp qword ptr [rsi + 0x30], rcx
+134: jbe L64
+135: mov r12, qword ptr [rsi + 0x28]
+136: imul rcx, rcx, 0x1c8
+137: mov edx, dword ptr [r12 + rcx + 0x38]
+138: test rdx, rdx
+139: mov qword ptr [rsp + 0x40], rdx
+140: je L64
+141: cmp edx, 0x9
+142: je L64
+143: add r12, rcx
+144: mov ecx, dword ptr [r12 + 0x24]
+145: cmp ecx, dword ptr [r13]
+146: jne L1396
+147: cmp ecx, -0x1
+148: je L1400
+149: mov qword ptr [rsp + 0x40], rcx
+150: movzx ecx, word ptr [rsi + 0x2abc]
+151: cmp cx, word ptr [r12 + 0x28]
+152: mov rcx, qword ptr [rsp + 0x40]
+153: jne L64
+154: jmp L1400
+155: mov rcx, qword ptr [rsi + 0xa98]
+156: test rcx, rcx
+157: je L62
+158: mov rax, qword ptr [rsi + 0xaa8]
+159: test rax, rax
+160: je L62
+161: mov r8, qword ptr [rsi + 0x2ac8]
+162: sub r8, rdi
+163: mov rdx, qword ptr [rsi + 0x2ac0]
+164: add rdx, rdi
+165: mov ebp, 0xffe
+166: sub rbp, rbx
+167: mov qword ptr [rsp + 0x70], rbp
+168: mov r9, qword ptr [rsp + 0x100]
+169: add r9, rdi
+170: mov qword ptr [rsp + 0x20], rbp
+171: call rax
+172: mov r13, rax
+173: dec rax
+174: cmp rax, rbp
+175: jae L1393
+176: mov rbp, qword ptr [rsp + 0x100]
+177: mov rdx, qword ptr [rsp + 0x108]
+178: mov rcx, rbp
+179: mov r8, rdi
+180: call extern   ; memcpy
+181: mov qword ptr [rsi + 0x2ac0], rbp
+182: add r13, rdi
+183: mov qword ptr [rsi + 0x2ac8], r13
+184: cmp qword ptr [rsi + 0xa90], 0x0
+185: mov r8, rdi
+186: jne L123
+187: jmp L203
+188: xor eax, eax
+189: mov rcx, qword ptr [rsi + 0x2ac0]
+190: mov ebp, dword ptr [rbx + rcx - 0x2]
+191: mov dword ptr [rbx + rcx - 0x2], eax
+192: mov rax, qword ptr [rsi + 0x2ac0]
+193: mov qword ptr [rsp + 0xd8], rax
+194: mov rax, qword ptr [rsi + 0x2ac8]
+195: mov qword ptr [rsp + 0xd0], rax
+196: mov edx, 0x1
+197: lea rcx, [rsp + 0xd0]
+198: mov r9, qword ptr [rsp + 0x40]
+199: call qword ptr [rsi + 0xa90]
+200: cmp ebp, eax
+201: lea rbp, [rsp + 0x110]
+202: jne L61
+203: mov dword ptr [rsp + 0xc8], r14d
+204: test r12, r12
+205: je L212
+206: mov eax, dword ptr [rsi + 0x2ab8]
+207: mov dword ptr [r12 + 0x24], eax
+208: movzx eax, word ptr [rsi + 0x2abc]
+209: mov word ptr [r12 + 0x28], ax
+210: mov eax, dword ptr [rsi + 0x2ac8]
+211: add dword ptr [r12 + 0x60], eax
+212: mov rax, qword ptr [rsi + 0x2ac8]
+213: cmp rdi, rax
+214: jae L1386
+215: mov rbp, qword ptr [rsi + 0x2ac0]
+216: add rax, rbp
+217: lea rcx, [rdi + rbp]
+218: add rcx, 0x4
+219: cmp rcx, rax
+220: mov rbx, qword ptr [rsp + 0x38]
+221: ja L1387
+222: add rbp, rdi
+223: movzx ecx, byte ptr [rbp]
+224: and cl, 0xf
+225: lea edx, [rcx - 0xd]
+226: cmp dl, -0xc
+227: jb L1387
+228: movzx edi, cl
+229: lea rdx, [rip]   ; g_enet_proto_commandSizes
+230: mov r14, qword ptr [rdx + 8*rdi]
+231: add r14, rbp
+232: cmp r14, rax
+233: ja L1387
+234: test r12, r12
+235: je L287
+236: movzx ecx, word ptr [rbp + 0x2]
+237: mov qword ptr [rsp + 0x80], rbp
+238: call qword ptr [rip]   ; __imp_ntohs
+239: mov r13, qword ptr [rsp + 0x80]
+240: mov word ptr [r13 + 0x2], ax
+241: dec edi
+242: lea rcx, [rip]   ; .table 246,1387,701,995,696,1036,831,856,789,1010,678,540
+243: movsxd rax, dword ptr [rcx + 4*rdi]
+244: add rax, rcx
+245: jmp rax
+246: mov eax, dword ptr [r12 + 0x38]
+247: test eax, eax
+248: je L1072
+249: cmp eax, 0x9
+250: je L1072
+251: movzx ecx, word ptr [r13 + 0x6]
+252: call qword ptr [rip]   ; __imp_ntohs
+253: mov ecx, dword ptr [rsi + 0x40]
+254: mov edx, ecx
+255: and edx, 0xffff0000
+256: movzx r8d, ax
+257: lea eax, [rdx + r8]
+258: add eax, 0xffff0000
+259: or edx, r8d
+260: and r8d, 0x8000
+261: mov r9d, ecx
+262: and r9d, 0x8000
+263: cmp r8d, r9d
+264: cmovbe eax, edx
+265: mov edi, ecx
+266: sub edi, eax
+267: cmp edi, 0x5265bff
+268: ja L1071
+269: xor edx, edx
+270: cmp ecx, eax
+271: sete dl
+272: add edi, edx
+273: cmp dword ptr [r12 + 0x6c], 0x0
+274: je L1278
+275: mov rcx, r12
+276: mov edx, edi
+277: call extern   ; enet_peer_throttle
+278: mov ecx, dword ptr [r12 + 0xc8]
+279: mov eax, ecx
+280: sub eax, edi
+281: jbe L1283
+282: mov edx, eax
+283: shr edx, 0x3
+284: sub ecx, edx
+285: mov edi, ecx
+286: jmp L1289
+287: cmp cl, 0x2
+288: jne L1387
+289: movzx ecx, word ptr [rbp + 0x2]
+290: mov qword ptr [rsp + 0x80], rbp
+291: call qword ptr [rip]   ; __imp_ntohs
+292: mov rcx, qword ptr [rsp + 0x80]
+293: mov word ptr [rcx + 0x2], ax
+294: mov ecx, dword ptr [rcx + 0x10]
+295: call qword ptr [rip]   ; __imp_ntohl
+296: lea ecx, [rax - 0x100]
+297: cmp ecx, 0xffffff01
+298: jb L1387
+299: mov rcx, qword ptr [rsi + 0x30]
+300: test rcx, rcx
+301: je L1387
+302: mov r13d, eax
+303: mov rax, qword ptr [rsp + 0x80]
+304: imul rcx, rcx, 0x1c8
+305: mov rdx, qword ptr [rsi + 0x28]
+306: add rcx, rdx
+307: mov r9, qword ptr [rsp + 0xc0]
+308: xor r12d, r12d
+309: xor r8d, r8d
+310: jmp L317
+311: nop word ptr cs:[rax + rax]
+312: test r12, r12
+313: cmove r12, rdx
+314: add rdx, 0x1c8
+315: cmp rdx, rcx
+316: jae L333
+317: mov r10d, dword ptr [rdx + 0x38]
+318: cmp r10d, 0x1
+319: je L314
+320: test r10d, r10d
+321: je L312
+322: mov r10d, dword ptr [rdx + 0x24]
+323: cmp r10d, dword ptr [r9]
+324: jne L314
+325: movzx r10d, word ptr [rdx + 0x28]
+326: cmp r10w, word ptr [rsi + 0x2abc]
+327: jne L331
+328: mov r10d, dword ptr [rdx + 0x1c]
+329: cmp r10d, dword ptr [rax + 0x28]
+330: je L1387
+331: inc r8
+332: jmp L314
+333: test r12, r12
+334: je L1387
+335: cmp r8, qword ptr [rsi + 0x2af8]
+336: jae L1387
+337: mov rax, qword ptr [rsi + 0x38]
+338: cmp rax, r13
+339: cmovb r13, rax
+340: mov rax, r13
+341: shl rax, 0x4
+342: lea rbp, [rax + 4*rax]
+343: mov rcx, rbp
+344: call extern   ; enet_malloc
+345: mov rdi, qword ptr [rsp + 0x80]
+346: mov qword ptr [r12 + 0x40], rax
+347: test rax, rax
+348: je L1387
+349: mov qword ptr [rsp + 0x48], r14
+350: mov qword ptr [r12 + 0x48], r13
+351: mov dword ptr [r12 + 0x38], 0x2
+352: mov eax, dword ptr [rdi + 0x28]
+353: mov dword ptr [r12 + 0x1c], eax
+354: mov rax, qword ptr [rsi + 0x2ab8]
+355: mov qword ptr [r12 + 0x24], rax
+356: mov eax, dword ptr [rsi + 0x1c]
+357: mov dword ptr [r12 + 0xd0], eax
+358: movzx ecx, word ptr [rdi + 0x4]
+359: call qword ptr [rip]   ; __imp_ntohs
+360: mov word ptr [r12 + 0x18], ax
+361: mov ecx, dword ptr [rdi + 0x14]
+362: mov r14, qword ptr [rip]   ; __imp_ntohl
+363: call r14
+364: mov dword ptr [r12 + 0x50], eax
+365: mov ecx, dword ptr [rdi + 0x18]
+366: call r14
+367: mov dword ptr [r12 + 0x54], eax
+368: mov ecx, dword ptr [rdi + 0x1c]
+369: call r14
+370: mov dword ptr [r12 + 0xa4], eax
+371: mov ecx, dword ptr [rdi + 0x20]
+372: call r14
+373: mov dword ptr [r12 + 0x9c], eax
+374: mov ecx, dword ptr [rdi + 0x24]
+375: call r14
+376: mov dword ptr [r12 + 0xa0], eax
+377: mov ecx, dword ptr [rdi + 0x2c]
+378: call r14
+379: mov dword ptr [r12 + 0x1b8], eax
+380: movzx eax, byte ptr [rdi + 0x6]
+381: cmp al, -0x1
+382: jne L384
+383: movzx eax, byte ptr [r12 + 0x20]
+384: lea ecx, [rax + 0x1]
+385: and cl, 0x3
+386: and al, 0x3
+387: xor al, 0x2
+388: cmp cl, byte ptr [r12 + 0x20]
+389: movzx eax, al
+390: movzx ecx, cl
+391: cmove ecx, eax
+392: movzx eax, cl
+393: mov dword ptr [rsp + 0x90], eax
+394: mov byte ptr [r12 + 0x20], al
+395: movzx eax, byte ptr [rdi + 0x7]
+396: cmp al, -0x1
+397: jne L399
+398: movzx eax, byte ptr [r12 + 0x21]
+399: lea rdi, [r12 + 0xd0]
+400: lea ecx, [rax + 0x1]
+401: and cl, 0x3
+402: and al, 0x3
+403: xor al, 0x2
+404: cmp cl, byte ptr [r12 + 0x21]
+405: movzx eax, al
+406: movzx ecx, cl
+407: cmove ecx, eax
+408: movzx eax, cl
+409: mov dword ptr [rsp + 0x98], eax
+410: mov byte ptr [r12 + 0x21], al
+411: test r13, r13
+412: je L431
+413: mov rbx, qword ptr [r12 + 0x40]
+414: nop word ptr [rax + rax]
+415: mov dword ptr [rbx], 0x0
+416: mov dword ptr [rbx + 0x26], 0x0
+417: lea rcx, [rbx + 0x30]
+418: call extern   ; enet_list_clear
+419: lea rcx, [rbx + 0x40]
+420: call extern   ; enet_list_clear
+421: movups xmmword ptr [rbx + 0x14], xmm6
+422: movups xmmword ptr [rbx + 0x4], xmm6
+423: mov word ptr [rbx + 0x24], 0x0
+424: mov rax, qword ptr [r12 + 0x40]
+425: add rax, rbp
+426: add rbx, 0x50
+427: cmp rbx, rax
+428: jb L415
+429: mov rbx, qword ptr [rsp + 0x38]
+430: jmp L432
+431: xor r13d, r13d
+432: mov rax, qword ptr [rsp + 0x80]
+433: mov ecx, dword ptr [rax + 0x8]
+434: mov rbp, qword ptr [rip]   ; __imp_ntohl
+435: call rbp
+436: cmp eax, 0x241
+437: mov ecx, 0x240
+438: cmovb eax, ecx
+439: cmp eax, 0x1000
+440: mov ecx, 0x1000
+441: cmovae eax, ecx
+442: cmp eax, dword ptr [rdi]
+443: jae L445
+444: mov dword ptr [rdi], eax
+445: mov rax, qword ptr [rsp + 0x80]
+446: mov ecx, dword ptr [r12 + 0x50]
+447: mov edx, dword ptr [rsi + 0x14]
+448: test edx, edx
+449: je L455
+450: test ecx, ecx
+451: je L459
+452: cmp edx, ecx
+453: cmovb ecx, edx
+454: jmp L462
+455: test ecx, ecx
+456: jne L460
+457: lea rdx, [r12 + 0xd4]
+458: jmp L469
+459: xor ecx, ecx
+460: cmp edx, ecx
+461: cmova ecx, edx
+462: shr ecx, 0x4
+463: lea rdx, [r12 + 0xd4]
+464: and ecx, 0xffff000
+465: mov dword ptr [r12 + 0xd4], ecx
+466: je L471
+467: cmp ecx, 0x10001
+468: jb L472
+469: mov dword ptr [rdx], 0x10000
+470: jmp L472
+471: mov dword ptr [rdx], 0x1000
+472: mov ecx, dword ptr [rsi + 0x10]
+473: mov edi, ecx
+474: shr edi, 0x4
+475: and edi, 0xffff000
+476: test ecx, ecx
+477: mov ecx, 0x10000
+478: cmove edi, ecx
+479: mov ecx, dword ptr [rax + 0xc]
+480: call rbp
+481: cmp edi, eax
+482: jbe L487
+483: mov rax, qword ptr [rsp + 0x80]
+484: mov ecx, dword ptr [rax + 0xc]
+485: call rbp
+486: mov edi, eax
+487: cmp edi, 0x1001
+488: mov eax, 0x1000
+489: cmovb edi, eax
+490: cmp edi, 0x10000
+491: mov eax, 0x10000
+492: cmovae edi, eax
+493: mov word ptr [rsp + 0xd0], 0xff83
+494: movzx ecx, word ptr [r12 + 0x1a]
+495: call qword ptr [rip]   ; __imp_htons
+496: mov word ptr [rsp + 0xd4], ax
+497: movzx eax, byte ptr [rsp + 0x90]
+498: movzx ecx, byte ptr [rsp + 0x98]
+499: mov byte ptr [rsp + 0xd6], al
+500: mov byte ptr [rsp + 0xd7], cl
+501: mov ecx, dword ptr [r12 + 0xd0]
+502: mov r14, qword ptr [rip]   ; __imp_htonl
+503: call r14
+504: mov dword ptr [rsp + 0xd8], eax
+505: mov ecx, edi
+506: call r14
+507: mov dword ptr [rsp + 0xdc], eax
+508: mov ecx, r13d
+509: call r14
+510: mov dword ptr [rsp + 0xe0], eax
+511: mov ecx, dword ptr [rsi + 0x10]
+512: call r14
+513: mov dword ptr [rsp + 0xe4], eax
+514: mov ecx, dword ptr [rsi + 0x14]
+515: call r14
+516: mov dword ptr [rsp + 0xe8], eax
+517: mov ecx, dword ptr [r12 + 0xa4]
+518: call r14
+519: mov dword ptr [rsp + 0xec], eax
+520: mov ecx, dword ptr [r12 + 0x9c]
+521: call r14
+522: mov dword ptr [rsp + 0xf0], eax
+523: mov ecx, dword ptr [r12 + 0xa0]
+524: call r14
+525: mov dword ptr [rsp + 0xf4], eax
+526: mov eax, dword ptr [r12 + 0x1c]
+527: mov dword ptr [rsp + 0xf8], eax
+528: mov word ptr [rsp + 0x70], 0x0
+529: mov dword ptr [rsp + 0x20], 0x0
+530: mov rcx, r12
+531: lea rdx, [rsp + 0xd0]
+532: xor r8d, r8d
+533: xor r9d, r9d
+534: call extern   ; enet_peer_queue_outgoing_command
+535: mov r14, qword ptr [rsp + 0x48]
+536: mov rax, qword ptr [rsp + 0x80]
+537: cmp byte ptr [rax], 0x0
+538: jns L1264
+539: jmp L1074
+540: movzx eax, byte ptr [r13 + 0x1]
+541: cmp qword ptr [r12 + 0x48], rax
+542: jbe L1387
+543: mov eax, dword ptr [r12 + 0x38]
+544: add eax, -0x7
+545: cmp eax, -0x2
+546: jb L1387
+547: movzx ecx, word ptr [r13 + 0x6]
+548: call qword ptr [rip]   ; __imp_ntohs
+549: test ax, ax
+550: je L1387
+551: movzx eax, ax
+552: cmp qword ptr [rsi + 0x2b00], rax
+553: jb L1387
+554: add r14, rax
+555: mov rcx, qword ptr [rsi + 0x2ac0]
+556: cmp r14, rcx
+557: jb L1387
+558: add rcx, qword ptr [rsi + 0x2ac8]
+559: cmp r14, rcx
+560: ja L1387
+561: mov rcx, qword ptr [rsp + 0x80]
+562: mov qword ptr [rsp + 0x90], rax
+563: movzx eax, byte ptr [rcx + 0x1]
+564: lea rbx, [rax + 4*rax]
+565: shl ebx, 0x4
+566: movzx ebp, word ptr [rcx + 0x2]
+567: movzx ecx, word ptr [rcx + 0x4]
+568: mov rdi, qword ptr [r12 + 0x40]
+569: call qword ptr [rip]   ; __imp_ntohs
+570: mov r9d, ebp
+571: shr r9d, 0xc
+572: movzx ecx, word ptr [rdi + rbx + 0x26]
+573: mov edx, ecx
+574: shr edx, 0xc
+575: lea r8, [r9 + 0x10]
+576: cmp bp, cx
+577: cmovae r8, r9
+578: cmp r8, rdx
+579: jb L1070
+580: add edx, 0x7
+581: cmp r8d, edx
+582: jae L1070
+583: add rdi, rbx
+584: mov r13, qword ptr [rsp + 0x80]
+585: cmp bp, cx
+586: jne L589
+587: cmp ax, word ptr [rdi + 0x28]
+588: jbe L1232
+589: mov word ptr [rsp + 0xa0], ax
+590: mov qword ptr [rsp + 0xb8], rdi
+591: mov ecx, dword ptr [r13 + 0xc]
+592: mov rbx, qword ptr [rip]   ; __imp_ntohl
+593: call rbx
+594: mov dword ptr [rsp + 0xa8], eax
+595: mov rax, qword ptr [rsp + 0x80]
+596: mov ecx, dword ptr [rax + 0x8]
+597: call rbx
+598: mov edi, eax
+599: mov rax, qword ptr [rsp + 0x80]
+600: mov ecx, dword ptr [rax + 0x14]
+601: call rbx
+602: mov eax, eax
+603: mov qword ptr [rsp + 0x98], rax
+604: mov rax, qword ptr [rsp + 0x80]
+605: mov ecx, dword ptr [rax + 0x10]
+606: call rbx
+607: cmp edi, 0x100000
+608: mov rbx, qword ptr [rsp + 0x38]
+609: ja L1387
+610: mov rcx, qword ptr [rsp + 0xa8]
+611: cmp edi, ecx
+612: jbe L1387
+613: mov eax, eax
+614: cmp eax, edi
+615: mov qword ptr [rsp + 0x40], rax
+616: jb L1387
+617: cmp qword ptr [rsi + 0x2b00], rax
+618: jb L1387
+619: mov edx, dword ptr [rsp + 0x98]
+620: sub eax, edx
+621: jbe L1387
+622: mov rdx, qword ptr [rsp + 0x90]
+623: cmp eax, edx
+624: jb L1387
+625: mov r13, qword ptr [rsp + 0x80]
+626: mov r10, qword ptr [rsp + 0xb8]
+627: mov rax, qword ptr [r10 + 0x48]
+628: lea r8, [r10 + 0x40]
+629: cmp rax, r8
+630: jne L1192
+631: mov dword ptr [rsp + 0x78], edi
+632: mov dword ptr [rsp + 0x70], 0x8
+633: mov dword ptr [rsp + 0x28], edi
+634: mov dword ptr [rsp + 0x20], 0x8
+635: mov rcx, r12
+636: mov rdx, r13
+637: xor r8d, r8d
+638: mov r9, qword ptr [rsp + 0x40]
+639: call extern   ; enet_peer_queue_incoming_command
+640: test rax, rax
+641: je L1387
+642: mov r13, qword ptr [rsp + 0x80]
+643: mov rdx, qword ptr [rsp + 0x90]
+644: mov rcx, qword ptr [rsp + 0xa8]
+645: mov r8, rcx
+646: mov r9d, 0x1
+647: shl r9d, cl
+648: mov r10, qword ptr [rax + 0x50]
+649: shr r8d, 0x5
+650: mov r11d, dword ptr [r10 + 4*r8]
+651: bt r11d, ecx
+652: jb L1072
+653: dec dword ptr [rax + 0x48]
+654: shl r8, 0x2
+655: or dword ptr [r8 + r10], r9d
+656: mov r9, qword ptr [rax + 0x58]
+657: mov rcx, qword ptr [r9 + 0x18]
+658: mov r10, qword ptr [rsp + 0x98]
+659: lea r8d, [r10 + rdx]
+660: mov r11d, ecx
+661: sub r11d, r10d
+662: cmp rcx, r8
+663: cmovae r11, rdx
+664: mov r8d, r11d
+665: add r13, 0x18
+666: mov ecx, r10d
+667: add rcx, qword ptr [r9 + 0x10]
+668: mov rdx, r13
+669: mov rdi, rax
+670: call extern   ; memcpy
+671: cmp dword ptr [rdi + 0x48], 0x0
+672: jne L1071
+673: mov rdx, qword ptr [rsp + 0xb8]
+674: mov rcx, r12
+675: xor r8d, r8d
+676: call extern   ; enet_peer_dispatch_incoming_unreliable_commands
+677: jmp L1071
+678: mov eax, dword ptr [r12 + 0x38]
+679: add eax, -0x7
+680: cmp eax, -0x2
+681: jb L1387
+682: mov ecx, dword ptr [r13 + 0x4]
+683: mov rdi, qword ptr [rip]   ; __imp_ntohl
+684: call rdi
+685: mov dword ptr [r12 + 0xa4], eax
+686: mov rax, qword ptr [rsp + 0x80]
+687: mov ecx, dword ptr [rax + 0x8]
+688: call rdi
+689: mov dword ptr [r12 + 0x9c], eax
+690: mov rax, qword ptr [rsp + 0x80]
+691: mov ecx, dword ptr [rax + 0xc]
+692: call rdi
+693: mov rcx, qword ptr [rsp + 0x80]
+694: mov dword ptr [r12 + 0xa0], eax
+695: jmp L1261
+696: mov eax, dword ptr [r12 + 0x38]
+697: add eax, -0x5
+698: cmp eax, 0x2
+699: jb L1072
+700: jmp L1387
+701: cmp dword ptr [r12 + 0x38], 0x1
+702: jne L1072
+703: mov qword ptr [rsp + 0x48], r14
+704: mov ecx, dword ptr [r13 + 0x10]
+705: mov r14, qword ptr [rip]   ; __imp_ntohl
+706: call r14
+707: mov edi, eax
+708: lea eax, [rdi - 0x100]
+709: cmp eax, 0xffffff01
+710: jb L1412
+711: mov ecx, dword ptr [r13 + 0x1c]
+712: call r14
+713: cmp dword ptr [r12 + 0xa4], eax
+714: jne L1412
+715: mov ecx, dword ptr [r13 + 0x20]
+716: call r14
+717: cmp dword ptr [r12 + 0x9c], eax
+718: jne L1412
+719: mov ecx, dword ptr [r13 + 0x24]
+720: call r14
+721: cmp dword ptr [r12 + 0xa0], eax
+722: jne L1412
+723: mov eax, dword ptr [r13 + 0x28]
+724: cmp eax, dword ptr [r12 + 0x1c]
+725: jne L1412
+726: mov edi, edi
+727: or rbp, 0xff
+728: and r13, -0x10000
+729: inc r13
+730: mov rcx, r12
+731: mov rdx, r13
+732: mov r8, rbp
+733: call extern   ; enet_protocol_remove_sent_reliable_command
+734: cmp qword ptr [r12 + 0x48], rdi
+735: jbe L737
+736: mov qword ptr [r12 + 0x48], rdi
+737: mov rdi, qword ptr [rsp + 0x80]
+738: movzx ecx, word ptr [rdi + 0x4]
+739: call qword ptr [rip]   ; __imp_ntohs
+740: mov word ptr [r12 + 0x18], ax
+741: movzx eax, byte ptr [rdi + 0x6]
+742: mov byte ptr [r12 + 0x21], al
+743: movzx eax, byte ptr [rdi + 0x7]
+744: mov byte ptr [r12 + 0x20], al
+745: mov ecx, dword ptr [rdi + 0x8]
+746: mov r13, qword ptr [rip]   ; __imp_ntohl
+747: call r13
+748: cmp eax, 0x241
+749: mov ecx, 0x240
+750: cmovb eax, ecx
+751: cmp eax, 0x1000
+752: mov ecx, 0x1000
+753: cmovae eax, ecx
+754: cmp eax, dword ptr [r12 + 0xd0]
+755: mov r14, qword ptr [rsp + 0x48]
+756: jae L758
+757: mov dword ptr [r12 + 0xd0], eax
+758: mov rax, qword ptr [rsp + 0x80]
+759: mov ecx, dword ptr [rax + 0xc]
+760: call r13
+761: cmp eax, 0x1001
+762: mov ecx, 0x1000
+763: cmovb eax, ecx
+764: cmp eax, 0x10000
+765: mov ecx, 0x10000
+766: cmovae eax, ecx
+767: cmp eax, dword ptr [r12 + 0xd4]
+768: jae L770
+769: mov dword ptr [r12 + 0xd4], eax
+770: mov rdi, qword ptr [rsp + 0x80]
+771: mov ecx, dword ptr [rdi + 0x14]
+772: call r13
+773: mov dword ptr [r12 + 0x50], eax
+774: mov ecx, dword ptr [rdi + 0x18]
+775: call r13
+776: mov dword ptr [r12 + 0x54], eax
+777: mov dword ptr [rsi + 0x24], 0x1
+778: cmp qword ptr [rsp + 0x88], 0x0
+779: je L1164
+780: mov rcx, r12
+781: call extern   ; enet_peer_on_connect
+782: mov dword ptr [r12 + 0x38], 0x5
+783: mov rax, qword ptr [rsp + 0x88]
+784: mov dword ptr [rax], 0x1
+785: mov qword ptr [rax + 0x8], r12
+786: mov ecx, dword ptr [r12 + 0x1b8]
+787: mov dword ptr [rax + 0x14], ecx
+788: jmp L536
+789: movzx eax, byte ptr [r13 + 0x1]
+790: cmp qword ptr [r12 + 0x48], rax
+791: jbe L1387
+792: mov eax, dword ptr [r12 + 0x38]
+793: add eax, -0x7
+794: cmp eax, -0x2
+795: jb L1387
+796: movzx ecx, word ptr [r13 + 0x6]
+797: call qword ptr [rip]   ; __imp_ntohs
+798: movzx edi, ax
+799: cmp qword ptr [rsi + 0x2b00], rdi
+800: jb L1387
+801: add r14, rdi
+802: mov rax, qword ptr [rsi + 0x2ac0]
+803: cmp r14, rax
+804: jb L1387
+805: add rax, qword ptr [rsi + 0x2ac8]
+806: cmp r14, rax
+807: ja L1387
+808: mov rax, qword ptr [rsp + 0x80]
+809: movzx ecx, word ptr [rax + 0x4]
+810: call qword ptr [rip]   ; __imp_ntohs
+811: movzx ebp, ax
+812: movzx eax, word ptr [r12 + 0x134]
+813: lea ecx, [rbp + 0x10000]
+814: cmp bp, ax
+815: cmovae ecx, ebp
+816: lea edx, [rax + 0x8000]
+817: cmp edx, ecx
+818: jbe L1071
+819: mov ecx, ebp
+820: and ecx, 0xfc00
+821: cmp ecx, eax
+822: jne L1120
+823: mov eax, ebp
+824: shr eax, 0x3
+825: and eax, 0x7c
+826: mov eax, dword ptr [r12 + rax + 0x138]
+827: bt eax, ebp
+828: mov r13, qword ptr [rsp + 0x80]
+829: jb L1072
+830: jmp L1130
+831: movzx eax, byte ptr [r13 + 0x1]
+832: cmp qword ptr [r12 + 0x48], rax
+833: jbe L1387
+834: mov eax, dword ptr [r12 + 0x38]
+835: add eax, -0x7
+836: cmp eax, -0x2
+837: jb L1387
+838: movzx ecx, word ptr [r13 + 0x6]
+839: call qword ptr [rip]   ; __imp_ntohs
+840: movzx ecx, ax
+841: cmp qword ptr [rsi + 0x2b00], rcx
+842: mov qword ptr [rsp + 0x40], rcx
+843: jb L1387
+844: add r14, rcx
+845: mov rax, qword ptr [rsi + 0x2ac0]
+846: cmp r14, rax
+847: jb L1387
+848: add rax, qword ptr [rsi + 0x2ac8]
+849: cmp r14, rax
+850: ja L1387
+851: mov rdx, qword ptr [rsp + 0x80]
+852: mov dword ptr [rsp + 0x78], 0x0
+853: mov dword ptr [rsp + 0x70], 0x0
+854: lea r8, [rdx + 0x8]
+855: jmp L1060
+856: movzx eax, byte ptr [r13 + 0x1]
+857: cmp qword ptr [r12 + 0x48], rax
+858: jbe L1387
+859: mov eax, dword ptr [r12 + 0x38]
+860: add eax, -0x7
+861: cmp eax, -0x2
+862: jb L1387
+863: movzx ecx, word ptr [r13 + 0x6]
+864: call qword ptr [rip]   ; __imp_ntohs
+865: test ax, ax
+866: je L1387
+867: movzx eax, ax
+868: cmp qword ptr [rsi + 0x2b00], rax
+869: jb L1387
+870: add r14, rax
+871: mov rcx, qword ptr [rsi + 0x2ac0]
+872: cmp r14, rcx
+873: jb L1387
+874: add rcx, qword ptr [rsi + 0x2ac8]
+875: cmp r14, rcx
+876: ja L1387
+877: mov rcx, qword ptr [rsp + 0x80]
+878: mov qword ptr [rsp + 0x98], rax
+879: movzx eax, byte ptr [rcx + 0x1]
+880: shl eax, 0x4
+881: lea rdi, [rax + 4*rax]
+882: movzx ecx, word ptr [rcx + 0x4]
+883: mov rbx, qword ptr [r12 + 0x40]
+884: call qword ptr [rip]   ; __imp_ntohs
+885: mov ebp, eax
+886: movzx edx, ax
+887: shr edx, 0xc
+888: mov qword ptr [rsp + 0x90], rbx
+889: movzx r8d, word ptr [rbx + rdi + 0x26]
+890: mov eax, r8d
+891: shr eax, 0xc
+892: lea rcx, [rdx + 0x10]
+893: cmp bp, r8w
+894: cmovae rcx, rdx
+895: cmp rcx, rax
+896: jb L1070
+897: add eax, 0x7
+898: cmp ecx, eax
+899: jae L1070
+900: mov r13, qword ptr [rsp + 0x80]
+901: mov ecx, dword ptr [r13 + 0xc]
+902: mov rbx, qword ptr [rip]   ; __imp_ntohl
+903: call rbx
+904: mov dword ptr [rsp + 0xb8], eax
+905: mov ecx, dword ptr [r13 + 0x8]
+906: call rbx
+907: mov dword ptr [rsp + 0xa0], eax
+908: mov ecx, dword ptr [r13 + 0x14]
+909: call rbx
+910: mov eax, eax
+911: mov qword ptr [rsp + 0xa8], rax
+912: mov ecx, dword ptr [r13 + 0x10]
+913: call rbx
+914: mov edx, dword ptr [rsp + 0xa0]
+915: cmp edx, 0x100000
+916: mov rbx, qword ptr [rsp + 0x38]
+917: ja L1387
+918: mov rcx, qword ptr [rsp + 0xb8]
+919: cmp edx, ecx
+920: jbe L1387
+921: mov r8d, eax
+922: cmp edx, r8d
+923: mov qword ptr [rsp + 0x40], r8
+924: ja L1387
+925: cmp qword ptr [rsi + 0x2b00], r8
+926: jb L1387
+927: mov eax, dword ptr [rsp + 0xa8]
+928: sub r8d, eax
+929: jbe L1387
+930: mov rax, qword ptr [rsp + 0x98]
+931: cmp r8d, eax
+932: jb L1387
+933: mov r10, qword ptr [rsp + 0x90]
+934: lea r9, [r10 + rdi]
+935: lea r8, [r10 + rdi]
+936: add r8, 0x30
+937: mov qword ptr [rsp + 0x90], r9
+938: mov rdi, qword ptr [r10 + rdi + 0x38]
+939: cmp rdi, r8
+940: jne L1149
+941: movups xmm0, xmmword ptr [r13]
+942: movups xmm1, xmmword ptr [r13 + 0x10]
+943: movups xmm2, xmmword ptr [r13 + 0x20]
+944: movaps xmmword ptr [rsp + 0xd0], xmm0
+945: movaps xmmword ptr [rsp + 0xf0], xmm2
+946: movaps xmmword ptr [rsp + 0xe0], xmm1
+947: mov word ptr [rsp + 0xd2], bp
+948: mov dword ptr [rsp + 0x78], edx
+949: mov dword ptr [rsp + 0x70], 0x1
+950: mov dword ptr [rsp + 0x28], edx
+951: mov dword ptr [rsp + 0x20], 0x1
+952: mov rcx, r12
+953: lea rdx, [rsp + 0xd0]
+954: xor r8d, r8d
+955: mov r9, qword ptr [rsp + 0x40]
+956: call extern   ; enet_peer_queue_incoming_command
+957: test rax, rax
+958: je L1387
+959: mov rdi, rax
+960: mov r13, qword ptr [rsp + 0x80]
+961: mov rax, qword ptr [rsp + 0x98]
+962: mov rcx, qword ptr [rsp + 0xb8]
+963: mov r8, rcx
+964: mov edx, 0x1
+965: shl edx, cl
+966: mov r9, qword ptr [rdi + 0x50]
+967: shr r8d, 0x5
+968: mov r10d, dword ptr [r9 + 4*r8]
+969: bt r10d, ecx
+970: jb L1072
+971: dec dword ptr [rdi + 0x48]
+972: shl r8, 0x2
+973: or dword ptr [r8 + r9], edx
+974: mov rdx, qword ptr [rdi + 0x58]
+975: mov rcx, qword ptr [rdx + 0x18]
+976: mov r9, qword ptr [rsp + 0xa8]
+977: lea r8d, [r9 + rax]
+978: mov r10d, ecx
+979: sub r10d, r9d
+980: cmp rcx, r8
+981: cmovae r10, rax
+982: mov r8d, r10d
+983: add r13, 0x18
+984: mov ecx, r9d
+985: add rcx, qword ptr [rdx + 0x10]
+986: mov rdx, r13
+987: call extern   ; memcpy
+988: cmp dword ptr [rdi + 0x48], 0x0
+989: jne L1071
+990: mov rdx, qword ptr [rsp + 0x90]
+991: mov rcx, r12
+992: xor r8d, r8d
+993: call extern   ; enet_peer_dispatch_incoming_reliable_commands
+994: jmp L1071
+995: mov eax, dword ptr [r12 + 0x38]
+996: cmp eax, 0x9
+997: ja L1001
+998: mov ecx, 0x301
+999: bt ecx, eax
+1000: jb L1072
+1001: mov rcx, r12
+1002: call extern   ; enet_peer_reset_queues
+1003: mov eax, dword ptr [r12 + 0x38]
+1004: cmp eax, 0x7
+1005: mov rdi, qword ptr [rip]   ; __imp_ntohl
+1006: jbe L1102
+1007: mov rcx, r12
+1008: call extern   ; enet_peer_reset
+1009: jmp L1114
+1010: mov eax, dword ptr [r12 + 0x38]
+1011: add eax, -0x7
+1012: cmp eax, -0x2
+1013: jb L1387
+1014: cmp dword ptr [r12 + 0x50], 0x0
+1015: je L1017
+1016: dec qword ptr [rsi + 0x2af0]
+1017: mov ecx, dword ptr [r13 + 0x4]
+1018: mov rdi, qword ptr [rip]   ; __imp_ntohl
+1019: call rdi
+1020: mov dword ptr [r12 + 0x50], eax
+1021: mov ecx, dword ptr [r13 + 0x8]
+1022: call rdi
+1023: mov dword ptr [r12 + 0x54], eax
+1024: cmp dword ptr [r12 + 0x50], 0x0
+1025: je L1097
+1026: inc qword ptr [rsi + 0x2af0]
+1027: mov ecx, dword ptr [r12 + 0x50]
+1028: test ecx, ecx
+1029: je L1097
+1030: mov eax, dword ptr [rsi + 0x14]
+1031: test eax, eax
+1032: je L1178
+1033: cmp ecx, eax
+1034: cmovb eax, ecx
+1035: jmp L1181
+1036: movzx eax, byte ptr [r13 + 0x1]
+1037: cmp qword ptr [r12 + 0x48], rax
+1038: jbe L1387
+1039: mov eax, dword ptr [r12 + 0x38]
+1040: add eax, -0x7
+1041: cmp eax, -0x2
+1042: jb L1387
+1043: movzx ecx, word ptr [r13 + 0x4]
+1044: call qword ptr [rip]   ; __imp_ntohs
+1045: movzx ecx, ax
+1046: cmp qword ptr [rsi + 0x2b00], rcx
+1047: mov qword ptr [rsp + 0x40], rcx
+1048: jb L1387
+1049: add r14, rcx
+1050: mov rax, qword ptr [rsi + 0x2ac0]
+1051: cmp r14, rax
+1052: jb L1387
+1053: add rax, qword ptr [rsi + 0x2ac8]
+1054: cmp r14, rax
+1055: ja L1387
+1056: mov rdx, qword ptr [rsp + 0x80]
+1057: mov dword ptr [rsp + 0x78], 0x0
+1058: mov dword ptr [rsp + 0x70], 0x1
+1059: lea r8, [rdx + 0x6]
+1060: mov eax, dword ptr [rsp + 0x70]
+1061: mov ecx, dword ptr [rsp + 0x78]
+1062: mov dword ptr [rsp + 0x28], ecx
+1063: mov dword ptr [rsp + 0x20], eax
+1064: mov rcx, r12
+1065: mov r9, qword ptr [rsp + 0x40]
+1066: call extern   ; enet_peer_queue_incoming_command
+1067: test rax, rax
+1068: jne L1071
+1069: jmp L1387
+1070: mov rbx, qword ptr [rsp + 0x38]
+1071: mov r13, qword ptr [rsp + 0x80]
+1072: cmp byte ptr [r13], 0x0
+1073: jns L1264
+1074: test byte ptr [rsp + 0xc9], -0x80
+1075: je L1387
+1076: mov rax, qword ptr [rsp + 0x108]
+1077: movzx ecx, word ptr [rax + 0x2]
+1078: call qword ptr [rip]   ; __imp_ntohs
+1079: mov rdx, qword ptr [rsp + 0x80]
+1080: mov ecx, dword ptr [r12 + 0x38]
+1081: cmp ecx, 0x9
+1082: jbe L1087
+1083: movzx r8d, ax
+1084: mov rcx, r12
+1085: call extern   ; enet_peer_queue_acknowledgement
+1086: jmp L1264
+1087: mov r8d, 0x285
+1088: bt r8d, ecx
+1089: jb L1264
+1090: cmp ecx, 0x8
+1091: jne L1083
+1092: movzx ecx, byte ptr [rdx]
+1093: and cl, 0xf
+1094: cmp cl, 0x4
+1095: je L1083
+1096: jmp L1264
+1097: mov eax, dword ptr [rsi + 0x14]
+1098: test eax, eax
+1099: je L1118
+1100: xor ecx, ecx
+1101: jmp L1179
+1102: mov ecx, 0x92
+1103: bt ecx, eax
+1104: jae L1226
+1105: mov rcx, r12
+1106: call extern   ; enet_peer_on_disconnect
+1107: mov dword ptr [r12 + 0x38], 0x9
+1108: test byte ptr [r12 + 0x130], 0x1
+1109: jne L1256
+1110: mov rcx, qword ptr [rsp + 0xb0]
+1111: mov rdx, r12
+1112: call extern   ; enet_list_insert
+1113: or byte ptr [r12 + 0x130], 0x1
+1114: mov r13, qword ptr [rsp + 0x80]
+1115: cmp dword ptr [r12 + 0x38], 0x0
+1116: jne L1257
+1117: jmp L1072
+1118: mov dword ptr [r12 + 0xd4], 0x10000
+1119: jmp L536
+1120: mov word ptr [r12 + 0x134], cx
+1121: movups xmmword ptr [r12 + 0x138], xmm6
+1122: movups xmmword ptr [r12 + 0x148], xmm6
+1123: movups xmmword ptr [r12 + 0x158], xmm6
+1124: movups xmmword ptr [r12 + 0x168], xmm6
+1125: movups xmmword ptr [r12 + 0x178], xmm6
+1126: movups xmmword ptr [r12 + 0x188], xmm6
+1127: movups xmmword ptr [r12 + 0x198], xmm6
+1128: movups xmmword ptr [r12 + 0x1a8], xmm6
+1129: mov r13, qword ptr [rsp + 0x80]
+1130: mov dword ptr [rsp + 0x78], 0x0
+1131: mov dword ptr [rsp + 0x70], 0x2
+1132: lea r8, [r13 + 0x8]
+1133: mov dword ptr [rsp + 0x28], 0x0
+1134: mov dword ptr [rsp + 0x20], 0x2
+1135: mov rcx, r12
+1136: mov rdx, r13
+1137: mov r9, rdi
+1138: call extern   ; enet_peer_queue_incoming_command
+1139: test rax, rax
+1140: je L1387
+1141: mov rax, qword ptr [rsp + 0x80]
+1142: mov edx, 0x1
+1143: mov ecx, ebp
+1144: shl edx, cl
+1145: shr ebp, 0x3
+1146: and ebp, 0x7c
+1147: or dword ptr [r12 + rbp + 0x138], edx
+1148: jmp L537
+1149: movzx r9d, word ptr [r9 + 0x26]
+1150: jmp L1158
+1151: cmp r9w, r10w
+1152: jbe L941
+1153: cmp r10w, bp
+1154: jbe L1234
+1155: mov rdi, qword ptr [rdi + 0x8]
+1156: cmp rdi, r8
+1157: je L941
+1158: movzx r10d, word ptr [rdi + 0x10]
+1159: cmp bp, r9w
+1160: jb L1151
+1161: cmp r9w, r10w
+1162: jbe L1153
+1163: jmp L1155
+1164: xor edi, edi
+1165: cmp dword ptr [r12 + 0x38], 0x1
+1166: sete dil
+1167: mov rcx, r12
+1168: call extern   ; enet_peer_on_disconnect
+1169: add edi, 0x3
+1170: mov dword ptr [r12 + 0x38], edi
+1171: test byte ptr [r12 + 0x130], 0x1
+1172: jne L1071
+1173: mov rcx, qword ptr [rsp + 0xb0]
+1174: mov rdx, r12
+1175: call extern   ; enet_list_insert
+1176: or byte ptr [r12 + 0x130], 0x1
+1177: jmp L536
+1178: xor eax, eax
+1179: cmp ecx, eax
+1180: cmova eax, ecx
+1181: mov r13, qword ptr [rsp + 0x80]
+1182: shr eax, 0x4
+1183: and eax, 0xffff000
+1184: mov dword ptr [r12 + 0xd4], eax
+1185: je L1190
+1186: cmp eax, 0x10001
+1187: jb L1072
+1188: mov dword ptr [r12 + 0xd4], 0x10000
+1189: jmp L1072
+1190: mov dword ptr [r12 + 0xd4], 0x1000
+1191: jmp L1072
+1192: movzx r9d, word ptr [rsp + 0xa0]
+1193: movzx r10d, word ptr [r10 + 0x26]
+1194: jmp L1198
+1195: mov rax, qword ptr [rax + 0x8]
+1196: cmp rax, r8
+1197: je L631
+1198: movzx r11d, word ptr [rax + 0x10]
+1199: cmp r10w, bp
+1200: jbe L1204
+1201: cmp r10w, r11w
+1202: ja L1206
+1203: jmp L631
+1204: cmp r10w, r11w
+1205: ja L1195
+1206: cmp r11w, bp
+1207: jb L631
+1208: cmp r11w, bp
+1209: ja L1195
+1210: movzx r11d, word ptr [rax + 0x12]
+1211: cmp r9d, r11d
+1212: jb L1195
+1213: ja L631
+1214: movzx r8d, byte ptr [rax + 0x14]
+1215: and r8b, 0xf
+1216: cmp r8b, 0xc
+1217: jne L1387
+1218: mov r8, qword ptr [rax + 0x58]
+1219: mov r9, qword ptr [rsp + 0x40]
+1220: cmp qword ptr [r8 + 0x18], r9
+1221: jne L1387
+1222: mov r8, rcx
+1223: cmp dword ptr [rax + 0x44], edi
+1224: je L646
+1225: jmp L1387
+1226: cmp eax, 0x4
+1227: ja L1248
+1228: cmp eax, 0x3
+1229: jne L1007
+1230: mov dword ptr [rsi + 0x24], 0x1
+1231: jmp L1007
+1232: mov rbx, qword ptr [rsp + 0x38]
+1233: jmp L1072
+1234: cmp r10w, bp
+1235: jb L941
+1236: movzx r8d, byte ptr [rdi + 0x14]
+1237: and r8b, 0xf
+1238: cmp r8b, 0x8
+1239: jne L1387
+1240: mov r8, qword ptr [rdi + 0x58]
+1241: mov r9, qword ptr [rsp + 0x40]
+1242: cmp qword ptr [r8 + 0x18], r9
+1243: jne L1387
+1244: mov r8, rcx
+1245: cmp dword ptr [rdi + 0x44], edx
+1246: je L964
+1247: jmp L1387
+1248: mov rax, qword ptr [rsp + 0x80]
+1249: movzx ebx, byte ptr [rax]
+1250: mov rcx, r12
+1251: call extern   ; enet_peer_on_disconnect
+1252: test bl, bl
+1253: mov rbx, qword ptr [rsp + 0x38]
+1254: jns L1107
+1255: mov dword ptr [r12 + 0x38], 0x8
+1256: mov r13, qword ptr [rsp + 0x80]
+1257: mov ecx, dword ptr [r13 + 0x4]
+1258: call rdi
+1259: mov rcx, qword ptr [rsp + 0x80]
+1260: mov dword ptr [r12 + 0x1b8], eax
+1261: cmp byte ptr [rcx], 0x0
+1262: js L1074
+1263: nop word ptr [rax + rax]
+1264: mov rax, qword ptr [rsi + 0x2ac8]
+1265: add rax, qword ptr [rsi + 0x2ac0]
+1266: cmp r14, rax
+1267: jae L1387
+1268: lea rcx, [r14 + 0x4]
+1269: cmp rcx, rax
+1270: ja L1387
+1271: movzx ecx, byte ptr [r14]
+1272: and cl, 0xf
+1273: lea edx, [rcx - 0xd]
+1274: mov rbp, r14
+1275: cmp dl, -0xc
+1276: jae L228
+1277: jmp L1387
+1278: mov dword ptr [r12 + 0xc8], edi
+1279: lea eax, [rdi + 0x1]
+1280: shr eax
+1281: mov dword ptr [r12 + 0xcc], eax
+1282: jmp L1297
+1283: sub edi, ecx
+1284: mov eax, edi
+1285: mov edx, edi
+1286: shr edx, 0x3
+1287: add edx, ecx
+1288: mov edi, edx
+1289: mov ecx, dword ptr [r12 + 0xcc]
+1290: mov edx, ecx
+1291: shr edx, 0x2
+1292: sub ecx, edx
+1293: shr eax, 0x2
+1294: add eax, ecx
+1295: mov dword ptr [r12 + 0xcc], eax
+1296: mov dword ptr [r12 + 0xc8], edi
+1297: mov rbx, qword ptr [rsp + 0x80]
+1298: mov ecx, dword ptr [r12 + 0xbc]
+1299: cmp ecx, edi
+1300: jbe L1303
+1301: mov dword ptr [r12 + 0xbc], edi
+1302: mov ecx, edi
+1303: mov edx, dword ptr [r12 + 0xc4]
+1304: cmp edx, eax
+1305: jae L1308
+1306: mov dword ptr [r12 + 0xc4], eax
+1307: mov edx, eax
+1308: mov r8d, dword ptr [r12 + 0x98]
+1309: mov qword ptr [rsp + 0x40], r8
+1310: test r8, r8
+1311: je L1321
+1312: mov r8d, dword ptr [rsi + 0x40]
+1313: mov r9d, r8d
+1314: mov r10, qword ptr [rsp + 0x40]
+1315: sub r9d, r10d
+1316: sub r10d, r8d
+1317: cmp r9d, 0x5265c00
+1318: cmovb r10d, r9d
+1319: cmp r10d, dword ptr [r12 + 0xa4]
+1320: jb L1329
+1321: mov dword ptr [r12 + 0xb8], ecx
+1322: cmp edx, 0x1
+1323: adc edx, 0x0
+1324: mov dword ptr [r12 + 0xc0], edx
+1325: mov dword ptr [r12 + 0xbc], edi
+1326: mov dword ptr [r12 + 0xc4], eax
+1327: mov r8d, dword ptr [rsi + 0x40]
+1328: mov dword ptr [r12 + 0x98], r8d
+1329: cmp r8d, 0x1
+1330: adc r8d, 0x0
+1331: mov dword ptr [r12 + 0x6c], r8d
+1332: mov dword ptr [r12 + 0x74], 0x0
+1333: movzx ecx, word ptr [rbx + 0x4]
+1334: call qword ptr [rip]   ; __imp_ntohs
+1335: movzx r8d, byte ptr [rbx + 0x1]
+1336: movzx edx, ax
+1337: mov rcx, r12
+1338: call extern   ; enet_protocol_remove_sent_reliable_command
+1339: mov ecx, dword ptr [r12 + 0x38]
+1340: cmp ecx, 0x7
+1341: je L1359
+1342: cmp ecx, 0x6
+1343: je L1350
+1344: cmp ecx, 0x2
+1345: mov rbx, qword ptr [rsp + 0x38]
+1346: jne L1071
+1347: cmp eax, 0x3
+1348: je L777
+1349: jmp L1387
+1350: mov rcx, r12
+1351: call extern   ; enet_peer_has_outgoing_commands
+1352: test eax, eax
+1353: mov rbx, qword ptr [rsp + 0x38]
+1354: jne L1071
+1355: mov edx, dword ptr [r12 + 0x1b8]
+1356: mov rcx, r12
+1357: call extern   ; enet_peer_disconnect
+1358: jmp L1071
+1359: cmp eax, 0x4
+1360: jne L1386
+1361: mov dword ptr [rsi + 0x24], 0x1
+1362: mov eax, dword ptr [r12 + 0x38]
+1363: cmp eax, 0x1
+1364: setne cl
+1365: cmp eax, 0x4
+1366: setl al
+1367: test cl, al
+1368: mov rbx, qword ptr [rsp + 0x38]
+1369: jne L1376
+1370: mov rax, qword ptr [rsp + 0x88]
+1371: test rax, rax
+1372: je L1379
+1373: mov dword ptr [rax], 0x2
+1374: mov qword ptr [rax + 0x8], r12
+1375: mov dword ptr [rax + 0x14], 0x0
+1376: mov rcx, r12
+1377: call extern   ; enet_peer_reset
+1378: jmp L536
+1379: mov dword ptr [r12 + 0x1b8], 0x0
+1380: mov rcx, r12
+1381: call extern   ; enet_peer_on_disconnect
+1382: mov dword ptr [r12 + 0x38], 0x9
+1383: test byte ptr [r12 + 0x130], 0x1
+1384: jne L1071
+1385: jmp L1173
+1386: mov rbx, qword ptr [rsp + 0x38]
+1387: mov rax, qword ptr [rsp + 0x88]
+1388: mov r13, qword ptr [rsp + 0xc0]
+1389: test rax, rax
+1390: lea rbp, [rsp + 0x110]
+1391: jne L130
+1392: jmp L64
+1393: mov r13, qword ptr [rsp + 0xc0]
+1394: lea rbp, [rsp + 0x110]
+1395: jmp L62
+1396: cmp ecx, -0x1
+1397: je L1400
+1398: mov qword ptr [rsp + 0x40], rcx
+1399: jmp L64
+1400: cmp word ptr [r12 + 0x18], 0xffe
+1401: jbe L1404
+1402: mov qword ptr [rsp + 0x40], rcx
+1403: jmp L111
+1404: mov ecx, r14d
+1405: shr ecx, 0xc
+1406: movzx edx, byte ptr [r12 + 0x21]
+1407: and ecx, 0x3
+1408: mov qword ptr [rsp + 0x40], rdx
+1409: cmp ecx, edx
+1410: jne L64
+1411: jmp L111
+1412: mov dword ptr [r12 + 0x1b8], 0x0
+1413: mov rcx, r12
+1414: call extern   ; enet_peer_on_disconnect
+1415: mov dword ptr [r12 + 0x38], 0x9
+1416: test byte ptr [r12 + 0x130], 0x1
+1417: jne L1387
+1418: mov rcx, qword ptr [rsp + 0xb0]
+1419: mov rdx, r12
+1420: call extern   ; enet_list_insert
+1421: or byte ptr [r12 + 0x130], 0x1
+1422: jmp L1387
+1423: nop dword ptr [rax + rax]
+1424: mov r12, qword ptr [rsp + 0x88]
+1425: mov r8d, 0x1
+1426: mov rcx, rsi
+1427: mov rdx, r12
+1428: call extern   ; enet_protocol_send_outgoing_commands
+1429: mov ecx, eax
+1430: cmp eax, -0x1
+1431: je L1479
+1432: cmp ecx, 0x1
+1433: je L1478
+1434: mov edi, dword ptr [rsp + 0xcc]
+1435: test r12, r12
+1436: je L1442
+1437: mov rcx, rsi
+1438: mov rdx, r12
+1439: call extern   ; enet_protocol_dispatch_incoming_commands
+1440: test eax, eax
+1441: jne L1478
+1442: mov eax, dword ptr [rsi + 0x40]
+1443: sub eax, edi
+1444: xor ecx, ecx
+1445: cmp eax, 0x5265c00
+1446: jb L1479
+1447: lea rbx, [rsp + 0xa4]
+1448: nop word ptr cs:[rax + rax]
+1449: call extern   ; enet_time_get
+1450: mov dword ptr [rsi + 0x40], eax
+1451: mov ecx, eax
+1452: sub ecx, edi
+1453: cmp ecx, 0x5265c00
+1454: jb L1476
+1455: mov dword ptr [rsp + 0xa4], 0x6
+1456: mov r8d, edi
+1457: sub r8d, eax
+1458: cmp r8d, 0x5265c00
+1459: cmovae r8d, ecx
+1460: mov rcx, qword ptr [rsi]
+1461: mov rdx, rbx
+1462: call extern   ; enet_socket_wait
+1463: test eax, eax
+1464: jne L1474
+1465: test byte ptr [rsp + 0xa4], 0x4
+1466: jne L1449
+1467: call extern   ; enet_time_get
+1468: mov dword ptr [rsi + 0x40], eax
+1469: test byte ptr [rsp + 0xa4], 0x2
+1470: mov ecx, 0x0
+1471: mov rbx, qword ptr [rsp + 0x38]
+1472: jne L40
+1473: jmp L1479
+1474: mov ecx, 0xffffffff
+1475: jmp L1479
+1476: xor ecx, ecx
+1477: jmp L1479
+1478: mov ecx, 0x1
+1479: mov eax, ecx
+1480: movaps xmm6, xmmword ptr [rsp + 0x1c0]
+1481: add rsp, 0x1d8
+1482: pop rbx
+1483: pop rbp
+1484: pop rdi
+1485: pop rsi
+1486: pop r12
+1487: pop r13
+1488: pop r14
+1489: pop r15
+1490: ret

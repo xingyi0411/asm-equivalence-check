@@ -1,0 +1,75 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov edi, edx
+4: mov rsi, rcx
+5: test sil, 0x7
+6: setne al
+7: test rcx, rcx
+8: sete cl
+9: or cl, al
+10: je L22
+11: movsx rcx, word ptr [rsi + 0x40024]
+12: cmp edi, 0xc
+13: mov edx, 0xc
+14: cmovb edx, edi
+15: test edi, edi
+16: mov eax, 0x9
+17: cmovg eax, edx
+18: test rcx, rcx
+19: jg L37
+20: mov ecx, 0xb4
+21: jmp L42
+22: mov r8d, 0x20000
+23: mov rcx, rsi
+24: xor edx, edx
+25: call extern   ; memset
+26: xorps xmm0, xmm0
+27: movups xmmword ptr [rsi + 0x40000], xmm0
+28: movups xmmword ptr [rsi + 0x40010], xmm0
+29: movups xmmword ptr [rsi + 0x40020], xmm0
+30: cmp edi, 0xc
+31: mov ecx, 0xc
+32: cmovb ecx, edi
+33: test edi, edi
+34: mov eax, 0x9
+35: cmovg eax, ecx
+36: mov ecx, 0x9
+37: cmp rcx, 0xc
+38: mov edx, 0xc
+39: cmovb rdx, rcx
+40: shl rdx, 0x2
+41: lea rcx, [rdx + 4*rdx]
+42: lea rdx, [rip]   ; g_lz4_hc_k_clTable
+43: cmp dword ptr [rcx + rdx], 0x0
+44: sete r8b
+45: test eax, eax
+46: mov ecx, 0x9
+47: cmovne ecx, eax
+48: lea r9, [rcx + 4*rcx]
+49: cmp dword ptr [rdx + 4*r9], 0x0
+50: setne dl
+51: xor dl, r8b
+52: jne L70
+53: mov rdx, qword ptr [rsi + 0x40008]
+54: test rdx, rdx
+55: je L70
+56: mov r8d, dword ptr [rsi + 0x40018]
+57: mov r9, qword ptr [rsi + 0x40000]
+58: cmp r9, rdx
+59: ja L62
+60: cmp r8d, dword ptr [rsi + 0x4001c]
+61: jbe L70
+62: lea rax, [rsi + 0x40000]
+63: sub r9d, edx
+64: add r8d, r9d
+65: mov dword ptr [rsi + 0x40018], r8d
+66: mov qword ptr [rsi + 0x40028], 0x0
+67: xorps xmm0, xmm0
+68: movups xmmword ptr [rax], xmm0
+69: mov eax, ecx
+70: mov word ptr [rsi + 0x40024], ax
+71: add rsp, 0x28
+72: pop rdi
+73: pop rsi
+74: ret

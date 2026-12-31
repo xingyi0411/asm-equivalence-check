@@ -1,0 +1,102 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov eax, r8d
+4: mov r8d, edx
+5: add rax, rcx
+6: cmp edx, 0x10
+7: jae L74
+8: cmp edx, 0x8
+9: jae L82
+10: cmp edx, 0x1
+11: jne L90
+12: neg r8
+13: movzx edx, byte ptr [rcx + r8]
+14: mov r8d, edx
+15: shl r8d, 0x8
+16: or r8d, edx
+17: mov r9d, r8d
+18: shl r9d, 0x10
+19: or r9d, r8d
+20: mov rdx, r9
+21: shl rdx, 0x20
+22: or rdx, r9
+23: lea r8, [rcx + 0x8]
+24: cmp rax, r8
+25: cmova r8, rax
+26: mov r9, rcx
+27: not r9
+28: add r8, r9
+29: cmp r8, 0x18
+30: jb L69
+31: movq xmm1, rdx
+32: xorps xmm0, xmm0
+33: xor r9d, r9d
+34: mov r10d, 0x44
+35: xor r11d, r11d
+36: cmp r11d, 0x4
+37: je L53
+38: nop dword ptr [rax + rax]
+39: xor esi, esi
+40: bt r10d, r9d
+41: setb sil
+42: movdqa xmmword ptr [rsp + 0x10], xmm1
+43: mov esi, dword ptr [rsp + 4*rsi + 0x10]
+44: movaps xmmword ptr [rsp], xmm0
+45: mov edi, r11d
+46: and edi, 0x3
+47: mov dword ptr [rsp + 4*rdi], esi
+48: movaps xmm0, xmmword ptr [rsp]
+49: inc r11d
+50: add r9d, 0x2
+51: cmp r11d, 0x4
+52: jne L39
+53: shr r8, 0x3
+54: inc r8
+55: mov r9, r8
+56: and r9, -0x4
+57: mov r10, rcx
+58: mov r11, r9
+59: nop word ptr cs:[rax + rax]
+60: movups xmmword ptr [r10], xmm0
+61: movups xmmword ptr [r10 + 0x10], xmm0
+62: add r10, 0x20
+63: add r11, -0x4
+64: jne L60
+65: cmp r8, r9
+66: je L98
+67: lea rcx, [rcx + 8*r9]
+68: nop dword ptr [rax]
+69: mov qword ptr [rcx], rdx
+70: add rcx, 0x8
+71: cmp rcx, rax
+72: jb L69
+73: jmp L98
+74: neg r8
+75: nop word ptr cs:[rax + rax]
+76: movups xmm0, xmmword ptr [r8 + rcx]
+77: movups xmmword ptr [rcx], xmm0
+78: add rcx, 0x10
+79: cmp rcx, rax
+80: jb L76
+81: jmp L98
+82: neg r8
+83: nop word ptr cs:[rax + rax]
+84: mov rdx, qword ptr [r8 + rcx]
+85: mov qword ptr [rcx], rdx
+86: add rcx, 0x8
+87: cmp rcx, rax
+88: jb L84
+89: jmp L98
+90: mov rdx, r8
+91: neg rdx
+92: nop dword ptr [rax + rax]
+93: mov r9, qword ptr [rdx + rcx]
+94: mov qword ptr [rcx], r9
+95: add rcx, r8
+96: cmp rcx, rax
+97: jb L93
+98: add rsp, 0x28
+99: pop rdi
+100: pop rsi
+101: ret

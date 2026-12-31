@@ -1,0 +1,60 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rdi, rdx
+5: mov rsi, rcx
+6: mov eax, dword ptr [rcx + 0x38]
+7: cmp rax, 0x9
+8: ja L12
+9: mov ecx, 0x381
+10: bt ecx, eax
+11: jb L55
+12: mov rcx, rsi
+13: call extern   ; enet_peer_reset_queues
+14: mov ecx, edi
+15: call qword ptr [rip]   ; __imp_htonl
+16: mov edi, eax
+17: mov ebx, dword ptr [rsi + 0x38]
+18: mov ecx, 0x60
+19: call extern   ; enet_malloc
+20: test rax, rax
+21: je L36
+22: add ebx, -0x5
+23: cmp ebx, 0x2
+24: mov ecx, 0x84
+25: mov edx, 0x44
+26: cmovb edx, ecx
+27: mov byte ptr [rax + 0x28], dl
+28: mov byte ptr [rax + 0x29], -0x1
+29: mov dword ptr [rax + 0x2c], edi
+30: mov dword ptr [rax + 0x20], 0x0
+31: mov word ptr [rax + 0x24], 0x0
+32: mov qword ptr [rax + 0x58], 0x0
+33: mov rcx, rsi
+34: mov rdx, rax
+35: call extern   ; enet_peer_setup_outgoing_command
+36: mov eax, dword ptr [rsi + 0x38]
+37: add eax, -0x7
+38: cmp eax, -0x3
+39: ja L48
+40: mov rcx, qword ptr [rsi + 0x10]
+41: call extern   ; enet_host_flush
+42: mov rcx, rsi
+43: add rsp, 0x20
+44: pop rbx
+45: pop rdi
+46: pop rsi
+47: jmp extern   ; enet_peer_reset
+48: cmp dword ptr [rsi + 0x50], 0x0
+49: je L52
+50: mov rax, qword ptr [rsi + 0x10]
+51: dec qword ptr [rax + 0x2af0]
+52: mov rax, qword ptr [rsi + 0x10]
+53: dec qword ptr [rax + 0x2ae8]
+54: mov dword ptr [rsi + 0x38], 0x7
+55: add rsp, 0x20
+56: pop rbx
+57: pop rdi
+58: pop rsi
+59: ret

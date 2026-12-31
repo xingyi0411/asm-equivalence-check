@@ -1,0 +1,19 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov rsi, rcx
+3: mov ecx, 0x1
+4: mov edx, 0x50068
+5: call extern   ; calloc
+6: test rax, rax
+7: je L16
+8: mov word ptr [rax + 0x40024], 0x9
+9: mov dword ptr [rax + 0x40020], 0x10000
+10: mov byte ptr [rax + 0x40027], 0x1
+11: mov qword ptr [rax + 0x40008], rsi
+12: mov qword ptr [rax + 0x40000], rsi
+13: mov qword ptr [rax + 0x40010], rsi
+14: movabs rcx, 0x1000000010000
+15: mov qword ptr [rax + 0x40018], rcx
+16: add rsp, 0x20
+17: pop rsi
+18: ret

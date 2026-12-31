@@ -1,0 +1,49 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov eax, 0xffffffff
+6: test rcx, rcx
+7: je L43
+8: cmp dword ptr [rcx + 0x18], 0x79b1
+9: jne L43
+10: cmp dword ptr [rcx + 0x78], 0x0
+11: je L14
+12: cmp dword ptr [rcx + 0x4c], 0x0
+13: je L43
+14: mov esi, 0x80000000
+15: mov rdi, rcx
+16: mov r14, rdx
+17: xor edx, edx
+18: xor r8d, r8d
+19: call extern   ; gz_error
+20: mov rbx, r14
+21: mov rcx, r14
+22: call extern   ; strlen
+23: test rax, -0x80000000
+24: jne L37
+25: mov rcx, rdi
+26: mov rdx, rbx
+27: mov r8, rax
+28: mov rdi, rax
+29: call extern   ; gz_write
+30: add esi, 0x7fffffff
+31: test rax, rax
+32: cmovne esi, eax
+33: test rdi, rdi
+34: cmove esi, eax
+35: mov eax, esi
+36: jmp L43
+37: add rsi, 0x7ffffffe
+38: lea r8, [rip]   ; ??_C@_0CC@ENDIFONJ@string?5length?5does?5not?5fit?5in?5in@
+39: mov rcx, rdi
+40: mov rdx, rsi
+41: call extern   ; gz_error
+42: mov eax, 0xffffffff
+43: add rsp, 0x28
+44: pop rbx
+45: pop rdi
+46: pop rsi
+47: pop r14
+48: ret

@@ -1,0 +1,50 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: test rcx, rcx
+4: js L43
+5: je L45
+6: mov edx, 0xedb88320
+7: lea rax, [rdx - 0x6db88320]
+8: mov r8d, 0x3
+9: lea r9, [rip]   ; g_zlib_crc32_x2n_table
+10: jmp L18
+11: nop dword ptr [rax]
+12: inc r8d
+13: mov r10, rcx
+14: shr r10
+15: cmp rcx, 0x1
+16: mov rcx, r10
+17: jbe L46
+18: test cl, 0x1
+19: je L12
+20: mov r10d, r8d
+21: and r10d, 0x1f
+22: mov r10d, dword ptr [r9 + 4*r10]
+23: mov r11d, 0x80000000
+24: xor esi, esi
+25: jmp L35
+26: nop dword ptr [rax]
+27: shr r11d
+28: mov edi, eax
+29: shr edi
+30: mov rbx, rdi
+31: xor rbx, rdx
+32: test al, 0x1
+33: cmove rbx, rdi
+34: mov rax, rbx
+35: test r11d, r10d
+36: je L27
+37: xor rsi, rax
+38: lea edi, [r11 - 0x1]
+39: test edi, r10d
+40: jne L27
+41: mov rax, rsi
+42: jmp L12
+43: xor eax, eax
+44: jmp L46
+45: mov eax, 0x80000000
+46: pop rbx
+47: pop rdi
+48: pop rsi
+49: ret

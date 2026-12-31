@@ -1,0 +1,186 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x38
+9: mov rdi, rcx
+10: test rdx, rdx
+11: sete al
+12: test rcx, rcx
+13: sete cl
+14: or cl, al
+15: jne L175
+16: mov r14, r9
+17: mov rsi, rdx
+18: mov eax, dword ptr [rdx]
+19: not eax
+20: mov ebx, 0x10
+21: test al, 0x6
+22: jne L24
+23: mov rbx, qword ptr [rsi + 0x8]
+24: mov rcx, qword ptr [rdi + 0x50]
+25: mov rax, qword ptr [rdi + 0x58]
+26: lea r15, [rdi + 0x50]
+27: mov rdx, rcx
+28: sub rax, rcx
+29: sar rax, 0x3
+30: mov r12, rbx
+31: sar r12, 0x4
+32: movabs rcx, -0x5555555555555555
+33: imul rcx, rax
+34: cmp rcx, r12
+35: jae L43
+36: lea rdx, [rdi + 0x8]
+37: mov rcx, r15
+38: mov r8, r12
+39: call extern   ; unsafe_yyjson_val_pool_grow
+40: test al, al
+41: je L175
+42: mov rdx, qword ptr [r15]
+43: lea rax, [r12 + 2*r12]
+44: lea rax, [rdx + 8*rax]
+45: mov qword ptr [r15], rax
+46: test rdx, rdx
+47: je L175
+48: mov rax, rdx
+49: test rbx, rbx
+50: je L176
+51: lea rcx, [rdi + 0x8]
+52: mov qword ptr [rsp + 0x30], rcx
+53: add rbx, rsi
+54: lea rcx, [rdi + 0x28]
+55: mov qword ptr [rsp + 0x28], rax
+56: mov r12, rax
+57: mov qword ptr [rsp + 0x20], rcx
+58: jmp L68
+59: lea rdx, [r13 + 0x18]
+60: mov qword ptr [r13 + 0x10], rdx
+61: mov qword ptr [r13 + 0x28], rax
+62: nop word ptr cs:[rax + rax]
+63: mov qword ptr [r12 + 0x8], r13
+64: add rsi, 0x10
+65: add r12, 0x18
+66: cmp rsi, rbx
+67: jae L172
+68: mov rax, qword ptr [rsi]
+69: mov qword ptr [r12], rax
+70: mov rbp, qword ptr [rsi + 0x8]
+71: mov qword ptr [r12 + 0x8], rbp
+72: mov edx, eax
+73: and edx, 0x3
+74: cmp edx, 0x1
+75: jne L104
+76: mov r13, qword ptr [rdi + 0x28]
+77: mov rax, qword ptr [rdi + 0x30]
+78: mov r15, qword ptr [rsi]
+79: shr r15, 0x8
+80: sub rax, r13
+81: cmp rax, r15
+82: ja L91
+83: lea r8, [r15 + 0x1]
+84: mov rdx, qword ptr [rsp + 0x30]
+85: mov r9, r14
+86: call extern   ; unsafe_yyjson_str_pool_grow
+87: mov rcx, qword ptr [rsp + 0x20]
+88: test al, al
+89: je L174
+90: mov r13, qword ptr [rcx]
+91: lea rax, [r15 + r13]
+92: inc rax
+93: mov qword ptr [rcx], rax
+94: test r13, r13
+95: je L174
+96: mov rcx, r13
+97: mov rdx, rbp
+98: mov r8, r15
+99: call extern   ; memcpy
+100: mov rcx, qword ptr [rsp + 0x20]
+101: mov byte ptr [r13 + r15], 0x0
+102: jmp L63
+103: nop dword ptr [rax]
+104: and eax, 0x7
+105: cmp eax, 0x6
+106: je L141
+107: cmp eax, 0x7
+108: jne L64
+109: mov r11, qword ptr [rsi]
+110: cmp r11, 0x100
+111: jb L64
+112: lea rax, [r12 + 0x18]
+113: mov r13, rax
+114: cmp r11, 0x200
+115: jb L59
+116: lea rdx, [rsi + 0x10]
+117: shr r11, 0x8
+118: mov r8, rax
+119: jmp L134
+120: nop word ptr [rax + rax]
+121: add rdx, 0x10
+122: add rdx, r9
+123: add r9, 0x10
+124: sar r9, 0x4
+125: lea r14, [r8 + 0x18]
+126: mov qword ptr [r8 + 0x10], r14
+127: lea r9, [r9 + 2*r9]
+128: lea r13, [r8 + 8*r9]
+129: mov qword ptr [r8 + 0x28], r13
+130: dec r11
+131: mov r8, r13
+132: cmp r11, 0x1
+133: jbe L59
+134: mov r10d, dword ptr [rdx + 0x10]
+135: not r10d
+136: mov r9d, 0x10
+137: test r10b, 0x6
+138: jne L121
+139: mov r9, qword ptr [rdx + 0x18]
+140: jmp L121
+141: mov r11, qword ptr [rsi]
+142: cmp r11, 0x100
+143: jb L64
+144: lea rax, [r12 + 0x18]
+145: mov r13, rax
+146: cmp r11, 0x200
+147: jae L150
+148: mov qword ptr [r13 + 0x10], rax
+149: jmp L63
+150: lea rdx, [rsi + 0x10]
+151: shr r11, 0x8
+152: mov r8, rax
+153: jmp L165
+154: nop word ptr cs:[rax + rax]
+155: mov r10, r9
+156: sar r10, 0x4
+157: lea r14, [r10 + 2*r10]
+158: lea r13, [r8 + 8*r14]
+159: mov qword ptr [r8 + 0x10], r13
+160: dec r11
+161: add rdx, r9
+162: mov r8, r13
+163: cmp r11, 0x2
+164: jb L148
+165: mov r10d, dword ptr [rdx]
+166: not r10d
+167: mov r9d, 0x10
+168: test r10b, 0x6
+169: jne L155
+170: mov r9, qword ptr [rdx + 0x8]
+171: jmp L155
+172: mov rax, qword ptr [rsp + 0x28]
+173: jmp L176
+174: mov qword ptr [r12 + 0x8], 0x0
+175: xor eax, eax
+176: add rsp, 0x38
+177: pop rbx
+178: pop rbp
+179: pop rdi
+180: pop rsi
+181: pop r12
+182: pop r13
+183: pop r14
+184: pop r15
+185: ret

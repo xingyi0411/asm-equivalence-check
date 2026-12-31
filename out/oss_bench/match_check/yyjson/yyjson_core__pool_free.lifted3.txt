@@ -1,0 +1,40 @@
+0: test rdx, rdx
+1: je L39
+2: add rcx, 0x8
+3: lea r8, [rdx - 0x10]
+4: xor r9d, r9d
+5: mov r10, rcx
+6: nop word ptr [rax + rax]
+7: mov rax, r9
+8: mov r9, qword ptr [r10]
+9: test r9, r9
+10: je L14
+11: lea r10, [r9 + 0x8]
+12: cmp r9, r8
+13: jb L7
+14: lea r10, [rax + 0x8]
+15: test rax, rax
+16: cmove r10, rcx
+17: mov qword ptr [r10], r8
+18: mov qword ptr [rdx - 0x8], r9
+19: test r9, r9
+20: je L29
+21: mov rcx, qword ptr [r8]
+22: lea r10, [rcx + r8]
+23: cmp r10, r9
+24: jne L29
+25: add rcx, qword ptr [r9]
+26: mov qword ptr [rdx - 0x10], rcx
+27: mov rcx, qword ptr [r9 + 0x8]
+28: mov qword ptr [rdx - 0x8], rcx
+29: test rax, rax
+30: je L39
+31: mov rcx, qword ptr [rax]
+32: lea r9, [rcx + rax]
+33: cmp r9, r8
+34: jne L39
+35: add rcx, qword ptr [rdx - 0x10]
+36: mov qword ptr [rax], rcx
+37: mov rcx, qword ptr [rdx - 0x8]
+38: mov qword ptr [rax + 0x8], rcx
+39: ret

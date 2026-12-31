@@ -1,0 +1,114 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbp
+5: push rbx
+6: mov rax, qword ptr [rsp + 0x60]
+7: cmp r8, rdx
+8: setbe r11b
+9: mov r10, qword ptr [rsp + 0x58]
+10: test rcx, rcx
+11: setne dl
+12: and dl, r11b
+13: je L76
+14: lea r11, [r8 + rcx]
+15: cmp r8, 0x3
+16: jb L26
+17: movzx r8d, byte ptr [rcx + 0x2]
+18: shl r8d, 0x10
+19: movzx esi, word ptr [rcx]
+20: or esi, r8d
+21: xor r8d, r8d
+22: cmp esi, 0xbfbbef
+23: sete r8b
+24: add rcx, r8
+25: lea rcx, [rcx + 2*r8]
+26: cmp rcx, r11
+27: jae L86
+28: xor r8d, r8d
+29: test r9, r9
+30: sete r8b
+31: lea ebx, [r8 + 2*r8]
+32: xor r8d, r8d
+33: xor esi, esi
+34: xor edi, edi
+35: xor r14d, r14d
+36: nop word ptr cs:[rax + rax]
+37: movzx r15d, byte ptr [rcx]
+38: test r15b, r15b
+39: js L57
+40: inc r8
+41: xor r14d, r14d
+42: cmp r15b, 0xa
+43: sete r14b
+44: cmove rsi, r8
+45: add rdi, r14
+46: xor r14d, r14d
+47: inc rcx
+48: cmp rcx, r11
+49: sbb rdi, -0x1
+50: cmp rcx, r11
+51: mov ebp, 0x4
+52: cmovae ebp, ebx
+53: cmp ebp, 0x4
+54: je L37
+55: jmp L92
+56: nop dword ptr [rax]
+57: cmp r15b, -0x41
+58: ja L63
+59: test r14, r14
+60: je L74
+61: dec r14
+62: jmp L47
+63: inc r8
+64: lea ebp, [r15 + 0xb]
+65: cmp bpl, -0x33
+66: jb L46
+67: mov r14d, 0x1
+68: cmp r15b, -0x20
+69: jb L47
+70: cmp r15b, -0x10
+71: mov r14d, 0x3
+72: sbb r14, 0x0
+73: jmp L47
+74: inc r8
+75: jmp L46
+76: test r9, r9
+77: je L79
+78: mov qword ptr [r9], 0x0
+79: test r10, r10
+80: je L82
+81: mov qword ptr [r10], 0x0
+82: test rax, rax
+83: je L106
+84: xor r8d, r8d
+85: jmp L105
+86: mov edi, 0x1
+87: xor r8d, r8d
+88: mov esi, 0x0
+89: test r9, r9
+90: jne L96
+91: jmp L97
+92: cmp ebp, 0x3
+93: je L97
+94: test ebp, ebp
+95: jne L106
+96: mov qword ptr [r9], rdi
+97: test r10, r10
+98: je L103
+99: mov rcx, r8
+100: sub rcx, rsi
+101: inc rcx
+102: mov qword ptr [r10], rcx
+103: test rax, rax
+104: je L106
+105: mov qword ptr [rax], r8
+106: movzx eax, dl
+107: pop rbx
+108: pop rbp
+109: pop rdi
+110: pop rsi
+111: pop r14
+112: pop r15
+113: ret

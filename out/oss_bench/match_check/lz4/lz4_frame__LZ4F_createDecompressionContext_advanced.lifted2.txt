@@ -1,0 +1,54 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov esi, edx
+5: mov rdi, rcx
+6: mov r8, qword ptr [rcx]
+7: mov rax, qword ptr [rcx + 0x8]
+8: mov rcx, qword ptr [rcx + 0x10]
+9: test r8, r8
+10: je L21
+11: test rcx, rcx
+12: je L23
+13: mov rcx, qword ptr [rdi + 0x18]
+14: mov edx, 0x178
+15: test rax, rax
+16: je L25
+17: call rax
+18: test rax, rax
+19: jne L44
+20: jmp L23
+21: or rax, rcx
+22: je L39
+23: xor eax, eax
+24: jmp L49
+25: call r8
+26: test rax, rax
+27: je L23
+28: mov r8d, 0x178
+29: mov rcx, rax
+30: xor edx, edx
+31: mov rbx, rax
+32: call extern   ; memset
+33: mov rax, rbx
+34: movups xmm0, xmmword ptr [rdi]
+35: movups xmm1, xmmword ptr [rdi + 0x10]
+36: movups xmmword ptr [rbx + 0x10], xmm1
+37: movups xmmword ptr [rbx], xmm0
+38: jmp L48
+39: mov ecx, 0x1
+40: mov edx, 0x178
+41: call extern   ; calloc
+42: test rax, rax
+43: je L23
+44: movups xmm0, xmmword ptr [rdi]
+45: movups xmm1, xmmword ptr [rdi + 0x10]
+46: movups xmmword ptr [rax + 0x10], xmm1
+47: movups xmmword ptr [rax], xmm0
+48: mov dword ptr [rax + 0x40], esi
+49: add rsp, 0x20
+50: pop rbx
+51: pop rdi
+52: pop rsi
+53: ret

@@ -1,0 +1,25 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rdi, rdx
+4: mov rsi, rcx
+5: mov rcx, qword ptr [rcx + 0xa98]
+6: test rcx, rcx
+7: je L13
+8: mov rax, qword ptr [rsi + 0xab0]
+9: test rax, rax
+10: je L13
+11: mov rdx, rdi
+12: call rax
+13: test rdi, rdi
+14: je L20
+15: movups xmm0, xmmword ptr [rdi]
+16: movups xmm1, xmmword ptr [rdi + 0x10]
+17: movups xmmword ptr [rsi + 0xaa8], xmm1
+18: movups xmmword ptr [rsi + 0xa98], xmm0
+19: jmp L21
+20: mov qword ptr [rsi + 0xa98], 0x0
+21: add rsp, 0x28
+22: pop rdi
+23: pop rsi
+24: ret

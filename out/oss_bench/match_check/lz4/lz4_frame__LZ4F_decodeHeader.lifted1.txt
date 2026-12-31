@@ -1,0 +1,114 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x20
+8: xorps xmm0, xmm0
+9: movups xmmword ptr [rcx + 0x30], xmm0
+10: movups xmmword ptr [rcx + 0x20], xmm0
+11: mov dword ptr [rcx + 0x150], 0x0
+12: mov r9d, dword ptr [rdx]
+13: mov eax, r9d
+14: and eax, -0x10
+15: cmp eax, 0x184d2a50
+16: jne L26
+17: mov dword ptr [rcx + 0x2c], 0x1
+18: mov dword ptr [rcx + 0x44], 0x9
+19: lea rax, [rcx + 0x160]
+20: cmp rdx, rax
+21: jne L48
+22: lea rax, [r8 - 0x4]
+23: mov qword ptr [rcx + 0x70], rax
+24: mov rax, r8
+25: jmp L105
+26: mov rax, -0xd
+27: cmp r9d, 0x184d2204
+28: jne L105
+29: movzx edi, byte ptr [rdx + 0x4]
+30: test dil, 0x2
+31: jne L104
+32: mov r9d, edi
+33: and r9d, -0x40
+34: mov rax, -0x6
+35: cmp r9d, 0x40
+36: jne L105
+37: mov ebx, edi
+38: and ebx, 0x1
+39: mov r14d, edi
+40: and r14d, 0x8
+41: lea rsi, [r14 + 4*rbx]
+42: add rsi, 0x7
+43: cmp r8, rsi
+44: jae L51
+45: mov qword ptr [rcx + 0x78], rsi
+46: mov rax, r8
+47: jmp L105
+48: mov qword ptr [rcx + 0x70], 0x0
+49: mov eax, 0x4
+50: jmp L105
+51: movzx r15d, byte ptr [rdx + 0x5]
+52: test r15b, r15b
+53: js L104
+54: mov rax, -0x2
+55: cmp r15b, 0x40
+56: jb L105
+57: mov rax, -0x8
+58: test r15b, 0xf
+59: jne L105
+60: lea rax, [rdx + 0x4]
+61: lea r8, [rsi - 0x5]
+62: mov r12, rcx
+63: mov rcx, rax
+64: mov r13, rdx
+65: mov rdx, r8
+66: xor r8d, r8d
+67: call extern   ; XXH32
+68: mov ecx, eax
+69: shr ecx, 0x8
+70: mov rax, -0x11
+71: cmp byte ptr [r13 + rsi - 0x1], cl
+72: jne L105
+73: mov r8, r13
+74: mov rdx, r12
+75: shr r15d, 0x4
+76: mov eax, edi
+77: shr eax, 0x4
+78: mov ecx, edi
+79: shr ecx, 0x5
+80: shr edi, 0x2
+81: and ecx, 0x1
+82: mov dword ptr [r12 + 0x24], ecx
+83: and eax, 0x1
+84: mov dword ptr [r12 + 0x3c], eax
+85: and edi, 0x1
+86: mov dword ptr [r12 + 0x28], edi
+87: mov dword ptr [r12 + 0x20], r15d
+88: add r15d, -0x4
+89: lea rax, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+90: mov rax, qword ptr [rax + 8*r15]
+91: mov qword ptr [r12 + 0x50], rax
+92: test r14d, r14d
+93: je L97
+94: mov rax, qword ptr [r8 + 0x6]
+95: mov qword ptr [rdx + 0x30], rax
+96: mov qword ptr [rdx + 0x48], rax
+97: test ebx, ebx
+98: je L101
+99: mov eax, dword ptr [r8 + rsi - 0x5]
+100: mov dword ptr [rdx + 0x38], eax
+101: mov dword ptr [rdx + 0x44], 0x2
+102: mov rax, rsi
+103: jmp L105
+104: mov rax, -0x8
+105: add rsp, 0x20
+106: pop rbx
+107: pop rdi
+108: pop rsi
+109: pop r12
+110: pop r13
+111: pop r14
+112: pop r15
+113: ret

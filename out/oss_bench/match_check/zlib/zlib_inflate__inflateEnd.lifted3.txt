@@ -1,0 +1,43 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov eax, 0xfffffffe
+4: test rcx, rcx
+5: je L39
+6: cmp qword ptr [rcx + 0x30], 0x0
+7: je L39
+8: mov r8, qword ptr [rcx + 0x38]
+9: test r8, r8
+10: je L39
+11: mov rdx, qword ptr [rcx + 0x28]
+12: test rdx, rdx
+13: je L39
+14: cmp qword ptr [rdx], rcx
+15: jne L39
+16: mov esi, 0xffffc0cc
+17: add esi, dword ptr [rdx + 0x8]
+18: cmp esi, 0x1f
+19: ja L39
+20: mov rax, qword ptr [rdx + 0x50]
+21: test rax, rax
+22: je L32
+23: mov rdx, qword ptr [rcx + 0x40]
+24: mov rdi, rcx
+25: mov rcx, rdx
+26: mov rdx, rax
+27: mov r9, rsi
+28: call r8
+29: mov rcx, rdi
+30: mov rdx, qword ptr [rdi + 0x28]
+31: mov r8, qword ptr [rdi + 0x38]
+32: mov rax, qword ptr [rcx + 0x40]
+33: mov rdi, rcx
+34: mov rcx, rax
+35: mov r9, rsi
+36: call r8
+37: mov qword ptr [rdi + 0x28], 0x0
+38: xor eax, eax
+39: add rsp, 0x28
+40: pop rdi
+41: pop rsi
+42: ret

@@ -1,0 +1,54 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0xd8
+5: mov rsi, r8
+6: mov rdi, rdx
+7: mov rbx, rcx
+8: lea rcx, [rsp + 0x44]
+9: mov eax, dword ptr [rbx]
+10: mov dword ptr [rsp + 0x44], eax
+11: mov edx, 0x4
+12: mov r8d, 0x2
+13: call qword ptr [rip]   ; __imp_gethostbyaddr
+14: test rax, rax
+15: je L29
+16: mov r14, qword ptr [rax]
+17: mov rcx, r14
+18: call extern   ; strlen
+19: mov rbx, rax
+20: cmp rax, rsi
+21: jae L26
+22: lea r8, [rbx + 0x1]
+23: mov rcx, rdi
+24: mov rdx, r14
+25: call extern   ; memcpy
+26: xor eax, eax
+27: cmp rbx, rsi
+28: jmp L45
+29: mov ecx, dword ptr [rbx]
+30: call qword ptr [rip]   ; __imp_inet_ntoa
+31: test rax, rax
+32: je L52
+33: mov rbx, rax
+34: mov rcx, rax
+35: call extern   ; strlen
+36: mov r14, rax
+37: cmp rax, rsi
+38: jae L43
+39: lea r8, [r14 + 0x1]
+40: mov rcx, rdi
+41: mov rdx, rbx
+42: call extern   ; memcpy
+43: xor eax, eax
+44: cmp r14, rsi
+45: adc eax, -0x1
+46: add rsp, 0xd8
+47: pop rbx
+48: pop rdi
+49: pop rsi
+50: pop r14
+51: ret
+52: mov eax, 0xffffffff
+53: jmp L46

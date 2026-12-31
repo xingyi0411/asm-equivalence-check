@@ -1,0 +1,595 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x138
+9: test r8, r8
+10: je L78
+11: mov r12, r8
+12: mov rsi, rcx
+13: mov eax, dword ptr [r8]
+14: not eax
+15: test al, 0x7
+16: jne L62
+17: test rsi, rsi
+18: je L78
+19: mov r14, r9
+20: mov rbx, rdx
+21: lea rdi, [rsi + 0x50]
+22: mov r10, qword ptr [rsi + 0x50]
+23: cmp qword ptr [rsi + 0x58], r10
+24: jne L32
+25: lea rdx, [rsi + 0x8]
+26: mov r8d, 0x1
+27: mov rcx, rdi
+28: call extern   ; unsafe_yyjson_val_pool_grow
+29: test al, al
+30: je L78
+31: mov r10, qword ptr [rdi]
+32: lea rax, [r10 + 0x18]
+33: mov qword ptr [rdi], rax
+34: test r10, r10
+35: je L78
+36: lea rax, [rsp + 0x90]
+37: mov qword ptr [r10], 0x7
+38: xorps xmm0, xmm0
+39: movaps xmmword ptr [rax], xmm0
+40: test rbx, rbx
+41: mov qword ptr [rsp + 0x38], r10
+42: je L90
+43: mov r13, qword ptr [rbx]
+44: mov eax, r13d
+45: and eax, 0x7
+46: cmp rax, 0x7
+47: mov qword ptr [rsp + 0x48], rax
+48: jne L92
+49: lea rdi, [rbx + 0x8]
+50: cmp r13, 0x100
+51: jb L95
+52: mov qword ptr [rsp + 0x30], r12
+53: mov rax, qword ptr [rbx + 0x8]
+54: mov rax, qword ptr [rax + 0x10]
+55: mov r12, qword ptr [rax + 0x10]
+56: mov qword ptr [rsp + 0x80], rbx
+57: mov qword ptr [rsp + 0x88], rdi
+58: test r12, r12
+59: je L97
+60: mov rax, qword ptr [r12 + 0x10]
+61: jmp L98
+62: test rsi, rsi
+63: je L78
+64: mov rcx, rsi
+65: mov rdx, r12
+66: xor r8d, r8d
+67: xor r9d, r9d
+68: add rsp, 0x138
+69: pop rbx
+70: pop rbp
+71: pop rdi
+72: pop rsi
+73: pop r12
+74: pop r13
+75: pop r14
+76: pop r15
+77: jmp extern   ; unsafe_yyjson_mut_val_mut_copy
+78: xor edx, edx
+79: mov rax, rdx
+80: add rsp, 0x138
+81: pop rbx
+82: pop rbp
+83: pop rdi
+84: pop rsi
+85: pop r12
+86: pop r13
+87: pop r14
+88: pop r15
+89: ret
+90: mov qword ptr [rsp + 0x20], 0x0
+91: jmp L269
+92: mov qword ptr [rsp + 0x28], r14
+93: xor r15d, r15d
+94: jmp L264
+95: xor r15d, r15d
+96: jmp L240
+97: xor eax, eax
+98: mov ebp, 0xffffffff
+99: mov rcx, r13
+100: shr rcx, 0x8
+101: mov qword ptr [rsp + 0xa0], rcx
+102: xor ecx, ecx
+103: xor edi, edi
+104: nop word ptr cs:[rax + rax]
+105: mov qword ptr [rsp + 0x70], rdi
+106: mov qword ptr [rsp + 0x78], rax
+107: mov rax, qword ptr [rsp + 0x30]
+108: mov rbx, qword ptr [rax]
+109: mov eax, ebx
+110: not eax
+111: test al, 0x7
+112: jne L158
+113: mov rcx, qword ptr [r12 + 0x8]
+114: cmp rbx, 0x100
+115: jb L158
+116: test rcx, rcx
+117: je L158
+118: mov qword ptr [rsp + 0x28], r14
+119: mov qword ptr [rsp + 0x20], rcx
+120: mov rax, qword ptr [rsp + 0x30]
+121: mov r14, qword ptr [rax + 0x8]
+122: mov rbp, qword ptr [r12]
+123: shr rbp, 0x8
+124: shr rbx, 0x8
+125: nop dword ptr [rax + rax]
+126: mov rax, qword ptr [r14 + 0x10]
+127: mov r14, qword ptr [rax + 0x10]
+128: mov rax, qword ptr [r14]
+129: shr rax, 0x8
+130: mov r15d, 0x6
+131: cmp rax, rbp
+132: jne L145
+133: mov rcx, qword ptr [r14 + 0x8]
+134: mov rdx, qword ptr [rsp + 0x20]
+135: mov r8, rbp
+136: call extern   ; memcmp
+137: mov r10, qword ptr [rsp + 0x38]
+138: test eax, eax
+139: jne L145
+140: xor r15d, r15d
+141: cmp qword ptr [r14 + 0x10], 0x0
+142: setne r15b
+143: shl r15d, 0x2
+144: nop word ptr cs:[rax + rax]
+145: cmp r15d, 0x6
+146: jne L153
+147: dec rbx
+148: jne L126
+149: xor ebx, ebx
+150: mov rcx, qword ptr [rsp + 0x20]
+151: mov ebp, 0xffffffff
+152: jmp L158
+153: test r15d, r15d
+154: mov ebp, 0xffffffff
+155: jne L226
+156: mov rcx, qword ptr [rsp + 0x20]
+157: nop dword ptr [rax]
+158: mov qword ptr [rsp + 0x20], rcx
+159: mov rcx, rsi
+160: mov rdx, r12
+161: xor r8d, r8d
+162: xor r9d, r9d
+163: call extern   ; unsafe_yyjson_mut_val_mut_copy
+164: mov r14, rax
+165: mov rdx, qword ptr [rsp + 0x78]
+166: mov eax, 0x0
+167: test rdx, rdx
+168: je L173
+169: mov rcx, rsi
+170: xor r8d, r8d
+171: xor r9d, r9d
+172: call extern   ; unsafe_yyjson_mut_val_mut_copy
+173: mov r10, qword ptr [rsp + 0x38]
+174: mov rdi, qword ptr [r10]
+175: mov r13d, edi
+176: xor r13, rbp
+177: mov r15d, 0x1
+178: test r14, r14
+179: mov r12, qword ptr [rsp + 0x30]
+180: je L214
+181: mov ecx, r13d
+182: and ecx, 0x7
+183: jne L214
+184: mov ecx, dword ptr [r14]
+185: and ecx, 0x7
+186: mov edx, r13d
+187: and edx, 0xffffff00
+188: xor r13d, r13d
+189: test rax, rax
+190: setne r13b
+191: or r13, rdx
+192: cmp ecx, 0x5
+193: jne L214
+194: test rax, rax
+195: je L214
+196: mov r13, r14
+197: cmp rdi, 0x100
+198: jb L203
+199: mov rcx, qword ptr [r10 + 0x8]
+200: mov rcx, qword ptr [rcx + 0x10]
+201: mov r13, qword ptr [rcx + 0x10]
+202: mov qword ptr [rcx + 0x10], r14
+203: mov qword ptr [rax + 0x10], r13
+204: mov qword ptr [r14 + 0x10], rax
+205: mov qword ptr [r10 + 0x8], r14
+206: movzx eax, byte ptr [r10]
+207: mov rcx, rdi
+208: and rcx, -0x100
+209: add rax, rcx
+210: add rax, 0x100
+211: mov qword ptr [r10], rax
+212: xor r15d, r15d
+213: nop word ptr [rax + rax]
+214: xor r14d, r14d
+215: test r15b, 0x3
+216: jne L233
+217: mov rdi, qword ptr [rsp + 0x70]
+218: mov rax, qword ptr [rsp + 0x78]
+219: mov r12, qword ptr [rax + 0x10]
+220: mov rax, qword ptr [r12 + 0x10]
+221: inc rdi
+222: cmp rdi, qword ptr [rsp + 0xa0]
+223: mov rcx, qword ptr [rsp + 0x20]
+224: jne L105
+225: jmp L231
+226: mov r14, qword ptr [rsp + 0x28]
+227: mov r12, qword ptr [rsp + 0x30]
+228: test r15b, 0x3
+229: je L217
+230: jmp L233
+231: mov r15d, 0x2
+232: mov r12, qword ptr [rsp + 0x30]
+233: cmp r15d, 0x2
+234: jne L237
+235: mov rdi, qword ptr [rsp + 0x88]
+236: mov rbx, qword ptr [rsp + 0x80]
+237: test r15b, 0x5
+238: jne L261
+239: mov r15, qword ptr [rsp + 0x20]
+240: mov rcx, qword ptr [r12]
+241: mov eax, ecx
+242: not eax
+243: test al, 0x7
+244: setne al
+245: mov qword ptr [rsp + 0x20], rcx
+246: cmp rcx, 0x100
+247: setb cl
+248: or cl, al
+249: mov qword ptr [rsp + 0x28], r14
+250: je L253
+251: mov rdx, r10
+252: jmp L264
+253: mov rax, qword ptr [r12 + 0x8]
+254: mov rax, qword ptr [rax + 0x10]
+255: mov rbp, qword ptr [rax + 0x10]
+256: mov qword ptr [rsp + 0x88], rdi
+257: test rbp, rbp
+258: je L447
+259: mov r12, qword ptr [rbp + 0x10]
+260: jmp L448
+261: mov qword ptr [rsp + 0x28], r14
+262: xor edx, edx
+263: mov r15, qword ptr [rsp + 0x20]
+264: mov qword ptr [rsp + 0x20], r15
+265: mov rbx, r13
+266: cmp dword ptr [rsp + 0x48], 0x7
+267: mov r14, qword ptr [rsp + 0x28]
+268: je L79
+269: mov qword ptr [rsp + 0x98], 0x7
+270: mov rax, qword ptr [r10 + 0x8]
+271: mov qword ptr [rsp + 0x90], rax
+272: mov rcx, qword ptr [r12]
+273: mov eax, ecx
+274: not eax
+275: test al, 0x7
+276: setne al
+277: mov qword ptr [rsp + 0x30], rcx
+278: cmp rcx, 0x100
+279: setb cl
+280: or cl, al
+281: je L284
+282: mov rdx, r10
+283: jmp L79
+284: lea rdi, [rsp + 0x98]
+285: mov rax, qword ptr [r12 + 0x8]
+286: mov rax, qword ptr [rax + 0x10]
+287: mov r13, qword ptr [rax + 0x10]
+288: lea rax, [rsp + 0x90]
+289: mov qword ptr [rsp + 0x88], rax
+290: test r13, r13
+291: je L294
+292: mov r15, qword ptr [r13 + 0x10]
+293: jmp L295
+294: xor r15d, r15d
+295: mov qword ptr [rsp + 0x80], rdi
+296: shr qword ptr [rsp + 0x30], 0x8
+297: xor ebp, ebp
+298: jmp L308
+299: nop dword ptr [rax]
+300: inc rbp
+301: cmp rbp, qword ptr [rsp + 0x30]
+302: setne al
+303: mov r13, qword ptr [r15 + 0x10]
+304: mov r15, qword ptr [r13 + 0x10]
+305: cmove rdx, r10
+306: test al, al
+307: je L79
+308: mov eax, dword ptr [r15]
+309: and eax, 0x7
+310: cmp eax, 0x2
+311: je L300
+312: mov qword ptr [rsp + 0x40], rdx
+313: test r13, r13
+314: je L321
+315: mov rcx, rsi
+316: mov rdx, r13
+317: xor r8d, r8d
+318: xor r9d, r9d
+319: call extern   ; unsafe_yyjson_mut_val_mut_copy
+320: jmp L322
+321: xor eax, eax
+322: mov rdi, qword ptr [rdi]
+323: mov qword ptr [rsp + 0x78], rax
+324: mov ecx, edi
+325: not ecx
+326: mov eax, 0x11
+327: test cl, 0x7
+328: jne L339
+329: mov rdx, qword ptr [r13 + 0x8]
+330: mov qword ptr [rsp + 0x20], rdx
+331: mov r12, r14
+332: test rdx, rdx
+333: je L340
+334: cmp rdi, 0x100
+335: jae L374
+336: mov eax, 0x12
+337: jmp L381
+338: nop word ptr [rax + rax]
+339: mov r12, r14
+340: cmp eax, 0x11
+341: je L384
+342: cmp eax, 0x12
+343: je L385
+344: nop word ptr cs:[rax + rax]
+345: mov rax, qword ptr [rsi + 0x10]
+346: mov rsi, qword ptr [rax + 0x10]
+347: mov rax, qword ptr [rsi]
+348: shr rax, 0x8
+349: mov r14b, 0x1
+350: cmp rax, r13
+351: jne L361
+352: mov rcx, qword ptr [rsi + 0x8]
+353: mov rdx, qword ptr [rsp + 0x20]
+354: mov r8, r13
+355: call extern   ; memcmp
+356: test eax, eax
+357: jne L361
+358: mov rbx, qword ptr [rsi + 0x10]
+359: xor r14d, r14d
+360: nop word ptr cs:[rax + rax]
+361: test r14b, r14b
+362: je L370
+363: cmp rdi, 0x1
+364: mov eax, 0x0
+365: cmove rbx, rax
+366: mov eax, 0x0
+367: dec rdi
+368: jne L345
+369: jmp L371
+370: mov rax, rdi
+371: mov rsi, qword ptr [rsp + 0x70]
+372: mov rdi, rax
+373: jmp L385
+374: mov qword ptr [rsp + 0x70], rsi
+375: mov rax, qword ptr [rsp + 0x88]
+376: mov rsi, qword ptr [rax]
+377: shr rdi, 0x8
+378: mov r13, qword ptr [r13]
+379: shr r13, 0x8
+380: mov eax, 0x13
+381: xor ebx, ebx
+382: cmp eax, 0x11
+383: jne L342
+384: xor ebx, ebx
+385: mov rcx, rsi
+386: mov rdx, rbx
+387: mov r8, r15
+388: mov r14, r12
+389: mov r9, r12
+390: call extern   ; yyjson_mut_merge_patch
+391: mov r10, qword ptr [rsp + 0x38]
+392: mov rcx, qword ptr [r10]
+393: mov ebx, ecx
+394: mov edx, 0xffffffff
+395: xor rbx, rdx
+396: test bl, 0x7
+397: je L406
+398: xor r8d, r8d
+399: xor edx, edx
+400: test r8b, r8b
+401: jne L300
+402: xor eax, eax
+403: test al, al
+404: jne L308
+405: jmp L79
+406: mov rdx, qword ptr [rsp + 0x78]
+407: test rdx, rdx
+408: je L444
+409: mov r8d, dword ptr [rdx]
+410: and r8d, 0x7
+411: and ebx, 0xffffff00
+412: xor r9d, r9d
+413: test rax, rax
+414: setne r9b
+415: or rbx, r9
+416: xor r14d, r14d
+417: cmp r8d, 0x5
+418: cmovne rbx, r14
+419: mov rdi, qword ptr [rsp + 0x80]
+420: xor r8d, r8d
+421: test bl, bl
+422: je L399
+423: mov rbx, rdx
+424: cmp rcx, 0x100
+425: jb L430
+426: mov r8, qword ptr [r10 + 0x8]
+427: mov r8, qword ptr [r8 + 0x10]
+428: mov rbx, qword ptr [r8 + 0x10]
+429: mov qword ptr [r8 + 0x10], rdx
+430: mov qword ptr [rax + 0x10], rbx
+431: mov qword ptr [rdx + 0x10], rax
+432: mov qword ptr [r10 + 0x8], rdx
+433: movzx eax, byte ptr [r10]
+434: and rcx, -0x100
+435: add rax, rcx
+436: add rax, 0x100
+437: mov qword ptr [r10], rax
+438: mov r8b, 0x1
+439: xor r14d, r14d
+440: mov rdx, qword ptr [rsp + 0x40]
+441: test r8b, r8b
+442: jne L300
+443: jmp L402
+444: xor r8d, r8d
+445: xor r14d, r14d
+446: jmp L399
+447: xor r12d, r12d
+448: mov qword ptr [rsp + 0x80], rbx
+449: shr qword ptr [rsp + 0x20], 0x8
+450: xor r14d, r14d
+451: xor edx, edx
+452: jmp L462
+453: nop
+454: inc r14
+455: cmp r14, qword ptr [rsp + 0x20]
+456: setne al
+457: mov rbp, qword ptr [r12 + 0x10]
+458: mov r12, qword ptr [rbp + 0x10]
+459: cmove rdx, r10
+460: test al, al
+461: je L264
+462: mov eax, dword ptr [r12]
+463: and eax, 0x7
+464: cmp eax, 0x2
+465: je L454
+466: mov qword ptr [rsp + 0x40], rdx
+467: test rbp, rbp
+468: je L475
+469: mov rcx, rsi
+470: mov rdx, rbp
+471: xor r8d, r8d
+472: xor r9d, r9d
+473: call extern   ; unsafe_yyjson_mut_val_mut_copy
+474: jmp L476
+475: xor eax, eax
+476: mov rbx, qword ptr [rbx]
+477: mov qword ptr [rsp + 0x78], rax
+478: mov ecx, ebx
+479: not ecx
+480: mov eax, 0xa
+481: test cl, 0x7
+482: jne L498
+483: mov r15, qword ptr [rbp + 0x8]
+484: test r15, r15
+485: je L498
+486: cmp rbx, 0x100
+487: jae L490
+488: mov eax, 0xb
+489: jmp L497
+490: mov qword ptr [rsp + 0x70], rsi
+491: mov rax, qword ptr [rsp + 0x88]
+492: mov rsi, qword ptr [rax]
+493: shr rbx, 0x8
+494: mov rbp, qword ptr [rbp]
+495: shr rbp, 0x8
+496: mov eax, 0xc
+497: xor r13d, r13d
+498: cmp eax, 0xa
+499: je L527
+500: cmp eax, 0xb
+501: je L532
+502: nop dword ptr [rax + rax]
+503: mov rax, qword ptr [rsi + 0x10]
+504: mov rsi, qword ptr [rax + 0x10]
+505: mov rax, qword ptr [rsi]
+506: shr rax, 0x8
+507: mov dil, 0x1
+508: cmp rax, rbp
+509: jne L518
+510: mov rcx, qword ptr [rsi + 0x8]
+511: mov rdx, r15
+512: mov r8, rbp
+513: call extern   ; memcmp
+514: test eax, eax
+515: jne L518
+516: mov r13, qword ptr [rsi + 0x10]
+517: xor edi, edi
+518: test dil, dil
+519: je L529
+520: cmp rbx, 0x1
+521: mov eax, 0x0
+522: cmove r13, rax
+523: mov eax, 0x0
+524: dec rbx
+525: jne L503
+526: jmp L530
+527: xor r13d, r13d
+528: jmp L532
+529: mov rax, rbx
+530: mov rsi, qword ptr [rsp + 0x70]
+531: mov rbx, rax
+532: mov rcx, rsi
+533: mov rdx, r13
+534: mov r8, r12
+535: mov r9, qword ptr [rsp + 0x28]
+536: call extern   ; yyjson_mut_merge_patch
+537: mov r10, qword ptr [rsp + 0x38]
+538: mov rcx, qword ptr [r10]
+539: mov r13d, ecx
+540: mov edx, 0xffffffff
+541: xor r13, rdx
+542: test r13b, 0x7
+543: je L552
+544: xor r8d, r8d
+545: xor edx, edx
+546: test r8b, r8b
+547: jne L454
+548: xor eax, eax
+549: test al, al
+550: jne L462
+551: jmp L264
+552: mov rdx, qword ptr [rsp + 0x78]
+553: test rdx, rdx
+554: je L592
+555: mov r8d, dword ptr [rdx]
+556: and r8d, 0x7
+557: and r13d, 0xffffff00
+558: xor r9d, r9d
+559: test rax, rax
+560: setne r9b
+561: or r13, r9
+562: xor r9d, r9d
+563: cmp r8d, 0x5
+564: mov r8d, 0x0
+565: mov qword ptr [rsp + 0x28], r8
+566: cmovne r13, r9
+567: mov rbx, qword ptr [rsp + 0x80]
+568: xor r8d, r8d
+569: test r13b, r13b
+570: je L545
+571: mov r13, rdx
+572: cmp rcx, 0x100
+573: jb L578
+574: mov r8, qword ptr [r10 + 0x8]
+575: mov r8, qword ptr [r8 + 0x10]
+576: mov r13, qword ptr [r8 + 0x10]
+577: mov qword ptr [r8 + 0x10], rdx
+578: mov qword ptr [rax + 0x10], r13
+579: mov qword ptr [rdx + 0x10], rax
+580: mov qword ptr [r10 + 0x8], rdx
+581: movzx eax, byte ptr [r10]
+582: and rcx, -0x100
+583: add rax, rcx
+584: add rax, 0x100
+585: mov qword ptr [r10], rax
+586: mov r8b, 0x1
+587: mov qword ptr [rsp + 0x28], 0x0
+588: mov rdx, qword ptr [rsp + 0x40]
+589: test r8b, r8b
+590: jne L454
+591: jmp L548
+592: xor r8d, r8d
+593: mov qword ptr [rsp + 0x28], 0x0
+594: jmp L545

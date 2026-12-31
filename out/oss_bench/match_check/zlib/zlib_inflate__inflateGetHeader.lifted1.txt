@@ -1,0 +1,22 @@
+0: mov eax, 0xfffffffe
+1: test rcx, rcx
+2: je L21
+3: cmp qword ptr [rcx + 0x30], 0x0
+4: je L21
+5: cmp qword ptr [rcx + 0x38], 0x0
+6: je L21
+7: mov r8, qword ptr [rcx + 0x28]
+8: test r8, r8
+9: je L21
+10: cmp qword ptr [r8], rcx
+11: jne L21
+12: mov ecx, 0xffffc0ac
+13: add ecx, dword ptr [r8 + 0x8]
+14: cmp ecx, -0x20
+15: jb L21
+16: test byte ptr [r8 + 0x10], 0x2
+17: je L21
+18: mov qword ptr [r8 + 0x30], rdx
+19: mov dword ptr [rdx + 0x40], 0x0
+20: xor eax, eax
+21: ret

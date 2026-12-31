@@ -1,0 +1,126 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x128
+9: test r9, r9
+10: je L66
+11: mov rdi, r9
+12: mov rsi, rdx
+13: lea rbx, [rsp + 0x40]
+14: mov r15, qword ptr [r9]
+15: mov bpl, 0x1
+16: mov eax, 0xfffffffe
+17: test rdx, rdx
+18: je L35
+19: mov r14, rcx
+20: test r8, r8
+21: sete cl
+22: test r15, r15
+23: setne dl
+24: test cl, dl
+25: jne L35
+26: mov r12, qword ptr [rsi]
+27: test r12, r12
+28: setne cl
+29: test r14, r14
+30: sete dl
+31: test dl, cl
+32: je L95
+33: xor r14d, r14d
+34: jmp L37
+35: xor r14d, r14d
+36: xor r12d, r12d
+37: xor r13d, r13d
+38: test bpl, bpl
+39: jne L67
+40: xor ebx, ebx
+41: mov ebp, 0xffffffff
+42: cmp r12, r13
+43: mov eax, 0xffffffff
+44: cmovb rax, r12
+45: mov dword ptr [rsp + 0x58], eax
+46: sub r12, rax
+47: nop
+48: cmp dword ptr [rsp + 0x48], 0x0
+49: je L58
+50: mov rcx, r14
+51: xor edx, edx
+52: call extern   ; inflate
+53: test eax, eax
+54: jne L77
+55: cmp dword ptr [rsp + 0x58], 0x0
+56: jne L48
+57: jmp L42
+58: movabs rax, -0xffffffff
+59: add rax, r15
+60: cmp r15, r13
+61: cmovae r15d, ebp
+62: mov dword ptr [rsp + 0x48], r15d
+63: cmovb rax, rbx
+64: mov r15, rax
+65: jmp L50
+66: mov eax, 0xfffffffe
+67: add rsp, 0x128
+68: pop rbx
+69: pop rbp
+70: pop rdi
+71: pop rsi
+72: pop r12
+73: pop r13
+74: pop r14
+75: pop r15
+76: ret
+77: mov ecx, dword ptr [rsp + 0x48]
+78: mov edx, dword ptr [rsp + 0x58]
+79: add r15, rcx
+80: sub qword ptr [rdi], r15
+81: add r12, rdx
+82: sub qword ptr [rsi], r12
+83: lea rcx, [rsp + 0x40]
+84: mov esi, eax
+85: call extern   ; inflateEnd
+86: cmp esi, -0x5
+87: je L121
+88: mov eax, esi
+89: cmp esi, 0x1
+90: je L119
+91: cmp eax, 0x2
+92: jne L67
+93: mov eax, 0xfffffffd
+94: jmp L67
+95: lea rax, [rsp + 0x70]
+96: mov qword ptr [rsp + 0x40], r8
+97: mov dword ptr [rsp + 0x48], 0x0
+98: xorps xmm0, xmm0
+99: movaps xmmword ptr [rax], xmm0
+100: mov qword ptr [rax + 0x10], 0x0
+101: lea rdx, [rip]   ; ??_C@_0P@JBAIKKCF@1?44?40?41?9motley?$AA@
+102: mov rcx, rbx
+103: mov r8d, 0x58
+104: call extern   ; inflateInit_
+105: test eax, eax
+106: jne L37
+107: lea rcx, [rsp + 0x90]
+108: mov r13d, 0xffffffff
+109: mov rdx, r12
+110: or rdx, r14
+111: cmovne rcx, r14
+112: mov qword ptr [rsp + 0x50], rcx
+113: mov dword ptr [rsp + 0x58], 0x0
+114: xor ebp, ebp
+115: mov r14, rbx
+116: test bpl, bpl
+117: jne L67
+118: jmp L40
+119: xor eax, eax
+120: jmp L67
+121: xor eax, eax
+122: test r15, r15
+123: sete al
+124: lea eax, [2*rax - 0x5]
+125: jmp L67

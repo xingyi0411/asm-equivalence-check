@@ -1,0 +1,106 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x138
+9: mov eax, 0xfffffffe
+10: test rdx, rdx
+11: je L96
+12: test r9, r9
+13: setne r10b
+14: test r8, r8
+15: sete r11b
+16: test r11b, r10b
+17: jne L96
+18: mov r14, qword ptr [rdx]
+19: test r14, r14
+20: setne r10b
+21: test rcx, rcx
+22: sete r11b
+23: test r11b, r10b
+24: jne L96
+25: mov eax, dword ptr [rsp + 0x1a0]
+26: lea rsi, [rsp + 0x50]
+27: mov qword ptr [rdx], 0x0
+28: xorps xmm0, xmm0
+29: movaps xmmword ptr [rsi + 0x30], xmm0
+30: mov qword ptr [rsi + 0x40], 0x0
+31: lea r10, [rip]   ; ??_C@_0P@JBAIKKCF@1?44?40?41?9motley?$AA@
+32: mov r12, rcx
+33: mov rcx, rsi
+34: mov qword ptr [rsp + 0x28], rdx
+35: mov edx, eax
+36: mov rdi, r8
+37: mov r8, r10
+38: mov rbx, r9
+39: mov r9d, 0x58
+40: call extern   ; deflateInit_
+41: test eax, eax
+42: jne L96
+43: mov rcx, rbx
+44: mov qword ptr [rsp + 0x60], r12
+45: mov qword ptr [rsp + 0x50], rdi
+46: mov dword ptr [rsp + 0x58], 0x0
+47: mov r13d, 0xffffffff
+48: lea rdi, [rip]   ; ??_C@_0P@JBAIKKCF@1?44?40?41?9motley?$AA@
+49: cmp r14, r13
+50: mov eax, 0xffffffff
+51: cmovb rax, r14
+52: mov dword ptr [rsp + 0x68], eax
+53: sub r14, rax
+54: cmp dword ptr [rsp + 0x58], 0x0
+55: je L75
+56: xor ebx, ebx
+57: mov rbp, rcx
+58: test rcx, rcx
+59: sete bl
+60: shl ebx, 0x2
+61: nop
+62: mov r9d, 0x58
+63: mov rcx, rsi
+64: mov edx, ebx
+65: mov r8, rdi
+66: call extern   ; deflate
+67: mov r15, rax
+68: and r15, r13
+69: jne L85
+70: cmp dword ptr [rsp + 0x68], 0x0
+71: je L83
+72: cmp dword ptr [rsp + 0x58], 0x0
+73: jne L62
+74: mov rcx, rbp
+75: mov rax, rcx
+76: sub rax, r13
+77: cmovae rcx, r13
+78: mov dword ptr [rsp + 0x58], ecx
+79: mov ecx, 0x0
+80: cmovb rax, rcx
+81: mov rcx, rax
+82: jmp L56
+83: mov rcx, rbp
+84: jmp L49
+85: mov rdx, qword ptr [rsp + 0x60]
+86: sub rdx, r12
+87: mov rcx, qword ptr [rsp + 0x28]
+88: mov qword ptr [rcx], rdx
+89: mov rcx, rsi
+90: mov rsi, rax
+91: call extern   ; deflateEnd
+92: mov rax, rsi
+93: xor ecx, ecx
+94: cmp r15d, 0x1
+95: cmove eax, ecx
+96: add rsp, 0x138
+97: pop rbx
+98: pop rbp
+99: pop rdi
+100: pop rsi
+101: pop r12
+102: pop r13
+103: pop r14
+104: pop r15
+105: ret

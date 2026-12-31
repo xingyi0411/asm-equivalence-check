@@ -1,0 +1,61 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov esi, edx
+5: test r9, r9
+6: sete al
+7: cmp dword ptr [rsp + 0x60], 0x58
+8: setne dl
+9: or dl, al
+10: mov eax, 0xfffffffa
+11: jne L56
+12: cmp byte ptr [r9], 0x31
+13: jne L56
+14: lea edx, [rsi - 0x10]
+15: mov eax, 0xfffffffe
+16: cmp edx, -0x8
+17: jb L56
+18: test rcx, rcx
+19: sete dl
+20: test r8, r8
+21: sete r10b
+22: or r10b, dl
+23: jne L56
+24: mov qword ptr [rcx + 0x20], 0x0
+25: mov rax, qword ptr [rcx + 0x30]
+26: test rax, rax
+27: jne L31
+28: lea rax, [rip]   ; zcalloc
+29: mov qword ptr [rcx + 0x30], rax
+30: mov qword ptr [rcx + 0x40], 0x0
+31: mov rdi, r8
+32: cmp qword ptr [rcx + 0x38], 0x0
+33: jne L36
+34: lea rdx, [rip]   ; zcfree
+35: mov qword ptr [rcx + 0x38], rdx
+36: mov rbx, rcx
+37: mov rcx, qword ptr [rcx + 0x40]
+38: mov edx, 0x1
+39: mov r8d, 0x2080
+40: call rax
+41: test rax, rax
+42: je L55
+43: mov qword ptr [rbx + 0x28], rax
+44: mov dword ptr [rax + 0x20], 0x8000
+45: mov dword ptr [rax + 0x3c], esi
+46: mov edx, 0x1
+47: mov ecx, esi
+48: shl edx, cl
+49: mov dword ptr [rax + 0x40], edx
+50: mov qword ptr [rax + 0x50], rdi
+51: mov qword ptr [rax + 0x44], 0x0
+52: mov dword ptr [rax + 0x2070], 0x1
+53: xor eax, eax
+54: jmp L56
+55: mov eax, 0xfffffffc
+56: add rsp, 0x20
+57: pop rbx
+58: pop rdi
+59: pop rsi
+60: ret

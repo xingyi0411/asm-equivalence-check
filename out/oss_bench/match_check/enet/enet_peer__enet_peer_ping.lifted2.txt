@@ -1,0 +1,22 @@
+0: push rsi
+1: sub rsp, 0x20
+2: cmp dword ptr [rcx + 0x38], 0x5
+3: jne L18
+4: mov rsi, rcx
+5: mov ecx, 0x60
+6: call extern   ; enet_malloc
+7: test rax, rax
+8: je L18
+9: mov word ptr [rax + 0x28], 0xff85
+10: mov dword ptr [rax + 0x20], 0x0
+11: mov word ptr [rax + 0x24], 0x0
+12: mov qword ptr [rax + 0x58], 0x0
+13: mov rcx, rsi
+14: mov rdx, rax
+15: add rsp, 0x20
+16: pop rsi
+17: jmp extern   ; enet_peer_setup_outgoing_command
+18: nop
+19: add rsp, 0x20
+20: pop rsi
+21: ret

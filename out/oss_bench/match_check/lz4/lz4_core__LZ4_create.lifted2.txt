@@ -1,0 +1,19 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov ecx, 0x4020
+3: call extern   ; malloc
+4: test rax, rax
+5: sete cl
+6: test al, 0x7
+7: setne dl
+8: or dl, cl
+9: jne L16
+10: mov r8d, 0x4020
+11: mov rcx, rax
+12: xor edx, edx
+13: mov rsi, rax
+14: call extern   ; memset
+15: mov rax, rsi
+16: add rsp, 0x20
+17: pop rsi
+18: ret

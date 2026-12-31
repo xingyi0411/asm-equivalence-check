@@ -1,0 +1,78 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: mov rsi, rcx
+7: mov rcx, qword ptr [rcx + 0x48]
+8: mov r8d, dword ptr [rsi + 0x50]
+9: test r8d, r8d
+10: je L18
+11: mov eax, dword ptr [rsi + 0x90]
+12: add eax, dword ptr [rsi + 0x84]
+13: xor edx, edx
+14: div r8d
+15: shl rdx, 0x3
+16: lea rax, [rdx + 8*rdx]
+17: jmp L19
+18: xor eax, eax
+19: cmp qword ptr [rsi + 0xd8], 0x1
+20: mov edx, 0x2
+21: sbb edx, 0x0
+22: lea rdi, [rax + rcx]
+23: mov dword ptr [rax + rcx + 0x40], edx
+24: mov dword ptr [rsi + 0x94], 0x0
+25: inc dword ptr [rsi + 0x90]
+26: mov rcx, rdi
+27: xor edx, edx
+28: call extern   ; LZ4F_mt_runJob
+29: cmp qword ptr [rsi + 0xd8], 0x0
+30: je L37
+31: mov r8, qword ptr [rdi + 0x10]
+32: mov rax, qword ptr [rdi]
+33: mov rdx, qword ptr [rdi + 0x8]
+34: mov rcx, qword ptr [rax + 0xd8]
+35: call extern   ; XXH32_update
+36: dec dword ptr [rdi + 0x40]
+37: mov rbx, qword ptr [rsi + 0xb8]
+38: cmp dword ptr [rbx + 0x4], 0x0
+39: jne L70
+40: mov r14, qword ptr [rdi + 0x8]
+41: mov rdi, qword ptr [rdi + 0x10]
+42: cmp rdi, 0xffff
+43: ja L63
+44: mov rcx, qword ptr [rsi + 0x98]
+45: mov rdx, qword ptr [rsi + 0xa0]
+46: mov r15d, 0x10000
+47: sub r15, rdi
+48: cmp rdx, r15
+49: cmovb r15, rdx
+50: add rdx, rcx
+51: sub rdx, r15
+52: mov r8, r15
+53: call extern   ; memmove
+54: mov rbx, qword ptr [rsi + 0x98]
+55: add rbx, r15
+56: mov rcx, rbx
+57: mov rdx, r14
+58: mov r8, rdi
+59: call extern   ; memcpy
+60: add r15, rdi
+61: mov qword ptr [rsi + 0xa0], r15
+62: jmp L70
+63: lea rdx, [rdi + r14]
+64: add rdx, -0x10000
+65: mov rbx, qword ptr [rsi + 0x98]
+66: mov r8d, 0x10000
+67: mov rcx, rbx
+68: call extern   ; memcpy
+69: mov qword ptr [rsi + 0xa0], 0x10000
+70: mov rax, rbx
+71: add rsp, 0x20
+72: pop rbx
+73: pop rdi
+74: pop rsi
+75: pop r14
+76: pop r15
+77: ret

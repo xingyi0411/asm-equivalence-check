@@ -1,0 +1,112 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0xd0
+6: mov rsi, rcx
+7: lea rbx, [rsp + 0x44]
+8: mov r15d, dword ptr [rcx + 0xa0]
+9: lea r14, [rcx + 0x88]
+10: xor edi, edi
+11: nop word ptr cs:[rax + rax]
+12: cmp dword ptr [rsi + 0x90], 0x0
+13: jne L33
+14: mov eax, dword ptr [rsi + 0x78]
+15: test rax, rax
+16: je L19
+17: cmp eax, -0x5
+18: jne L69
+19: cmp dword ptr [rsi + 0x58], 0x0
+20: jne L52
+21: mov r8d, dword ptr [rsi + 0x28]
+22: mov rdx, qword ptr [rsi + 0x30]
+23: mov rcx, rsi
+24: mov r9, rbx
+25: call extern   ; gz_load
+26: cmp eax, -0x1
+27: je L67
+28: mov eax, dword ptr [rsp + 0x44]
+29: add dword ptr [rsi + 0x90], eax
+30: mov rax, qword ptr [rsi + 0x30]
+31: mov qword ptr [rsi + 0x88], rax
+32: je L52
+33: mov rcx, r14
+34: xor edx, edx
+35: call extern   ; inflate
+36: mov ecx, dword ptr [rsi + 0xa0]
+37: cmp ecx, r15d
+38: jae L40
+39: mov dword ptr [rsi + 0x44], 0x0
+40: mov edi, eax
+41: lea eax, [rdi - 0x3]
+42: cmp eax, -0x7
+43: jb L47
+44: lea eax, [rdi + 0x1]
+45: cmp eax, 0x3
+46: jae L58
+47: cmp edi, 0x1
+48: je L76
+49: test ecx, ecx
+50: jne L12
+51: jmp L76
+52: cmp dword ptr [rsi + 0x4c], 0x0
+53: jne L76
+54: mov edx, 0xfffffffc
+55: dec rdx
+56: lea r8, [rip]   ; ??_C@_0BH@CFIIDOJD@unexpected?5end?5of?5file?$AA@
+57: jmp L74
+58: lea eax, [rdi + 0x4]
+59: lea rcx, [rip]   ; .rdata
+60: movsxd rax, dword ptr [rcx + 4*rax]
+61: add rax, rcx
+62: jmp rax
+63: mov edx, 0xfffffffc
+64: or rdx, 0x2
+65: lea r8, [rip]   ; ??_C@_0CH@CPOLIEKA@internal?5error?3?5inflate?5stream?5c@
+66: jmp L74
+67: mov edi, dword ptr [rsi + 0x78]
+68: jmp L76
+69: mov rdi, rax
+70: jmp L76
+71: mov edi, 0xfffffffc
+72: lea r8, [rip]   ; ??_C@_0O@BNNCBLEN@out?5of?5memory?$AA@
+73: mov edx, 0xfffffffc
+74: mov rcx, rsi
+75: call extern   ; gz_error
+76: sub r15d, dword ptr [rsi + 0xa0]
+77: mov dword ptr [rsi], r15d
+78: mov rax, qword ptr [rsi + 0x98]
+79: sub rax, r15
+80: mov qword ptr [rsi + 0x8], rax
+81: cmp rdi, 0x1
+82: jne L86
+83: mov qword ptr [rsi + 0x44], 0x0
+84: xor eax, eax
+85: jmp L89
+86: xor eax, eax
+87: neg rdi
+88: sbb eax, eax
+89: add rsp, 0xd0
+90: pop rbx
+91: pop rdi
+92: pop rsi
+93: pop r14
+94: pop r15
+95: ret
+96: cmp dword ptr [rsi + 0x44], 0x1
+97: jne L103
+98: mov dword ptr [rsi + 0x48], 0x0
+99: mov dword ptr [rsi + 0x58], 0x1
+100: mov dword ptr [rsi + 0x90], 0x0
+101: xor edi, edi
+102: jmp L76
+103: mov rax, qword ptr [rsi + 0xa8]
+104: test rax, rax
+105: lea r8, [rip]   ; ??_C@_0BG@HCKBMIHF@compressed?5data?5error?$AA@
+106: cmovne r8, rax
+107: mov edi, 0xfffffffc
+108: inc rdi
+109: mov rcx, rsi
+110: mov rdx, rdi
+111: jmp L75

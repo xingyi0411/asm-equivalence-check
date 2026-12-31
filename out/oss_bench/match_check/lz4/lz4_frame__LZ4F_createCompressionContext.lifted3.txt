@@ -1,0 +1,25 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: test rcx, rcx
+4: je L16
+5: mov edi, edx
+6: mov rsi, rcx
+7: mov ecx, 0x1
+8: mov edx, 0x158
+9: call extern   ; calloc
+10: test rax, rax
+11: je L18
+12: mov rcx, rax
+13: mov dword ptr [rax + 0x58], edi
+14: xor eax, eax
+15: jmp L20
+16: mov rax, -0x15
+17: jmp L21
+18: mov rax, -0x9
+19: xor ecx, ecx
+20: mov qword ptr [rsi], rcx
+21: add rsp, 0x28
+22: pop rdi
+23: pop rsi
+24: ret

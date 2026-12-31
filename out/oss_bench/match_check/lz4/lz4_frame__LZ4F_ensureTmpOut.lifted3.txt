@@ -1,0 +1,62 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: cmp rdx, qword ptr [rcx + 0x58]
+6: jbe L55
+7: mov rdi, rdx
+8: mov rsi, rcx
+9: mov rax, qword ptr [rcx]
+10: test rax, rax
+11: je L16
+12: mov rcx, qword ptr [rsi + 0x18]
+13: mov rdx, rdi
+14: call rax
+15: jmp L18
+16: mov rcx, rdi
+17: call extern   ; malloc
+18: mov rbx, rax
+19: test rax, rax
+20: je L48
+21: mov rdx, qword ptr [rsi + 0xb8]
+22: test rdx, rdx
+23: je L52
+24: mov rax, qword ptr [rsi + 0xc0]
+25: cmp rax, rdx
+26: jne L42
+27: mov rcx, qword ptr [rsi + 0xc8]
+28: cmp rcx, 0x10000
+29: mov r14d, 0x10000
+30: cmovb r14, rcx
+31: add rax, rcx
+32: sub rax, r14
+33: mov rcx, rbx
+34: mov rdx, rax
+35: mov r8, r14
+36: call extern   ; memcpy
+37: mov qword ptr [rsi + 0xc0], rbx
+38: mov qword ptr [rsi + 0xc8], r14
+39: mov rdx, qword ptr [rsi + 0xb8]
+40: test rdx, rdx
+41: je L52
+42: mov rax, qword ptr [rsi + 0x10]
+43: test rax, rax
+44: je L50
+45: mov rcx, qword ptr [rsi + 0x18]
+46: call rax
+47: jmp L52
+48: mov rax, -0x9
+49: jmp L56
+50: mov rcx, rdx
+51: call extern   ; free
+52: mov qword ptr [rsi + 0xb8], rbx
+53: mov qword ptr [rsi + 0x58], rdi
+54: mov qword ptr [rsi + 0xd0], rbx
+55: xor eax, eax
+56: add rsp, 0x28
+57: pop rbx
+58: pop rdi
+59: pop rsi
+60: pop r14
+61: ret

@@ -1,0 +1,212 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x168
+9: movaps xmmword ptr [rsp + 0x150], xmm6
+10: mov rsi, rcx
+11: test rcx, rcx
+12: sete al
+13: test rdx, rdx
+14: sete cl
+15: or cl, al
+16: jne L25
+17: mov rdi, rdx
+18: mov rbx, r8
+19: mov rcx, r8
+20: call extern   ; LZ4F_isError
+21: test eax, eax
+22: je L37
+23: mov ecx, 0x4
+24: jmp L26
+25: mov ecx, 0x15
+26: movaps xmm6, xmmword ptr [rsp + 0x150]
+27: add rsp, 0x168
+28: pop rbx
+29: pop rbp
+30: pop rdi
+31: pop rsi
+32: pop r12
+33: pop r13
+34: pop r14
+35: pop r15
+36: jmp extern   ; LZ4F_encodeError
+37: mov rcx, qword ptr [rsi + 0x50]
+38: call extern   ; LZ4F_isError
+39: test eax, eax
+40: je L54
+41: mov r14, qword ptr [rsi + 0x50]
+42: mov rax, r14
+43: movaps xmm6, xmmword ptr [rsp + 0x150]
+44: add rsp, 0x168
+45: pop rbx
+46: pop rbp
+47: pop rdi
+48: pop rsi
+49: pop r12
+50: pop r13
+51: pop r14
+52: pop r15
+53: ret
+54: test rbx, rbx
+55: je L197
+56: mov rax, rbx
+57: lea rcx, [rsi + 0x18]
+58: mov qword ptr [rsp + 0x78], rcx
+59: mov qword ptr [rsp + 0x80], rbx
+60: xor r14d, r14d
+61: xorps xmm6, xmm6
+62: jmp L70
+63: nop word ptr cs:[rax + rax]
+64: mov qword ptr [rsi + 0x48], rbx
+65: add r14, rbp
+66: mov rax, qword ptr [rsp + 0x80]
+67: add rdi, rbp
+68: cmp r14, rax
+69: jae L42
+70: mov rcx, qword ptr [rsi + 0x20]
+71: sub rax, r14
+72: mov r12, rcx
+73: sub r12, qword ptr [rsi + 0x18]
+74: mov qword ptr [rsp + 0x68], r12
+75: mov qword ptr [rsp + 0x70], rax
+76: jne L90
+77: add qword ptr [rsi + 0x30], rcx
+78: mov rax, qword ptr [rsp + 0x78]
+79: movups xmmword ptr [rax], xmm6
+80: mov r8, qword ptr [rsi + 0x28]
+81: mov r9, qword ptr [rsi + 0x8]
+82: mov rcx, qword ptr [rsi + 0x10]
+83: mov edx, 0x1
+84: call extern   ; fread
+85: test rax, rax
+86: je L202
+87: mov r12, rax
+88: mov qword ptr [rsi + 0x20], rax
+89: mov qword ptr [rsp + 0x68], rax
+90: cmp qword ptr [rsi + 0x48], 0x0
+91: jne L94
+92: cmp dword ptr [rsi + 0x5c], 0x0
+93: je L107
+94: cmp dword ptr [rsi + 0x58], 0x0
+95: je L115
+96: cmp dword ptr [rsi + 0x5c], 0x0
+97: je L115
+98: mov rax, qword ptr [rsi + 0x48]
+99: test rax, rax
+100: mov ecx, 0x7
+101: cmove rax, rcx
+102: cmp r12, rax
+103: jbe L115
+104: mov qword ptr [rsp + 0x68], rax
+105: mov r12, rax
+106: jmp L115
+107: lea rcx, [rip]   ; ??_C@_1GG@NNOKNHLO@?$AAf?$AAr?$AAa?$AAm?$AAe?$AAI?$AAn?$AAP?$AAr?$AAo?$AAg?$AAr?$AAe?$AAs?$AAs?$AA?$CI?$AAl?$AAz?$AA4?$AAf?$AAR?$AAe?$AAa?$AAd?$AA?$CJ?$AA?5?$AA?$HM?$AA?$HM?$AA?5?$AAl?$AAz?$AA4@
+108: lea rdx, [rip]   ; ??_C@_1HK@DDJCJNNN@?$AAD?$AA?3?$AA?2?$AAU?$AAg?$AAa?$AAm?$AAe?$AAs?$AA?2?$AAM?$AAo?$AAd?$AAl?$AAe?$AAs?$AAs?$AA?2?$AAS?$AAS?$AAE?$AAR?$AAE?$AA?2?$AA_?$AAt?$AAo?$AAo?$AAl?$AAs?$AA?2?$AAt@
+109: mov r8d, 0x114
+110: call extern   ; _wassert
+111: cmp dword ptr [rsi + 0x58], 0x0
+112: mov r12, qword ptr [rsp + 0x68]
+113: jne L96
+114: nop word ptr cs:[rax + rax]
+115: mov rcx, qword ptr [rsi]
+116: mov r9, qword ptr [rsi + 0x18]
+117: add r9, qword ptr [rsi + 0x10]
+118: lea rax, [rsp + 0x68]
+119: mov qword ptr [rsp + 0x20], rax
+120: mov qword ptr [rsp + 0x28], 0x0
+121: mov rdx, rdi
+122: lea r8, [rsp + 0x70]
+123: call extern   ; LZ4F_decompress
+124: mov rbx, rax
+125: mov rcx, rax
+126: call extern   ; LZ4F_isError
+127: test eax, eax
+128: jne L199
+129: mov r15, qword ptr [rsp + 0x68]
+130: mov r13, qword ptr [rsi + 0x18]
+131: add r13, r15
+132: mov qword ptr [rsi + 0x18], r13
+133: mov rbp, qword ptr [rsp + 0x70]
+134: mov rax, qword ptr [rsi + 0x38]
+135: add rax, rbp
+136: mov qword ptr [rsi + 0x38], rax
+137: add r13, qword ptr [rsi + 0x30]
+138: test rbx, rbx
+139: je L189
+140: cmp qword ptr [rsi + 0x48], 0x0
+141: jne L149
+142: cmp dword ptr [rsi + 0x5c], 0x0
+143: jne L149
+144: lea rcx, [rip]   ; ??_C@_1GG@NNOKNHLO@?$AAf?$AAr?$AAa?$AAm?$AAe?$AAI?$AAn?$AAP?$AAr?$AAo?$AAg?$AAr?$AAe?$AAs?$AAs?$AA?$CI?$AAl?$AAz?$AA4?$AAf?$AAR?$AAe?$AAa?$AAd?$AA?$CJ?$AA?5?$AA?$HM?$AA?$HM?$AA?5?$AAl?$AAz?$AA4@
+145: lea rdx, [rip]   ; ??_C@_1HK@DDJCJNNN@?$AAD?$AA?3?$AA?2?$AAU?$AAg?$AAa?$AAm?$AAe?$AAs?$AA?2?$AAM?$AAo?$AAd?$AAl?$AAe?$AAs?$AAs?$AA?2?$AAS?$AAS?$AAE?$AAR?$AAE?$AA?2?$AA_?$AAt?$AAo?$AAo?$AAl?$AAs?$AA?2?$AAt@
+146: mov r8d, 0x114
+147: call extern   ; _wassert
+148: nop word ptr cs:[rax + rax]
+149: cmp dword ptr [rsi + 0x58], 0x0
+150: je L64
+151: cmp r15, r12
+152: jne L64
+153: cmp dword ptr [rsi + 0x5c], 0x0
+154: je L64
+155: mov rax, qword ptr [rsi + 0x48]
+156: test rax, rax
+157: mov ecx, 0x7
+158: cmove rax, rcx
+159: cmp rbx, 0x5
+160: jb L64
+161: cmp r12, rax
+162: jne L64
+163: mov qword ptr [rsp + 0x88], 0x0
+164: mov rcx, qword ptr [rsi]
+165: lea rdx, [rsp + 0x90]
+166: xor r8d, r8d
+167: lea r9, [rsp + 0x88]
+168: call extern   ; LZ4F_getFrameInfo
+169: mov rcx, rax
+170: call extern   ; LZ4F_isError
+171: test eax, eax
+172: jne L64
+173: mov eax, dword ptr [rsp + 0x94]
+174: xor eax, 0x1
+175: xor ecx, ecx
+176: or eax, dword ptr [rsp + 0x9c]
+177: sete cl
+178: mov dword ptr [rsi + 0x5c], ecx
+179: jne L64
+180: cmp r13, 0x4
+181: jb L64
+182: add r13, -0x4
+183: mov rcx, rsi
+184: mov rdx, r13
+185: lea r8, [rsp + 0x90]
+186: call extern   ; addResumePoint
+187: jmp L64
+188: nop dword ptr [rax]
+189: mov qword ptr [rsi + 0x48], 0x0
+190: mov dword ptr [rsi + 0x5c], 0x1
+191: mov qword ptr [rsi + 0x40], rax
+192: mov rcx, rsi
+193: mov rdx, r13
+194: xor r8d, r8d
+195: call extern   ; addResumePoint
+196: jmp L65
+197: xor r14d, r14d
+198: jmp L42
+199: mov qword ptr [rsi + 0x50], rbx
+200: mov r14, rbx
+201: jmp L42
+202: mov rcx, qword ptr [rsi + 0x8]
+203: call extern   ; ferror
+204: test eax, eax
+205: jne L208
+206: cmp qword ptr [rsi + 0x48], 0x0
+207: je L42
+208: mov ecx, 0x17
+209: call extern   ; LZ4F_encodeError
+210: mov r14, rax
+211: jmp L42

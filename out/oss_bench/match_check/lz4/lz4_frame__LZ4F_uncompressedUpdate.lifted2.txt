@@ -1,0 +1,17 @@
+0: sub rsp, 0x108
+1: mov r11, qword ptr [rsp + 0x138]
+2: mov rax, qword ptr [rsp + 0x130]
+3: lea r10, [rsp + 0x60]
+4: xorps xmm0, xmm0
+5: movaps xmmword ptr [rsp + 0x60], xmm0
+6: test r11, r11
+7: je L10
+8: movups xmm0, xmmword ptr [r11]
+9: movaps xmmword ptr [rsp + 0x60], xmm0
+10: mov dword ptr [rsp + 0x64], 0x1
+11: mov qword ptr [rsp + 0x28], r10
+12: mov qword ptr [rsp + 0x20], rax
+13: call extern   ; LZ4F_compressUpdate
+14: nop
+15: add rsp, 0x108
+16: ret

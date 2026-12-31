@@ -1,0 +1,72 @@
+0: push rsi
+1: cmp dword ptr [rcx + 0xe0], 0x0
+2: je L69
+3: mov r8, qword ptr [rcx + 0xd8]
+4: mov r9d, dword ptr [r8 + 0x90]
+5: test r9d, r9d
+6: je L44
+7: mov eax, dword ptr [r8 + 0x84]
+8: jmp L21
+9: nop
+10: inc eax
+11: xor edx, edx
+12: div r10d
+13: mov eax, edx
+14: mov dword ptr [r8 + 0x84], eax
+15: cmp r9d, 0x1
+16: lea edx, [r9 - 0x1]
+17: mov dword ptr [r8 + 0x90], edx
+18: mov qword ptr [r8 + 0x88], 0x0
+19: mov r9d, edx
+20: je L44
+21: mov r11d, eax
+22: mov rdx, qword ptr [r8 + 0x48]
+23: mov rsi, r11
+24: shl rsi, 0x6
+25: lea r10, [rsi + 8*r11]
+26: mov r10, qword ptr [rdx + r10 + 0x20]
+27: test r10, r10
+28: je L39
+29: lea rax, [rsi + 8*r11]
+30: add rax, 0x20
+31: mov r9d, dword ptr [r8 + 0x7c]
+32: lea r11d, [r9 + 0x1]
+33: mov rsi, qword ptr [r8 + 0x70]
+34: mov dword ptr [r8 + 0x7c], r11d
+35: mov qword ptr [rsi + 8*r9], r10
+36: mov qword ptr [rdx + rax], 0x0
+37: mov eax, dword ptr [r8 + 0x84]
+38: mov r9d, dword ptr [r8 + 0x90]
+39: mov r10d, dword ptr [r8 + 0x50]
+40: test r10d, r10d
+41: jne L10
+42: xor eax, eax
+43: jmp L14
+44: cmp dword ptr [r8 + 0x94], 0x0
+45: je L66
+46: mov r9, qword ptr [r8 + 0x48]
+47: mov r10d, dword ptr [r8 + 0x50]
+48: test r10d, r10d
+49: je L56
+50: mov eax, dword ptr [r8 + 0x84]
+51: xor edx, edx
+52: div r10d
+53: shl rdx, 0x3
+54: lea rax, [rdx + 8*rdx]
+55: jmp L57
+56: xor eax, eax
+57: mov rdx, qword ptr [r9 + rax + 0x20]
+58: test rdx, rdx
+59: je L66
+60: mov r10d, dword ptr [r8 + 0x7c]
+61: lea r11d, [r10 + 0x1]
+62: mov rsi, qword ptr [r8 + 0x70]
+63: mov dword ptr [r8 + 0x7c], r11d
+64: mov qword ptr [rsi + 8*r10], rdx
+65: mov qword ptr [r9 + rax + 0x20], 0x0
+66: mov qword ptr [r8 + 0x88], 0x0
+67: mov dword ptr [r8 + 0x94], 0x0
+68: mov qword ptr [r8 + 0xa8], 0x0
+69: mov dword ptr [rcx + 0x5c], 0x0
+70: pop rsi
+71: ret

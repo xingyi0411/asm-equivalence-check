@@ -1,0 +1,51 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0x20
+6: mov rsi, r9
+7: mov rdi, r8
+8: mov rbx, rdx
+9: mov r14, rcx
+10: xor ebp, ebp
+11: jmp L20
+12: nop word ptr [rax + rax]
+13: add ebp, edx
+14: movzx eax, word ptr [r14 + 0x6]
+15: mov ecx, eax
+16: shl ecx, 0x4
+17: add r14, rcx
+18: test eax, eax
+19: je L43
+20: movzx eax, byte ptr [r14 + 0x1]
+21: mov ecx, eax
+22: shr cl
+23: sub al, cl
+24: movzx edx, al
+25: mov byte ptr [r14 + 0x1], dl
+26: mov word ptr [r14 + 0x2], dx
+27: movzx ecx, word ptr [r14 + 0x4]
+28: test rcx, rcx
+29: je L13
+30: shl ecx, 0x4
+31: add rcx, r14
+32: mov rdx, rbx
+33: mov r8, rdi
+34: mov r9, rsi
+35: call extern   ; enet_symbol_rescale
+36: mov edx, eax
+37: add ax, word ptr [r14 + 0x2]
+38: and edx, 0xffff0000
+39: movzx eax, ax
+40: or edx, eax
+41: mov word ptr [r14 + 0x2], ax
+42: jmp L13
+43: mov eax, ebp
+44: add rsp, 0x20
+45: pop rbx
+46: pop rbp
+47: pop rdi
+48: pop rsi
+49: pop r14
+50: ret

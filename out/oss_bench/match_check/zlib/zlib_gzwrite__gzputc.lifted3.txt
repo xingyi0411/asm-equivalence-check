@@ -1,0 +1,70 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0xd0
+4: mov esi, 0xffffffff
+5: test rcx, rcx
+6: je L64
+7: cmp dword ptr [rcx + 0x18], 0x79b1
+8: jne L64
+9: cmp dword ptr [rcx + 0x78], 0x0
+10: je L13
+11: cmp dword ptr [rcx + 0x4c], 0x0
+12: je L64
+13: mov ebx, edx
+14: mov rdi, rcx
+15: xor edx, edx
+16: xor r8d, r8d
+17: call extern   ; gz_error
+18: mov rcx, rdi
+19: cmp qword ptr [rdi + 0x70], 0x0
+20: je L26
+21: mov rcx, rdi
+22: call extern   ; gz_zero
+23: mov rcx, rdi
+24: cmp eax, -0x1
+25: je L64
+26: lea rdx, [rsp + 0x4f]
+27: mov r9d, dword ptr [rcx + 0x28]
+28: test r9d, r9d
+29: je L37
+30: mov r8d, dword ptr [rcx + 0x90]
+31: test r8, r8
+32: mov eax, ebx
+33: je L43
+34: mov r10, qword ptr [rcx + 0x30]
+35: mov r11, qword ptr [rcx + 0x88]
+36: jmp L46
+37: mov byte ptr [rsp + 0x4f], bl
+38: mov r8d, 0x1
+39: call extern   ; gz_write
+40: cmp rax, 0x1
+41: movzx eax, bl
+42: jmp L62
+43: mov r10, qword ptr [rcx + 0x30]
+44: mov qword ptr [rcx + 0x88], r10
+45: mov r11, r10
+46: sub r8, r10
+47: add r8, r11
+48: cmp r9d, r8d
+49: jbe L56
+50: mov edx, r8d
+51: mov byte ptr [rdx + r10], al
+52: inc dword ptr [rcx + 0x90]
+53: inc qword ptr [rcx + 0x10]
+54: movzx esi, al
+55: jmp L64
+56: mov byte ptr [rsp + 0x4f], al
+57: mov r8d, 0x1
+58: mov esi, eax
+59: call extern   ; gz_write
+60: cmp rax, 0x1
+61: movzx eax, sil
+62: mov esi, 0xffffffff
+63: cmove esi, eax
+64: mov eax, esi
+65: add rsp, 0xd0
+66: pop rbx
+67: pop rdi
+68: pop rsi
+69: ret

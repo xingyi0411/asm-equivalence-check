@@ -1,0 +1,109 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x38
+9: mov rsi, rcx
+10: test rcx, rcx
+11: sete al
+12: test rdx, rdx
+13: sete cl
+14: or cl, al
+15: jne L24
+16: mov rdi, r8
+17: mov rbx, rdx
+18: mov rcx, r8
+19: call extern   ; LZ4F_isError
+20: test eax, eax
+21: je L35
+22: mov ecx, 0x4
+23: jmp L25
+24: mov ecx, 0x15
+25: add rsp, 0x38
+26: pop rbx
+27: pop rbp
+28: pop rdi
+29: pop rsi
+30: pop r12
+31: pop r13
+32: pop r14
+33: pop r15
+34: jmp extern   ; LZ4F_encodeError
+35: mov rcx, qword ptr [rsi + 0x28]
+36: call extern   ; LZ4F_isError
+37: test eax, eax
+38: je L51
+39: mov r14, qword ptr [rsi + 0x28]
+40: mov rax, r14
+41: add rsp, 0x38
+42: pop rbx
+43: pop rbp
+44: pop rdi
+45: pop rsi
+46: pop r12
+47: pop r13
+48: pop r14
+49: pop r15
+50: ret
+51: test rdi, rdi
+52: je L107
+53: mov r12, rdi
+54: jmp L61
+55: nop dword ptr [rax]
+56: mov qword ptr [rsi + 0x28], r15
+57: mov eax, 0x1
+58: mov r14, r15
+59: test eax, eax
+60: jne L100
+61: mov r13, qword ptr [rsi + 0x18]
+62: cmp r12, r13
+63: mov rbp, r13
+64: cmovb rbp, r12
+65: mov r8, qword ptr [rsi + 0x20]
+66: mov rcx, qword ptr [rsi]
+67: mov rdx, qword ptr [rsi + 0x10]
+68: mov qword ptr [rsp + 0x20], rbp
+69: mov qword ptr [rsp + 0x28], 0x0
+70: mov r9, rbx
+71: call extern   ; LZ4F_compressUpdate
+72: mov r15, rax
+73: mov rcx, rax
+74: call extern   ; LZ4F_isError
+75: test eax, eax
+76: jne L56
+77: test r15, r15
+78: je L88
+79: mov r9, qword ptr [rsi + 0x8]
+80: mov rcx, qword ptr [rsi + 0x10]
+81: mov edx, 0x1
+82: mov r8, r15
+83: call extern   ; fwrite
+84: xor ecx, ecx
+85: cmp r15, rax
+86: setne al
+87: jne L97
+88: add rbx, rbp
+89: mov rcx, r12
+90: sub rcx, rbp
+91: xor eax, eax
+92: cmp r12, r13
+93: setbe al
+94: cmovbe r14, rdi
+95: mov r12, rcx
+96: jmp L59
+97: mov cl, al
+98: lea eax, [rcx + 2*rcx]
+99: jmp L59
+100: cmp eax, 0x3
+101: jne L40
+102: mov ecx, 0x16
+103: call extern   ; LZ4F_encodeError
+104: mov qword ptr [rsi + 0x28], rax
+105: mov ecx, 0x16
+106: jmp L25
+107: xor r14d, r14d
+108: jmp L40

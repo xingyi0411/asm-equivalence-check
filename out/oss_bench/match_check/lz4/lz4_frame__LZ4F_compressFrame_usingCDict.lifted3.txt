@@ -1,0 +1,200 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0x158
+7: mov r14, r9
+8: mov rsi, r8
+9: mov rbx, rdx
+10: mov rdi, rcx
+11: mov r8, qword ptr [rsp + 0x1c0]
+12: mov r12, qword ptr [rsp + 0x1b0]
+13: lea rcx, [rsp + 0x80]
+14: test r8, r8
+15: je L49
+16: movups xmm0, xmmword ptr [r8]
+17: movups xmm1, xmmword ptr [r8 + 0x10]
+18: movups xmm2, xmmword ptr [r8 + 0x20]
+19: movaps xmmword ptr [rsp + 0x90], xmm1
+20: movaps xmmword ptr [rsp + 0x80], xmm0
+21: mov rax, qword ptr [r8 + 0x30]
+22: mov qword ptr [rsp + 0xb0], rax
+23: movaps xmmword ptr [rsp + 0xa0], xmm2
+24: mov rax, qword ptr [rsp + 0x90]
+25: test rax, rax
+26: cmovne rax, r12
+27: mov qword ptr [rsp + 0x90], rax
+28: mov edx, dword ptr [rsp + 0x80]
+29: test rdx, rdx
+30: setne r9b
+31: mov eax, edx
+32: and eax, -0x4
+33: cmp eax, 0x4
+34: setne r10b
+35: mov rax, -0x2
+36: cmove rax, r8
+37: test r10b, r9b
+38: jne L192
+39: mov r8d, dword ptr [rsp + 0x84]
+40: mov rax, -0x3
+41: cmp r8, 0x1
+42: ja L192
+43: cmp edx, 0x4
+44: ja L61
+45: mov dword ptr [rsp + 0xa4], 0x1
+46: test rdx, rdx
+47: jne L76
+48: jmp L59
+49: xorps xmm0, xmm0
+50: movaps xmmword ptr [rcx + 0x20], xmm0
+51: movaps xmmword ptr [rcx + 0x10], xmm0
+52: movaps xmmword ptr [rcx], xmm0
+53: mov qword ptr [rcx + 0x30], 0x0
+54: mov r8d, dword ptr [rsp + 0x84]
+55: mov rax, -0x3
+56: cmp r8, 0x1
+57: ja L192
+58: mov dword ptr [rsp + 0xa4], 0x1
+59: mov edx, 0x4
+60: jmp L80
+61: mov eax, 0x4
+62: cmp r12, 0x10001
+63: jb L73
+64: mov r9d, 0x10000
+65: nop dword ptr [rax]
+66: inc eax
+67: cmp edx, eax
+68: cmove rax, rdx
+69: je L73
+70: shl r9, 0x2
+71: cmp r12, r9
+72: ja L66
+73: mov dword ptr [rsp + 0x80], eax
+74: mov dword ptr [rsp + 0xa4], 0x1
+75: mov rdx, rax
+76: mov eax, edx
+77: and eax, -0x4
+78: cmp eax, 0x4
+79: jne L121
+80: movabs rax, 0x7ffffffe0
+81: lea r9, [rax + 8*rdx]
+82: or rax, 0x18
+83: and rax, r9
+84: lea r9, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+85: mov r10, qword ptr [rax + r9]
+86: xor eax, eax
+87: mov r9, qword ptr [rsp + 0x1b8]
+88: cmp r12, r10
+89: jbe L119
+90: cmp dword ptr [rsp + 0xac], 0x0
+91: sete r10b
+92: test r8, r8
+93: setne r8b
+94: or r8b, r10b
+95: or al, r8b
+96: test r8b, r8b
+97: mov r10, -0x2
+98: cmovne r10, r14
+99: test al, al
+100: jne L125
+101: movabs rax, 0x7ffffffe0
+102: lea r10, [rax + 8*rdx]
+103: or rax, 0x18
+104: and rax, r10
+105: lea r10, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+106: mov r10, qword ptr [rax + r10]
+107: not edx
+108: test dl, 0x6
+109: je L125
+110: mov eax, 0xffffffff
+111: and r10, rax
+112: je L124
+113: mov eax, 0x80000
+114: xor edx, edx
+115: div r10
+116: mov r10d, 0x80000
+117: sub r10, rdx
+118: jmp L125
+119: mov dword ptr [rsp + 0x84], 0x1
+120: jmp L130
+121: mov r10, -0x2
+122: mov al, 0x1
+123: jmp L87
+124: mov r10d, 0x80000
+125: cmp r12, r10
+126: seta al
+127: or r8b, al
+128: jne L130
+129: mov dword ptr [rsp + 0xac], 0x0
+130: mov dword ptr [rsp + 0xc4], 0x0
+131: mov qword ptr [rsp + 0xbc], 0x0
+132: mov dword ptr [rsp + 0xb8], 0x2
+133: mov qword ptr [rsp + 0x30], rcx
+134: mov qword ptr [rsp + 0x28], r9
+135: mov qword ptr [rsp + 0x20], 0x0
+136: mov rcx, rdi
+137: mov rdx, rbx
+138: mov r8, rsi
+139: xor r9d, r9d
+140: call extern   ; LZ4F_compressBegin_internal
+141: cmp rax, -0x19
+142: ja L192
+143: mov r15, rax
+144: lea rax, [rsp + 0xb8]
+145: mov r8, rsi
+146: sub r8, r15
+147: add rbx, r15
+148: mov qword ptr [rsp + 0x28], rax
+149: mov qword ptr [rsp + 0x20], r12
+150: mov rcx, rdi
+151: mov rdx, rbx
+152: mov r9, r14
+153: call extern   ; LZ4F_compressUpdate
+154: mov r12, rax
+155: cmp rax, -0x19
+156: jbe L169
+157: mov ecx, 0x2
+158: mov r15, r14
+159: cmp ecx, 0x2
+160: je L191
+161: cmp ecx, 0xc
+162: mov rax, rbx
+163: jne L192
+164: mov dword ptr [rdi + 0x5c], 0x0
+165: mov dword ptr [rdi + 0xe4], 0x0
+166: add r15, rsi
+167: mov rax, r15
+168: jmp L192
+169: add r15, r12
+170: sub rsi, r15
+171: add rbx, r12
+172: mov rcx, rdi
+173: mov rdx, rbx
+174: mov r8, rsi
+175: call extern   ; LZ4F_compressEnd
+176: mov rsi, rax
+177: cmp rax, -0x19
+178: ja L185
+179: mov ecx, 0xc
+180: cmp dword ptr [rdi + 0x5c], 0x0
+181: je L159
+182: mov rax, -0xb
+183: cmp dword ptr [rdi + 0xe4], 0x3
+184: je L159
+185: mov rbx, rax
+186: mov rcx, rdi
+187: call extern   ; LZ4F_invalidateFrame
+188: mov ecx, 0x1
+189: cmp ecx, 0x2
+190: jne L161
+191: mov rax, r12
+192: add rsp, 0x158
+193: pop rbx
+194: pop rdi
+195: pop rsi
+196: pop r12
+197: pop r14
+198: pop r15
+199: ret

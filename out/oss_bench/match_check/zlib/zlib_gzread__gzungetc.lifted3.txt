@@ -1,0 +1,99 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: test rdx, rdx
+4: je L57
+5: mov rdi, rdx
+6: cmp dword ptr [rdx + 0x18], 0x1c4f
+7: jne L57
+8: mov esi, ecx
+9: cmp dword ptr [rdi + 0x48], 0x0
+10: jne L15
+11: cmp dword ptr [rdi], 0x0
+12: jne L15
+13: mov rcx, rdi
+14: call extern   ; gz_look
+15: mov eax, dword ptr [rdi + 0x78]
+16: cmp eax, -0x5
+17: je L24
+18: test eax, eax
+19: je L24
+20: cmp dword ptr [rdi + 0x4c], 0x0
+21: jne L24
+22: cmp dword ptr [rdi + 0x28], 0x0
+23: je L57
+24: cmp dword ptr [rdi + 0x4c], 0x0
+25: je L30
+26: mov rcx, rdi
+27: xor edx, edx
+28: xor r8d, r8d
+29: call extern   ; gz_error
+30: cmp qword ptr [rdi + 0x70], 0x0
+31: je L39
+32: mov rcx, rdi
+33: call extern   ; gz_skip
+34: test esi, esi
+35: js L57
+36: cmp eax, -0x1
+37: jne L41
+38: jmp L57
+39: test esi, esi
+40: js L57
+41: mov ecx, dword ptr [rdi]
+42: test rcx, rcx
+43: je L63
+44: mov eax, dword ptr [rdi + 0x28]
+45: add eax, eax
+46: cmp ecx, eax
+47: jne L72
+48: mov eax, dword ptr [rdi + 0x78]
+49: cmp eax, -0x5
+50: je L53
+51: test eax, eax
+52: jne L57
+53: lea r8, [rip]   ; ??_C@_0BP@IIKIGMCC@out?5of?5room?5to?5push?5characters?$AA@
+54: mov edx, 0xfffffffd
+55: mov rcx, rdi
+56: call extern   ; gz_error
+57: mov esi, 0xffffffff
+58: mov eax, esi
+59: add rsp, 0x28
+60: pop rdi
+61: pop rsi
+62: ret
+63: mov dword ptr [rdi], 0x1
+64: mov eax, dword ptr [rdi + 0x28]
+65: add eax, eax
+66: mov rcx, qword ptr [rdi + 0x38]
+67: lea rdx, [rcx + rax]
+68: dec rdx
+69: mov qword ptr [rdi + 0x8], rdx
+70: mov byte ptr [rcx + rax - 0x1], sil
+71: jmp L96
+72: mov r8, qword ptr [rdi + 0x8]
+73: mov r9, qword ptr [rdi + 0x38]
+74: cmp r8, r9
+75: jne L90
+76: mov rdx, rcx
+77: add rdx, r9
+78: add rax, r9
+79: cmp rdx, r8
+80: jbe L91
+81: nop word ptr [rax + rax]
+82: movzx ecx, byte ptr [rdx - 0x1]
+83: dec rdx
+84: mov byte ptr [rax - 0x1], cl
+85: dec rax
+86: cmp rdx, qword ptr [rdi + 0x38]
+87: ja L82
+88: mov ecx, dword ptr [rdi]
+89: jmp L91
+90: mov rax, r8
+91: inc ecx
+92: mov dword ptr [rdi], ecx
+93: lea rcx, [rax - 0x1]
+94: mov qword ptr [rdi + 0x8], rcx
+95: mov byte ptr [rax - 0x1], sil
+96: dec qword ptr [rdi + 0x10]
+97: mov dword ptr [rdi + 0x5c], 0x0
+98: jmp L58

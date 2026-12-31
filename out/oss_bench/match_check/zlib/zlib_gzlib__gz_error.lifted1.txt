@@ -1,0 +1,67 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x68
+5: mov rsi, r8
+6: mov rdi, rcx
+7: mov rcx, qword ptr [rcx + 0x80]
+8: test rcx, rcx
+9: je L16
+10: cmp dword ptr [rdi + 0x78], -0x4
+11: je L15
+12: mov rbx, rdx
+13: call extern   ; free
+14: mov rdx, rbx
+15: mov qword ptr [rdi + 0x80], 0x0
+16: mov dword ptr [rdi + 0x78], edx
+17: cmp edx, -0x4
+18: sete dl
+19: xor eax, eax
+20: test rsi, rsi
+21: sete cl
+22: or dl, cl
+23: je L26
+24: mov al, cl
+25: jmp L61
+26: mov rbx, qword ptr [rdi + 0x20]
+27: mov rcx, rbx
+28: call extern   ; strlen
+29: mov r14, rax
+30: mov rcx, rsi
+31: call extern   ; strlen
+32: lea rcx, [r14 + rax]
+33: add rcx, 0x3
+34: call extern   ; malloc
+35: mov qword ptr [rdi + 0x80], rax
+36: test rax, rax
+37: je L59
+38: mov r14, rax
+39: mov rcx, rbx
+40: call extern   ; strlen
+41: mov rdi, rax
+42: mov rcx, rsi
+43: call extern   ; strlen
+44: lea rdx, [rdi + rax]
+45: add rdx, 0x3
+46: xorps xmm0, xmm0
+47: movups xmmword ptr [rsp + 0x50], xmm0
+48: movups xmmword ptr [rsp + 0x40], xmm0
+49: movups xmmword ptr [rsp + 0x30], xmm0
+50: mov qword ptr [rsp + 0x28], rsi
+51: lea rax, [rip]   ; ??_C@_02LMMGGCAJ@?3?5?$AA@
+52: mov qword ptr [rsp + 0x20], rax
+53: lea r8, [rip]   ; ??_C@_06DIJPEION@?$CFs?$CFs?$CFs?$AA@
+54: mov rcx, r14
+55: mov r9, rbx
+56: call extern   ; snprintf
+57: mov eax, eax
+58: jmp L61
+59: mov dword ptr [rdi + 0x78], 0xfffffffc
+60: xor eax, eax
+61: add rsp, 0x68
+62: pop rbx
+63: pop rdi
+64: pop rsi
+65: pop r14
+66: ret

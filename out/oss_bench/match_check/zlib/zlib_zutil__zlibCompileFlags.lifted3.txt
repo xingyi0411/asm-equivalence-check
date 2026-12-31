@@ -1,0 +1,12 @@
+0: push rsi
+1: sub rsp, 0x20
+2: call extern   ; adler32_simd_built
+3: mov esi, eax
+4: shl esi, 0xe
+5: call extern   ; crc32_hw_built
+6: shl eax, 0xf
+7: add eax, esi
+8: add eax, 0x65
+9: add rsp, 0x20
+10: pop rsi
+11: ret

@@ -1,0 +1,33 @@
+0: test rcx, rcx
+1: je L31
+2: movaps xmm0, xmmword ptr [rip + 0x10]   ; g_yyjson_core_YYJSON_NULL_ALC
+3: movups xmmword ptr [rcx + 0x10], xmm0
+4: movaps xmm0, xmmword ptr [rip]   ; g_yyjson_core_YYJSON_NULL_ALC
+5: movups xmmword ptr [rcx], xmm0
+6: cmp r8, 0x40
+7: jb L31
+8: lea rax, [rdx + 0xf]
+9: mov r9, rax
+10: and r9, -0x10
+11: je L31
+12: add r8, rdx
+13: sub r8, r9
+14: and r8, -0x10
+15: lea rdx, [r8 - 0x10]
+16: lea r10, [r9 + 0x10]
+17: mov qword ptr [r9 + 0x10], rdx
+18: mov qword ptr [r9 + 0x18], 0x0
+19: mov qword ptr [r9], r8
+20: mov qword ptr [r9 + 0x8], r10
+21: lea rdx, [rip]   ; yyjson_core__pool_malloc
+22: mov qword ptr [rcx], rdx
+23: lea rdx, [rip]   ; yyjson_core__pool_realloc
+24: mov qword ptr [rcx + 0x8], rdx
+25: lea rdx, [rip]   ; yyjson_core__pool_free
+26: mov qword ptr [rcx + 0x10], rdx
+27: mov qword ptr [rcx + 0x18], r9
+28: and rax, -0x100
+29: inc rax
+30: ret
+31: xor eax, eax
+32: ret

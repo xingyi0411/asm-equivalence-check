@@ -1,0 +1,53 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbp
+5: push rbx
+6: sub rsp, 0x28
+7: mov r14, r9
+8: mov rbx, r8
+9: mov rsi, rcx
+10: mov dword ptr [rcx + 0xa4], edx
+11: mov dword ptr [rcx + 0x9c], ebx
+12: mov dword ptr [rcx + 0xa0], r14d
+13: mov r15, qword ptr [rip]   ; __imp_htonl
+14: mov ecx, edx
+15: call r15
+16: mov edi, eax
+17: mov ecx, ebx
+18: call r15
+19: mov ebx, eax
+20: mov ecx, r14d
+21: call r15
+22: mov ebp, eax
+23: mov ecx, 0x60
+24: call extern   ; enet_malloc
+25: test rax, rax
+26: je L44
+27: mov word ptr [rax + 0x28], 0xff8b
+28: mov dword ptr [rax + 0x2c], edi
+29: mov dword ptr [rax + 0x30], ebx
+30: mov dword ptr [rax + 0x34], ebp
+31: mov dword ptr [rax + 0x20], 0x0
+32: mov word ptr [rax + 0x24], 0x0
+33: mov qword ptr [rax + 0x58], 0x0
+34: mov rcx, rsi
+35: mov rdx, rax
+36: add rsp, 0x28
+37: pop rbx
+38: pop rbp
+39: pop rdi
+40: pop rsi
+41: pop r14
+42: pop r15
+43: jmp extern   ; enet_peer_setup_outgoing_command
+44: xor eax, eax
+45: add rsp, 0x28
+46: pop rbx
+47: pop rbp
+48: pop rdi
+49: pop rsi
+50: pop r14
+51: pop r15
+52: ret

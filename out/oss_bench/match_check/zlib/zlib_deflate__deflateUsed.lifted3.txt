@@ -1,0 +1,31 @@
+0: mov eax, 0xfffffffe
+1: test rcx, rcx
+2: je L30
+3: cmp qword ptr [rcx + 0x30], 0x0
+4: je L30
+5: cmp qword ptr [rcx + 0x38], 0x0
+6: je L30
+7: mov r8, qword ptr [rcx + 0x28]
+8: test r8, r8
+9: je L30
+10: cmp qword ptr [r8], rcx
+11: jne L30
+12: mov ecx, dword ptr [r8 + 0x8]
+13: lea r9d, [rcx - 0x72]
+14: cmp r9d, -0x39
+15: jb L21
+16: lea r9d, [rcx + 0x7]
+17: movzx r9d, r9b
+18: movabs r10, 0x100400400011001
+19: bt r10, r9
+20: jb L25
+21: cmp rcx, 0x2a
+22: je L25
+23: cmp ecx, 0x29a
+24: jne L30
+25: xor eax, eax
+26: test rdx, rdx
+27: je L30
+28: mov ecx, dword ptr [r8 + 0x1714]
+29: mov dword ptr [rdx], ecx
+30: ret

@@ -1,0 +1,19 @@
+0: sub rsp, 0x28
+1: mov ecx, 0x40
+2: call extern   ; malloc
+3: test rax, rax
+4: je L17
+5: lea rcx, [rip]   ; yyjson_core__dyn_malloc
+6: mov qword ptr [rax], rcx
+7: lea rcx, [rip]   ; yyjson_core__dyn_realloc
+8: mov qword ptr [rax + 0x8], rcx
+9: lea rcx, [rip]   ; yyjson_core__dyn_free
+10: mov qword ptr [rax + 0x10], rcx
+11: mov rcx, rax
+12: add rcx, 0x20
+13: mov qword ptr [rax + 0x18], rcx
+14: xorps xmm0, xmm0
+15: movups xmmword ptr [rax + 0x20], xmm0
+16: movups xmmword ptr [rax + 0x30], xmm0
+17: add rsp, 0x28
+18: ret

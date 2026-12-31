@@ -1,0 +1,135 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov eax, 0xfffffffe
+6: test rcx, rcx
+7: je L129
+8: cmp qword ptr [rcx + 0x30], 0x0
+9: je L129
+10: cmp qword ptr [rcx + 0x38], 0x0
+11: je L129
+12: mov rsi, qword ptr [rcx + 0x28]
+13: test rsi, rsi
+14: je L129
+15: cmp qword ptr [rsi], rcx
+16: jne L129
+17: mov r9d, dword ptr [rsi + 0x8]
+18: lea r10d, [r9 - 0x72]
+19: cmp r10d, -0x39
+20: jb L26
+21: lea r10d, [r9 + 0x7]
+22: movzx r10d, r10b
+23: movabs r11, 0x100400400011001
+24: bt r11, r10
+25: jb L30
+26: cmp r9, 0x2a
+27: je L30
+28: cmp r9d, 0x29a
+29: jne L129
+30: cmp edx, -0x1
+31: mov edi, 0x6
+32: cmovne edi, edx
+33: cmp edi, 0xa
+34: setae dl
+35: cmp r8d, 0x5
+36: setae r10b
+37: and r9d, 0xffffff00
+38: or r10b, dl
+39: movzx r10d, r10b
+40: or r9d, r10d
+41: mov edx, 0x4
+42: test r10b, r10b
+43: jne L57
+44: mov edx, 0x5
+45: cmp dword ptr [rsi + 0xb0], r8d
+46: jne L57
+47: movsxd rdx, dword ptr [rsi + 0xac]
+48: shl rdx, 0x4
+49: mov r9, rdi
+50: shl r9, 0x4
+51: lea r10, [rip]   ; g_zlib_deflate_configuration_table
+52: mov rdx, qword ptr [rdx + r10 + 0x8]
+53: xor r11d, r11d
+54: cmp rdx, qword ptr [r9 + r10 + 0x8]
+55: mov edx, 0x6
+56: cmovne edx, r11d
+57: mov edx, edx
+58: lea r10, [rip]   ; .rdata
+59: movsxd rdx, dword ptr [r10 + 4*rdx]
+60: add rdx, r10
+61: jmp rdx
+62: cmp dword ptr [rsi + 0x40], -0x2
+63: je L89
+64: mov r14, rcx
+65: mov edx, 0x5
+66: mov rbx, r8
+67: call extern   ; deflate
+68: mov rcx, rax
+69: mov eax, 0xfffffffe
+70: mov edx, 0x4
+71: cmp ecx, -0x2
+72: je L83
+73: mov eax, 0xfffffffb
+74: cmp dword ptr [r14 + 0x8], 0x0
+75: jne L83
+76: mov ecx, dword ptr [rsi + 0x94]
+77: sub ecx, dword ptr [rsi + 0x84]
+78: xor edx, edx
+79: add ecx, dword ptr [rsi + 0x9c]
+80: sete dl
+81: lea edx, [rdx + 4*rdx]
+82: inc edx
+83: mov r8, rbx
+84: cmp edx, 0x4
+85: je L129
+86: mov eax, 0xfffffffb
+87: cmp edx, 0x6
+88: jne L129
+89: mov eax, dword ptr [rsi + 0xac]
+90: cmp eax, edi
+91: je L127
+92: test eax, eax
+93: jne L116
+94: mov eax, dword ptr [rsi + 0x1704]
+95: test eax, eax
+96: je L116
+97: mov rbx, r8
+98: cmp eax, 0x1
+99: jne L103
+100: mov rcx, rsi
+101: call extern   ; slide_hash
+102: jmp L114
+103: mov rax, qword ptr [rsi + 0x68]
+104: mov ecx, dword ptr [rsi + 0x74]
+105: dec ecx
+106: mov word ptr [rax + 2*rcx], 0x0
+107: mov r8d, dword ptr [rsi + 0x74]
+108: dec r8d
+109: add r8, r8
+110: mov rcx, qword ptr [rsi + 0x68]
+111: xor edx, edx
+112: call extern   ; memset
+113: mov dword ptr [rsi + 0x171c], 0x0
+114: mov dword ptr [rsi + 0x1704], 0x0
+115: mov r8, rbx
+116: mov dword ptr [rsi + 0xac], edi
+117: shl rdi, 0x4
+118: lea rax, [rip]   ; g_zlib_deflate_configuration_table
+119: movzx ecx, word ptr [rdi + rax + 0x2]
+120: mov dword ptr [rsi + 0xa8], ecx
+121: movzx ecx, word ptr [rdi + rax]
+122: mov dword ptr [rsi + 0xb4], ecx
+123: movzx ecx, word ptr [rdi + rax + 0x4]
+124: mov dword ptr [rsi + 0xb8], ecx
+125: movzx eax, word ptr [rdi + rax + 0x6]
+126: mov dword ptr [rsi + 0xa4], eax
+127: mov dword ptr [rsi + 0xb0], r8d
+128: xor eax, eax
+129: add rsp, 0x28
+130: pop rbx
+131: pop rdi
+132: pop rsi
+133: pop r14
+134: ret

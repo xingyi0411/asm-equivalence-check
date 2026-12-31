@@ -1,0 +1,31 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov eax, 0xffffffff
+3: test rcx, rcx
+4: je L28
+5: mov edx, dword ptr [rcx + 0x18]
+6: cmp edx, 0x79b1
+7: je L10
+8: cmp edx, 0x1c4f
+9: jne L28
+10: mov rsi, rcx
+11: mov ecx, dword ptr [rcx + 0x1c]
+12: xor edx, edx
+13: mov r8d, 0x1
+14: call extern   ; _lseeki64
+15: cmp rax, -0x1
+16: je L23
+17: mov rcx, rax
+18: cmp dword ptr [rsi + 0x18], 0x1c4f
+19: jne L24
+20: mov eax, dword ptr [rsi + 0x90]
+21: sub rcx, rax
+22: jmp L24
+23: mov rcx, -0x1
+24: movsxd rax, ecx
+25: cmp rax, rcx
+26: mov ecx, 0xffffffff
+27: cmovne eax, ecx
+28: add rsp, 0x20
+29: pop rsi
+30: ret

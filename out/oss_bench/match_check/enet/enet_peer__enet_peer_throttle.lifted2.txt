@@ -1,0 +1,29 @@
+0: mov eax, dword ptr [rcx + 0xb8]
+1: mov r8d, dword ptr [rcx + 0xc0]
+2: cmp eax, r8d
+3: jbe L17
+4: cmp edx, eax
+5: jbe L21
+6: lea r8d, [rax + 2*r8]
+7: xor eax, eax
+8: cmp edx, r8d
+9: jbe L16
+10: mov eax, dword ptr [rcx + 0x8c]
+11: xor edx, edx
+12: sub eax, dword ptr [rcx + 0xa0]
+13: cmovb eax, edx
+14: mov dword ptr [rcx + 0x8c], eax
+15: mov eax, 0xffffffff
+16: ret
+17: mov eax, dword ptr [rcx + 0x90]
+18: mov dword ptr [rcx + 0x8c], eax
+19: xor eax, eax
+20: ret
+21: mov eax, dword ptr [rcx + 0x90]
+22: mov edx, dword ptr [rcx + 0x9c]
+23: add edx, dword ptr [rcx + 0x8c]
+24: cmp edx, eax
+25: cmovae edx, eax
+26: mov dword ptr [rcx + 0x8c], edx
+27: mov eax, 0x1
+28: ret

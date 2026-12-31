@@ -1,0 +1,73 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: cmp rdx, qword ptr [rcx + 0x70]
+7: jbe L65
+8: mov rdi, rdx
+9: mov rsi, rcx
+10: mov rax, qword ptr [rcx]
+11: test rax, rax
+12: je L17
+13: mov rcx, qword ptr [rsi + 0x18]
+14: mov rdx, rdi
+15: call rax
+16: jmp L19
+17: mov rcx, rdi
+18: call extern   ; malloc
+19: mov rbx, rax
+20: test rax, rax
+21: je L36
+22: mov rax, qword ptr [rsi + 0x78]
+23: mov r14, rbx
+24: test rax, rax
+25: je L62
+26: mov r14, rbx
+27: cmp qword ptr [rsi + 0x80], rax
+28: jbe L43
+29: mov rcx, qword ptr [rsi + 0xc8]
+30: cmp dword ptr [rsi + 0x40], 0x2
+31: jl L38
+32: mov rdx, rbx
+33: mov r8d, 0x10000
+34: call extern   ; LZ4_saveDictHC
+35: jmp L41
+36: mov rax, -0x9
+37: jmp L66
+38: mov rdx, rbx
+39: mov r8d, 0x10000
+40: call extern   ; LZ4_saveDict
+41: movsxd r14, eax
+42: add r14, rbx
+43: mov r15, qword ptr [rsi + 0x88]
+44: test r15, r15
+45: je L50
+46: mov rdx, qword ptr [rsi + 0x80]
+47: mov rcx, r14
+48: mov r8, r15
+49: call extern   ; memcpy
+50: mov rdx, qword ptr [rsi + 0x78]
+51: test rdx, rdx
+52: je L62
+53: mov rax, qword ptr [rsi + 0x10]
+54: test rax, rax
+55: je L60
+56: mov rcx, qword ptr [rsi + 0x18]
+57: mov r8, r15
+58: call rax
+59: jmp L62
+60: mov rcx, rdx
+61: call extern   ; free
+62: mov qword ptr [rsi + 0x78], rbx
+63: mov qword ptr [rsi + 0x70], rdi
+64: mov qword ptr [rsi + 0x80], r14
+65: xor eax, eax
+66: add rsp, 0x20
+67: pop rbx
+68: pop rdi
+69: pop rsi
+70: pop r14
+71: pop r15
+72: ret

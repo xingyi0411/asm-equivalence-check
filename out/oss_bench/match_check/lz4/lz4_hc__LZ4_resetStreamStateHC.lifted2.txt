@@ -1,0 +1,30 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rsi, rdx
+5: test cl, 0x7
+6: setne al
+7: test rcx, rcx
+8: sete dl
+9: or dl, al
+10: mov edi, 0x1
+11: jne L24
+12: xor edi, edi
+13: mov r8d, 0x20000
+14: mov rbx, rcx
+15: xor edx, edx
+16: call extern   ; memset
+17: movaps xmm0, xmmword ptr [rip]   ; k_init_40020
+18: movups xmmword ptr [rbx + 0x40020], xmm0
+19: mov qword ptr [rbx + 0x40008], rsi
+20: mov qword ptr [rbx + 0x40000], rsi
+21: mov qword ptr [rbx + 0x40010], rsi
+22: movabs rax, 0x1000000010000
+23: mov qword ptr [rbx + 0x40018], rax
+24: mov eax, edi
+25: add rsp, 0x20
+26: pop rbx
+27: pop rdi
+28: pop rsi
+29: ret

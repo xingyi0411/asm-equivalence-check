@@ -1,0 +1,53 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x30
+6: xor edi, edi
+7: cmp r9d, 0x7e000000
+8: ja L16
+9: mov eax, r9d
+10: and eax, 0x7fffffff
+11: mov r10d, 0x80808081
+12: imul r10, rax
+13: shr r10, 0x27
+14: lea edi, [r10 + r9]
+15: add edi, 0x10
+16: test cl, 0x7
+17: sete al
+18: test rcx, rcx
+19: setne r10b
+20: test r10b, al
+21: jne L26
+22: cmp r9d, 0x7e000001
+23: jae L38
+24: xor esi, esi
+25: jmp L40
+26: mov rbx, r8
+27: mov r8d, 0x4020
+28: mov rsi, rcx
+29: mov r14, rdx
+30: xor edx, edx
+31: mov r15, r9
+32: call extern   ; memset
+33: mov rdx, r14
+34: mov r8, rbx
+35: mov r9, r15
+36: cmp r9d, 0x7e000000
+37: jbe L40
+38: xor eax, eax
+39: jmp L45
+40: and r9d, 0x7fffffff
+41: mov dword ptr [rsp + 0x20], edi
+42: mov dword ptr [rsp + 0x28], 0x1
+43: mov rcx, rsi
+44: call extern   ; LZ4_compress_fastReset_unguarded
+45: nop
+46: add rsp, 0x30
+47: pop rbx
+48: pop rdi
+49: pop rsi
+50: pop r14
+51: pop r15
+52: ret

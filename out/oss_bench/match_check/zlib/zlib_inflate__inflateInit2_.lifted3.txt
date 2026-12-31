@@ -1,0 +1,124 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0x20
+6: mov esi, edx
+7: test r8, r8
+8: sete al
+9: cmp r9d, 0x58
+10: setne dl
+11: or dl, al
+12: mov eax, 0xfffffffa
+13: jne L94
+14: cmp byte ptr [r8], 0x31
+15: jne L94
+16: test rcx, rcx
+17: je L71
+18: mov qword ptr [rcx + 0x20], 0x0
+19: mov rax, qword ptr [rcx + 0x30]
+20: test rax, rax
+21: jne L25
+22: lea rax, [rip]   ; zcalloc
+23: mov qword ptr [rcx + 0x30], rax
+24: mov qword ptr [rcx + 0x40], 0x0
+25: cmp qword ptr [rcx + 0x38], 0x0
+26: jne L29
+27: lea rdx, [rip]   ; zcfree
+28: mov qword ptr [rcx + 0x38], rdx
+29: mov rbx, rcx
+30: mov rcx, qword ptr [rcx + 0x40]
+31: mov edx, 0x1
+32: mov r8d, 0x2080
+33: call rax
+34: test rax, rax
+35: je L73
+36: mov rdi, rax
+37: mov rcx, rax
+38: add rcx, 0x8
+39: mov r8d, 0x2078
+40: xor edx, edx
+41: call extern   ; memset
+42: mov rax, rbx
+43: mov qword ptr [rbx + 0x28], rdi
+44: mov qword ptr [rdi], rbx
+45: mov dword ptr [rdi + 0x8], 0x3f34
+46: mov qword ptr [rdi + 0x50], 0x0
+47: mov r8, qword ptr [rbx + 0x38]
+48: cmp qword ptr [rbx + 0x30], 0x0
+49: je L87
+50: mov r14, qword ptr [rax + 0x28]
+51: test r14, r14
+52: je L87
+53: cmp qword ptr [r14], rax
+54: jne L87
+55: mov ecx, 0xffffc0ac
+56: add ecx, dword ptr [r14 + 0x8]
+57: cmp ecx, -0x20
+58: jb L87
+59: test esi, esi
+60: js L75
+61: mov ebp, esi
+62: shr ebp, 0x4
+63: cmp esi, 0x30
+64: mov ecx, 0x7fffffff
+65: mov edx, 0xf
+66: cmovae edx, ecx
+67: mov esi, esi
+68: and esi, edx
+69: add ebp, 0x5
+70: jmp L79
+71: mov eax, 0xfffffffe
+72: jmp L94
+73: mov eax, 0xfffffffc
+74: jmp L94
+75: cmp esi, -0xf
+76: jb L87
+77: neg esi
+78: xor ebp, ebp
+79: mov ecx, esi
+80: and ecx, -0x8
+81: cmp ecx, 0x8
+82: setne cl
+83: test rsi, rsi
+84: setne dl
+85: test cl, dl
+86: je L101
+87: mov esi, 0xfffffffe
+88: mov rcx, qword ptr [rax + 0x40]
+89: mov rbx, rax
+90: mov rdx, rdi
+91: call r8
+92: mov qword ptr [rbx + 0x28], 0x0
+93: mov eax, esi
+94: add rsp, 0x20
+95: pop rbx
+96: pop rbp
+97: pop rdi
+98: pop rsi
+99: pop r14
+100: ret
+101: mov rdx, qword ptr [r14 + 0x50]
+102: test rdx, rdx
+103: je L110
+104: cmp dword ptr [r14 + 0x3c], esi
+105: je L110
+106: mov rcx, qword ptr [rax + 0x40]
+107: call r8
+108: mov rax, rbx
+109: mov qword ptr [r14 + 0x50], 0x0
+110: mov dword ptr [r14 + 0x10], ebp
+111: mov dword ptr [r14 + 0x14], ebp
+112: mov dword ptr [r14 + 0x3c], esi
+113: mov dword ptr [r14 + 0x38], esi
+114: mov rcx, rax
+115: call extern   ; inflateReset
+116: test eax, eax
+117: je L122
+118: mov esi, eax
+119: mov rax, rbx
+120: mov r8, qword ptr [rbx + 0x38]
+121: jmp L88
+122: xor eax, eax
+123: jmp L94

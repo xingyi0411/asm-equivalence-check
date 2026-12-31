@@ -1,0 +1,100 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: mov eax, 0x42a8
+9: call extern   ; __chkstk
+10: sub rsp, rax
+11: mov r15, r9
+12: mov rsi, r8
+13: mov rdi, rdx
+14: mov r14, rcx
+15: mov rbp, qword ptr [rsp + 0x4310]
+16: lea rbx, [rsp + 0x80]
+17: lea r12, [rsp + 0xa0]
+18: mov r8d, 0x158
+19: mov rcx, r12
+20: xor edx, edx
+21: call extern   ; memset
+22: mov dword ptr [rsp + 0xf8], 0x64
+23: test rbp, rbp
+24: je L27
+25: cmp dword ptr [rbp + 0x20], 0x2
+26: jge L47
+27: lea r13, [rsp + 0x1f8]
+28: mov edx, 0x4020
+29: mov rcx, r13
+30: call extern   ; LZ4_initStream
+31: mov qword ptr [rsp + 0x168], r13
+32: mov dword ptr [rsp + 0x170], 0x10001
+33: mov qword ptr [rsp + 0x30], rbp
+34: mov qword ptr [rsp + 0x20], r15
+35: mov qword ptr [rsp + 0x28], 0x0
+36: mov rcx, r12
+37: mov rdx, r14
+38: mov r8, rdi
+39: mov r9, rsi
+40: call extern   ; LZ4F_compressFrame_usingCDict
+41: mov r14, rax
+42: test rbp, rbp
+43: je L69
+44: cmp dword ptr [rbp + 0x20], 0x2
+45: jge L58
+46: jmp L69
+47: mov qword ptr [rsp + 0x30], rbp
+48: mov qword ptr [rsp + 0x20], r15
+49: mov qword ptr [rsp + 0x28], 0x0
+50: mov rcx, r12
+51: mov rdx, r14
+52: mov r8, rdi
+53: mov r9, rsi
+54: call extern   ; LZ4F_compressFrame_usingCDict
+55: mov r14, rax
+56: cmp dword ptr [rbp + 0x20], 0x2
+57: jl L69
+58: mov rdx, qword ptr [rsp + 0x168]
+59: test rdx, rdx
+60: je L69
+61: mov rax, qword ptr [rsp + 0xb0]
+62: test rax, rax
+63: je L67
+64: mov rcx, qword ptr [rsp + 0xb8]
+65: call rax
+66: jmp L69
+67: mov rcx, rdx
+68: call extern   ; free
+69: mov rcx, qword ptr [rsp + 0x178]
+70: movaps xmm0, xmmword ptr [rsp + 0xa0]
+71: movaps xmm1, xmmword ptr [rsp + 0xb0]
+72: movaps xmmword ptr [rsp + 0x90], xmm1
+73: movaps xmmword ptr [rsp + 0x80], xmm0
+74: mov rdx, rbx
+75: mov r8, rdi
+76: mov r9, rsi
+77: call extern   ; LZ4F_mt_free
+78: mov rdx, qword ptr [rsp + 0x198]
+79: test rdx, rdx
+80: je L89
+81: mov rax, qword ptr [rsp + 0xb0]
+82: test rax, rax
+83: je L87
+84: mov rcx, qword ptr [rsp + 0xb8]
+85: call rax
+86: jmp L89
+87: mov rcx, rdx
+88: call extern   ; free
+89: mov rax, r14
+90: add rsp, 0x42a8
+91: pop rbx
+92: pop rbp
+93: pop rdi
+94: pop rsi
+95: pop r12
+96: pop r13
+97: pop r14
+98: pop r15
+99: ret

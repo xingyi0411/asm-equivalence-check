@@ -1,0 +1,168 @@
+0: push rsi
+1: push rdi
+2: test rdx, rdx
+3: je L27
+4: mov r8, rdx
+5: movsxd r10, dword ptr [rdx + 0x1c]
+6: shl r10, 0x2
+7: cmp dword ptr [rdx + 0x24], 0x0
+8: je L31
+9: mov edx, dword ptr [r8]
+10: test edx, edx
+11: mov eax, 0x4
+12: cmovne eax, edx
+13: mov edx, eax
+14: and edx, -0x4
+15: mov r11, -0x2
+16: cmp edx, 0x4
+17: jne L21
+18: mov eax, eax
+19: lea rdx, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+20: mov r11, qword ptr [rdx + 8*rax - 0x20]
+21: test r11, r11
+22: je L46
+23: mov rax, rcx
+24: xor edx, edx
+25: div r11
+26: jmp L47
+27: mov r11d, 0x10000
+28: mov r10d, 0x4
+29: mov r8d, 0x8
+30: jmp L71
+31: cmp dword ptr [r8 + 0x2c], 0x0
+32: je L35
+33: cmp dword ptr [r8 + 0x4], 0x0
+34: je L87
+35: mov eax, dword ptr [r8]
+36: test rax, rax
+37: je L65
+38: mov edx, eax
+39: and edx, -0x4
+40: mov r11, -0x2
+41: cmp edx, 0x4
+42: jne L66
+43: lea rdx, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+44: mov r11, qword ptr [rdx + 8*rax - 0x20]
+45: jmp L66
+46: xor eax, eax
+47: lea rdx, [r10 + 0x4]
+48: lea r9, [r11 - 0x1]
+49: and r9, rcx
+50: cmp r9, 0x1
+51: mov rsi, rax
+52: sbb rsi, -0x1
+53: imul rsi, rdx
+54: imul rax, r11
+55: cmp rcx, 0x1
+56: adc rax, r9
+57: movsxd rdx, dword ptr [r8 + 0x8]
+58: lea rax, [rax + 4*rdx]
+59: add rax, rsi
+60: add rax, 0x4
+61: xor edx, edx
+62: test dl, dl
+63: jne L71
+64: jmp L84
+65: mov r11d, 0x10000
+66: movsxd rax, dword ptr [r8 + 0x8]
+67: lea r8, [4*rax + 0x4]
+68: mov dl, 0x1
+69: test dl, dl
+70: je L84
+71: test r11, r11
+72: je L79
+73: mov rax, rcx
+74: xor edx, edx
+75: div r11
+76: mov rcx, rax
+77: inc rcx
+78: jmp L80
+79: mov ecx, 0x1
+80: lea rax, [r10 + r11]
+81: add rax, 0x4
+82: imul rax, rcx
+83: add rax, r8
+84: pop rdi
+85: pop rsi
+86: ret
+87: mov edx, dword ptr [r8]
+88: test edx, edx
+89: mov eax, 0x4
+90: cmovne eax, edx
+91: mov edx, eax
+92: and edx, -0x4
+93: mov rsi, -0x2
+94: mov r11, -0x2
+95: cmp edx, 0x4
+96: jne L113
+97: lea edx, [rax - 0x4]
+98: lea r9, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+99: mov rsi, qword ptr [r9 + 8*rdx]
+100: not eax
+101: test al, 0x6
+102: jne L105
+103: mov r11, rsi
+104: jmp L113
+105: mov r9d, 0xffffffff
+106: mov r11d, 0x80000
+107: and r9, rsi
+108: je L113
+109: mov eax, 0x80000
+110: xor edx, edx
+111: div r9
+112: sub r11, rdx
+113: test rcx, rcx
+114: je L126
+115: mov rax, r11
+116: or rax, rcx
+117: shr rax, 0x20
+118: jne L128
+119: test r11, r11
+120: je L135
+121: mov rax, rcx
+122: xor edx, edx
+123: div r11
+124: mov r9, rax
+125: jmp L136
+126: mov ecx, 0x1
+127: jmp L151
+128: test r11, r11
+129: je L145
+130: mov rax, rcx
+131: xor edx, edx
+132: div r11
+133: mov r9, rax
+134: jmp L138
+135: xor r9d, r9d
+136: test r11, r11
+137: je L148
+138: xor edi, edi
+139: mov rax, rcx
+140: xor edx, edx
+141: div r11
+142: cmp rdx, 0x1
+143: sbb rdi, rdi
+144: jmp L149
+145: mov rdi, -0x1
+146: xor r9d, r9d
+147: jmp L149
+148: mov rdi, -0x1
+149: lea rcx, [r9 + rdi]
+150: inc rcx
+151: movsxd rax, dword ptr [r8 + 0x8]
+152: lea r8, [4*rax + 0x4]
+153: test rsi, rsi
+154: je L161
+155: lea rax, [rsi + r11]
+156: dec rax
+157: xor edx, edx
+158: div rsi
+159: mov rdx, rax
+160: jmp L162
+161: xor edx, edx
+162: lea rax, [r10 + 0x4]
+163: imul rax, rdx
+164: add rax, r11
+165: imul rax, rcx
+166: add rax, r8
+167: jmp L61

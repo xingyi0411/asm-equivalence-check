@@ -1,0 +1,97 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x28
+9: mov rsi, r8
+10: mov rbx, rdx
+11: mov rdi, rcx
+12: mov r12, qword ptr [r8]
+13: mov r13, qword ptr [rcx]
+14: mov eax, r12d
+15: xor eax, 0xff
+16: test al, 0x6
+17: je L38
+18: mov eax, r12d
+19: and eax, 0x3
+20: cmp eax, 0x1
+21: jne L50
+22: mov r14, qword ptr [rbx]
+23: shr r12, 0x8
+24: mov rdx, qword ptr [rsi + 0x8]
+25: mov rcx, r14
+26: mov r8, r12
+27: call extern   ; memcpy
+28: mov byte ptr [r14 + r12], 0x0
+29: mov rax, qword ptr [rsi]
+30: mov qword ptr [r13], rax
+31: mov qword ptr [r13 + 0x8], r14
+32: add r13, 0x10
+33: mov qword ptr [rdi], r13
+34: lea rax, [r14 + r12]
+35: inc rax
+36: mov qword ptr [rbx], rax
+37: jmp L85
+38: mov r14, r9
+39: mov rbp, r12
+40: shr rbp, 0x8
+41: mov r15, qword ptr [rsi + 0x8]
+42: test al, 0x1
+43: jne L56
+44: cmp r12, 0x100
+45: jb L48
+46: mov rax, qword ptr [r15 + 0x10]
+47: mov r15, qword ptr [rax + 0x10]
+48: add rbp, rbp
+49: jmp L59
+50: mov qword ptr [r13], r12
+51: mov rax, qword ptr [rsi + 0x8]
+52: mov qword ptr [r13 + 0x8], rax
+53: add r13, 0x10
+54: mov qword ptr [rdi], r13
+55: jmp L85
+56: cmp r12, 0x100
+57: jb L80
+58: mov r15, qword ptr [r15 + 0x10]
+59: lea rax, [r13 + 0x10]
+60: mov qword ptr [rdi], rax
+61: mov r12d, 0x1
+62: test rbp, rbp
+63: je L74
+64: nop
+65: mov rcx, rdi
+66: mov rdx, rbx
+67: mov r8, r15
+68: mov r9, r14
+69: call extern   ; yyjson_imut_copy
+70: add r12, rax
+71: mov r15, qword ptr [r15 + 0x10]
+72: dec rbp
+73: jne L65
+74: mov rax, qword ptr [rsi]
+75: mov qword ptr [r13], rax
+76: mov rax, r12
+77: shl rax, 0x4
+78: mov qword ptr [r13 + 0x8], rax
+79: jmp L86
+80: lea rax, [r13 + 0x10]
+81: mov qword ptr [rdi], rax
+82: mov rax, qword ptr [rsi]
+83: mov qword ptr [r13], rax
+84: mov qword ptr [r13 + 0x8], 0x10
+85: mov r12d, 0x1
+86: mov rax, r12
+87: add rsp, 0x28
+88: pop rbx
+89: pop rbp
+90: pop rdi
+91: pop rsi
+92: pop r12
+93: pop r13
+94: pop r14
+95: pop r15
+96: ret

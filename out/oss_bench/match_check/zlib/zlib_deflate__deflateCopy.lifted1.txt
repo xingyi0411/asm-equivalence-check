@@ -1,0 +1,174 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: test rcx, rcx
+6: je L136
+7: test rdx, rdx
+8: je L131
+9: mov r9, qword ptr [rdx + 0x30]
+10: test r9, r9
+11: je L131
+12: cmp qword ptr [rdx + 0x38], 0x0
+13: je L131
+14: mov rdi, qword ptr [rdx + 0x28]
+15: test rdi, rdi
+16: je L131
+17: cmp qword ptr [rdi], rdx
+18: jne L131
+19: mov eax, dword ptr [rdi + 0x8]
+20: lea r8d, [rax - 0x72]
+21: cmp r8d, -0x39
+22: jb L28
+23: lea r8d, [rax + 0x7]
+24: movzx r8d, r8b
+25: movabs r10, 0x100400400011001
+26: bt r10, r8
+27: jb L32
+28: cmp rax, 0x2a
+29: je L32
+30: cmp eax, 0x29a
+31: jne L131
+32: mov rbx, rcx
+33: mov r14, rdx
+34: mov rcx, qword ptr [rdx + 0x40]
+35: mov edx, 0x1
+36: mov r8d, 0x1720
+37: call r9
+38: test rax, rax
+39: je L170
+40: mov rsi, rax
+41: mov r8d, 0x1720
+42: mov rcx, rax
+43: mov rdx, rdi
+44: call extern   ; memcpy
+45: mov edx, dword ptr [rsi + 0x44]
+46: mov rcx, qword ptr [r14 + 0x40]
+47: mov r8d, 0x2
+48: call qword ptr [r14 + 0x30]
+49: mov qword ptr [rsi + 0x50], rax
+50: mov edx, dword ptr [rsi + 0x44]
+51: mov rcx, qword ptr [r14 + 0x40]
+52: mov r8d, 0x2
+53: call qword ptr [r14 + 0x30]
+54: mov qword ptr [rsi + 0x60], rax
+55: mov edx, dword ptr [rsi + 0x74]
+56: mov rcx, qword ptr [r14 + 0x40]
+57: mov r8d, 0x2
+58: call qword ptr [r14 + 0x30]
+59: mov qword ptr [rsi + 0x68], rax
+60: mov rcx, qword ptr [r14 + 0x40]
+61: mov edx, dword ptr [rsi + 0x16f0]
+62: mov r8d, 0x4
+63: call qword ptr [r14 + 0x30]
+64: mov qword ptr [rsi + 0x10], rax
+65: cmp qword ptr [rsi + 0x50], 0x0
+66: je L143
+67: cmp qword ptr [rsi + 0x60], 0x0
+68: je L143
+69: test rax, rax
+70: je L143
+71: cmp qword ptr [rsi + 0x68], 0x0
+72: je L143
+73: movups xmm0, xmmword ptr [r14]
+74: movups xmm1, xmmword ptr [r14 + 0x10]
+75: movups xmm2, xmmword ptr [r14 + 0x20]
+76: movups xmm3, xmmword ptr [r14 + 0x30]
+77: movups xmmword ptr [rbx + 0x20], xmm2
+78: mov rax, qword ptr [r14 + 0x50]
+79: mov qword ptr [rbx + 0x50], rax
+80: movups xmm2, xmmword ptr [r14 + 0x40]
+81: movups xmmword ptr [rbx + 0x40], xmm2
+82: movups xmmword ptr [rbx + 0x30], xmm3
+83: movups xmmword ptr [rbx + 0x10], xmm1
+84: movups xmmword ptr [rbx], xmm0
+85: mov qword ptr [rbx + 0x28], rsi
+86: mov qword ptr [rsi], rbx
+87: mov r8d, dword ptr [rdi + 0x1718]
+88: mov rdx, qword ptr [rdi + 0x50]
+89: mov rcx, qword ptr [rsi + 0x50]
+90: call extern   ; memcpy
+91: mov eax, dword ptr [rsi + 0x44]
+92: mov rcx, qword ptr [rsi + 0x60]
+93: mov rdx, qword ptr [rdi + 0x60]
+94: cmp dword ptr [rdi + 0x171c], 0x0
+95: jne L100
+96: mov r8d, dword ptr [rdi + 0x94]
+97: sub r8d, dword ptr [rdi + 0x1708]
+98: cmp eax, r8d
+99: jae L101
+100: mov r8d, eax
+101: mov r8d, r8d
+102: add r8, r8
+103: call extern   ; memcpy
+104: mov r8d, dword ptr [rsi + 0x74]
+105: add r8, r8
+106: mov rdx, qword ptr [rdi + 0x68]
+107: mov rcx, qword ptr [rsi + 0x68]
+108: call extern   ; memcpy
+109: mov rcx, qword ptr [rdi + 0x20]
+110: sub rcx, qword ptr [rdi + 0x10]
+111: add rcx, qword ptr [rsi + 0x10]
+112: mov qword ptr [rsi + 0x20], rcx
+113: mov r8d, dword ptr [rdi + 0x28]
+114: mov rdx, qword ptr [rdi + 0x20]
+115: call extern   ; memcpy
+116: mov ecx, dword ptr [rsi + 0x16f0]
+117: add rcx, qword ptr [rsi + 0x10]
+118: mov qword ptr [rsi + 0x16e8], rcx
+119: mov r8d, dword ptr [rdi + 0x16f4]
+120: mov rdx, qword ptr [rdi + 0x16e8]
+121: call extern   ; memcpy
+122: lea rax, [rsi + 0xbc]
+123: mov qword ptr [rsi + 0xb40], rax
+124: lea rax, [rsi + 0x9b0]
+125: mov qword ptr [rsi + 0xb58], rax
+126: lea rdx, [rsi + 0xaa4]
+127: add rsi, 0xb70
+128: xor eax, eax
+129: mov rcx, rsi
+130: jmp L134
+131: add rcx, 0x28
+132: mov eax, 0xfffffffe
+133: xor edx, edx
+134: mov qword ptr [rcx], rdx
+135: jmp L137
+136: mov eax, 0xfffffffe
+137: add rsp, 0x28
+138: pop rbx
+139: pop rdi
+140: pop rsi
+141: pop r14
+142: ret
+143: test rax, rax
+144: je L148
+145: mov rcx, qword ptr [r14 + 0x40]
+146: mov rdx, rax
+147: call qword ptr [r14 + 0x38]
+148: mov rdx, qword ptr [rsi + 0x68]
+149: test rdx, rdx
+150: mov rax, r14
+151: je L155
+152: mov rcx, qword ptr [rax + 0x40]
+153: call qword ptr [r14 + 0x38]
+154: mov rax, r14
+155: mov rdx, qword ptr [rsi + 0x60]
+156: test rdx, rdx
+157: je L161
+158: mov rcx, qword ptr [rax + 0x40]
+159: call qword ptr [r14 + 0x38]
+160: mov rax, r14
+161: mov rdx, qword ptr [rsi + 0x50]
+162: test rdx, rdx
+163: je L167
+164: mov rcx, qword ptr [rax + 0x40]
+165: call qword ptr [r14 + 0x38]
+166: mov rax, r14
+167: mov rcx, qword ptr [rax + 0x40]
+168: mov rdx, rsi
+169: call qword ptr [rax + 0x38]
+170: mov rcx, rbx
+171: add rcx, 0x28
+172: mov eax, 0xfffffffc
+173: jmp L133
