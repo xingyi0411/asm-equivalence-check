@@ -1,0 +1,48 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: mov rdi, r8
+7: mov rsi, rcx
+8: cmp rdx, rcx
+9: je L43
+10: mov rbx, rdx
+11: mov r14, rsi
+12: sub r14, rdx
+13: cmp rdi, r14
+14: jbe L30
+15: xor r15d, r15d
+16: nop word ptr [rax + rax]
+17: mov rcx, rsi
+18: mov rdx, rbx
+19: mov r8, r14
+20: call extern   ; memcpy
+21: add rsi, r14
+22: sub rdi, r14
+23: cmp r14, 0x800
+24: cmovb r14, r15
+25: add rbx, r14
+26: mov r14, rsi
+27: sub r14, rbx
+28: cmp rdi, r14
+29: ja L17
+30: mov rcx, rsi
+31: mov rdx, rbx
+32: mov r8, rdi
+33: call extern   ; memcpy
+34: add rsi, rdi
+35: mov rax, rsi
+36: add rsp, 0x20
+37: pop rbx
+38: pop rdi
+39: pop rsi
+40: pop r14
+41: pop r15
+42: ret
+43: mov rcx, rsi
+44: xor edx, edx
+45: mov r8, rdi
+46: call extern   ; memset
+47: jmp L34

@@ -1,0 +1,112 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: test rdx, rdx
+6: je L46
+7: mov rbx, rcx
+8: mov rax, qword ptr [rcx]
+9: mov rcx, qword ptr [rcx + 0x10]
+10: test rax, rax
+11: je L20
+12: test rcx, rcx
+13: je L46
+14: mov rdi, rdx
+15: mov r14, r8
+16: mov rcx, qword ptr [rbx + 0x18]
+17: mov edx, 0x38
+18: call rax
+19: jmp L26
+20: or rcx, qword ptr [rbx + 0x8]
+21: jne L46
+22: mov rdi, rdx
+23: mov r14, r8
+24: mov ecx, 0x38
+25: call extern   ; malloc
+26: mov rsi, rax
+27: test rax, rax
+28: je L46
+29: mov rax, r14
+30: movups xmm0, xmmword ptr [rbx]
+31: movups xmm1, xmmword ptr [rbx + 0x10]
+32: movups xmmword ptr [rsi + 0x10], xmm1
+33: movups xmmword ptr [rsi], xmm0
+34: cmp r14, 0x10000
+35: lea r14, [rdi + r14 - 0x10000]
+36: cmovbe r14, rdi
+37: mov edi, 0x10000
+38: cmovb rdi, rax
+39: mov rax, qword ptr [rbx]
+40: test rax, rax
+41: je L54
+42: mov rcx, qword ptr [rbx + 0x18]
+43: mov rdx, rdi
+44: call rax
+45: jmp L56
+46: xor esi, esi
+47: mov rax, rsi
+48: add rsp, 0x28
+49: pop rbx
+50: pop rdi
+51: pop rsi
+52: pop r14
+53: ret
+54: mov rcx, rdi
+55: call extern   ; malloc
+56: mov qword ptr [rsi + 0x20], rax
+57: mov rax, qword ptr [rbx]
+58: test rax, rax
+59: je L64
+60: mov rcx, qword ptr [rbx + 0x18]
+61: mov edx, 0x4020
+62: call rax
+63: jmp L66
+64: mov ecx, 0x4020
+65: call extern   ; malloc
+66: mov qword ptr [rsi + 0x28], rax
+67: mov rax, qword ptr [rbx]
+68: test rax, rax
+69: je L74
+70: mov rcx, qword ptr [rbx + 0x18]
+71: mov edx, 0x40038
+72: call rax
+73: jmp L76
+74: mov ecx, 0x40038
+75: call extern   ; malloc
+76: mov qword ptr [rsi + 0x30], rax
+77: mov rcx, qword ptr [rsi + 0x20]
+78: test rcx, rcx
+79: je L87
+80: cmp qword ptr [rsi + 0x28], 0x0
+81: sete dl
+82: test rax, rax
+83: sete al
+84: or al, dl
+85: cmp al, 0x1
+86: jne L91
+87: mov rcx, rsi
+88: call extern   ; LZ4F_freeCDict
+89: xor esi, esi
+90: jmp L47
+91: mov rdx, r14
+92: mov r8, rdi
+93: call extern   ; memcpy
+94: mov rcx, qword ptr [rsi + 0x28]
+95: mov edx, 0x4020
+96: call extern   ; LZ4_initStream
+97: mov rdx, qword ptr [rsi + 0x20]
+98: mov rcx, qword ptr [rsi + 0x28]
+99: mov r8d, edi
+100: call extern   ; LZ4_loadDictSlow
+101: mov rcx, qword ptr [rsi + 0x30]
+102: mov edx, 0x40038
+103: call extern   ; LZ4_initStreamHC
+104: mov rcx, qword ptr [rsi + 0x30]
+105: mov edx, 0x9
+106: call extern   ; LZ4_setCompressionLevel
+107: mov rdx, qword ptr [rsi + 0x20]
+108: mov rcx, qword ptr [rsi + 0x30]
+109: mov r8d, edi
+110: call extern   ; LZ4_loadDictHC
+111: jmp L47

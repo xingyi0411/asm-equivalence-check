@@ -1,0 +1,90 @@
+// Clean C++17 declarations & helper structs for `yyjson` (0 AI / 0 API).
+#pragma once
+#include "yyjson_runtime.hpp"
+#include "yyjson_recovered_types.hpp"
+
+namespace ssere::repo_yyjson::tu_yyjson_core {
+void bigint_set_buf(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6);
+void default_free(uint64_t /*a1*/, uint64_t a2);
+uint64_t default_malloc(uint64_t /*a1*/, uint64_t a2);
+uint64_t default_realloc(uint64_t /*a1*/, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+void dyn_free(uint64_t a1, uint64_t a2);
+uint64_t dyn_malloc(uint64_t a1, uint64_t a2);
+uint64_t dyn_realloc(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t is_truncated_end(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint32_t a5);
+uint64_t mut_write_root(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7);
+void null_free();
+uint32_t null_malloc();
+uint32_t null_realloc();
+uint64_t patch_op_get(uint64_t a1);
+void pool_free(uint64_t a1, uint64_t a2);
+uint64_t pool_malloc(uint64_t a1, uint64_t a2);
+uint64_t pool_realloc(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t read_num_hex(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t read_num_raw(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t read_root_single(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint32_t a5, uint64_t a6);
+uint64_t read_str_id(uint64_t a1, uint32_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint64_t read_str_sq(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t skip_trivia(uint64_t a1, uint64_t a2, uint32_t a3);
+uint64_t unsafe_yyjson_equals(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t unsafe_yyjson_mut_equals(uint64_t a1, uint64_t a2);
+uint64_t unsafe_yyjson_mut_ptr_getx(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint64_t unsafe_yyjson_mut_ptr_putx(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint32_t a6, uint32_t a7, uint64_t a8, uint64_t a9);
+uint64_t unsafe_yyjson_mut_ptr_removex(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint64_t unsafe_yyjson_mut_ptr_replacex(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6);
+uint64_t unsafe_yyjson_mut_val_mut_copy(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t unsafe_yyjson_ptr_getx(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t unsafe_yyjson_str_pool_grow(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t unsafe_yyjson_val_pool_grow(uint64_t a1, uint64_t a2, uint64_t a3);
+uint64_t write_f32_raw(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t write_f64_raw(uint64_t a1, uint64_t a2, uint32_t a3);
+uint64_t write_f64_raw_fixed(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4);
+uint64_t write_root(uint64_t a1, uint32_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6);
+void yyjson_alc_dyn_free(uint64_t a1);
+uint64_t yyjson_alc_dyn_new();
+uint64_t yyjson_alc_pool_init(uint64_t a1, uint64_t a2, uint64_t a3);
+uint64_t yyjson_doc_mut_copy(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_imut_copy(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+void yyjson_incr_free(uint64_t a1, uint64_t /*a2*/, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8, uint64_t a9, uint64_t a10, uint64_t a11, uint64_t a12);
+uint64_t yyjson_incr_new(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_incr_read(uint64_t a1, uint64_t a2, uint64_t a3);
+uint64_t yyjson_locate_pos(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6);
+uint64_t yyjson_merge_patch(uint64_t a1, uint64_t a2, uint64_t a3);
+void yyjson_mut_doc_free(uint64_t a1, uint64_t /*a2*/, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8, uint64_t a9, uint64_t a10, uint64_t a11, uint64_t a12);
+uint64_t yyjson_mut_doc_imut_copy(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_mut_doc_mut_copy(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_mut_doc_new(uint64_t a1, uint64_t /*a2*/, uint64_t a3, uint64_t a4);
+uint64_t yyjson_mut_doc_set_str_pool_size(uint64_t a1, uint64_t a2);
+uint64_t yyjson_mut_doc_set_val_pool_size(uint64_t a1, uint64_t a2);
+uint64_t yyjson_mut_equals_impl(uint64_t a1, uint64_t a2, uint32_t a3);
+uint64_t yyjson_mut_merge_patch(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_mut_patch(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint32_t yyjson_mut_stat(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_mut_val_imut_copy(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t yyjson_mut_val_mut_copy(uint64_t a1, uint64_t a2, uint64_t a3);
+uint64_t yyjson_mut_val_write_buf(uint64_t a1, uint64_t a2, uint64_t a3, uint32_t a4, uint64_t a5);
+uint32_t yyjson_mut_val_write_file(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint32_t yyjson_mut_val_write_fp(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_mut_val_write_opts(uint64_t a1, uint32_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_mut_write_buf(uint64_t a1, uint64_t a2, uint64_t a3, uint32_t a4, uint64_t a5);
+uint32_t yyjson_mut_write_file(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint32_t yyjson_mut_write_fp(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_mut_write_opts(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_patch(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_read_file(uint64_t a1, uint32_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_read_fp(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4);
+uint64_t yyjson_read_number(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t /*a4*/, uint64_t a5);
+uint64_t yyjson_read_opts(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_val_mut_copy(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t yyjson_val_write_buf(uint64_t a1, uint64_t a2, uint64_t a3, uint32_t a4, uint64_t a5);
+uint32_t yyjson_val_write_file(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint32_t yyjson_val_write_fp(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_val_write_opts(uint64_t a1, uint32_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+uint32_t yyjson_version();
+uint64_t yyjson_write_buf(uint64_t a1, uint64_t a2, uint64_t a3, uint32_t a4, uint64_t a5);
+uint32_t yyjson_write_file(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint32_t yyjson_write_fp(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4, uint64_t a5);
+uint64_t yyjson_write_number(uint64_t a1, uint64_t a2, uint64_t /*a3*/, uint64_t a4);
+uint64_t yyjson_write_opts(uint64_t a1, uint32_t a2, uint64_t a3, uint64_t a4, uint64_t a5);
+} // namespace ssere::repo_yyjson::tu_yyjson_core
+

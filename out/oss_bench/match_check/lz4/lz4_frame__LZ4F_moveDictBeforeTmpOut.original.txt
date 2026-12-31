@@ -1,0 +1,38 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rdi, rdx
+5: mov rsi, rcx
+6: mov rcx, qword ptr [rcx + 0xb8]
+7: mov rbx, qword ptr [rsi + 0xd0]
+8: mov rax, qword ptr [rsi + 0xd8]
+9: cmp rax, 0x10000
+10: setb dl
+11: sub rbx, rcx
+12: setne r8b
+13: and r8b, dl
+14: cmp r8b, 0x1
+15: jne L29
+16: mov r8d, 0x10000
+17: sub r8, rax
+18: cmp r8, rbx
+19: cmovae r8, rbx
+20: add rcx, rbx
+21: sub rcx, r8
+22: mov rdx, qword ptr [rsi + 0xc8]
+23: mov rax, qword ptr [rsi + 0xe0]
+24: add rax, r8
+25: sub rdx, rax
+26: add rdx, qword ptr [rsi + 0xc0]
+27: call extern   ; memcpy
+28: mov rcx, qword ptr [rsi + 0xb8]
+29: mov qword ptr [rsi + 0xc0], rcx
+30: add rbx, rdi
+31: add rbx, qword ptr [rsi + 0xe0]
+32: mov qword ptr [rsi + 0xc8], rbx
+33: add rsp, 0x20
+34: pop rbx
+35: pop rdi
+36: pop rsi
+37: ret

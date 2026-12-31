@@ -1,0 +1,100 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x30
+8: mov rdi, rdx
+9: mov rsi, rcx
+10: test rdx, rdx
+11: je L14
+12: mov r14, qword ptr [rdi]
+13: jmp L15
+14: xor r14d, r14d
+15: mov r15, qword ptr [rsi + 0x30]
+16: add r15, qword ptr [rsi + 0x20]
+17: jb L42
+18: cmp dword ptr [rsi + 0x58], 0x0
+19: je L42
+20: mov rbx, qword ptr [rsi + 0x8]
+21: mov rax, r14
+22: sub rax, r15
+23: mov r12, r15
+24: sub r12, r14
+25: cmovb r12, rax
+26: nop word ptr cs:[rax + rax]
+27: test r12, r12
+28: je L52
+29: cmp r12, 0x40000000
+30: mov r13d, 0x40000000
+31: cmovb r13, r12
+32: mov edx, r13d
+33: neg edx
+34: cmp r15, r14
+35: cmovbe edx, r13d
+36: mov rcx, rbx
+37: mov r8d, 0x1
+38: call extern   ; fseek
+39: sub r12, r13
+40: test eax, eax
+41: je L27
+42: mov ecx, 0x17
+43: add rsp, 0x30
+44: pop rbx
+45: pop rdi
+46: pop rsi
+47: pop r12
+48: pop r13
+49: pop r14
+50: pop r15
+51: jmp extern   ; LZ4F_encodeError
+52: mov qword ptr [rsi + 0x30], r14
+53: xorps xmm0, xmm0
+54: movups xmmword ptr [rsi + 0x18], xmm0
+55: test rdi, rdi
+56: je L75
+57: mov r8, qword ptr [rdi + 0x8]
+58: mov qword ptr [rsi + 0x38], r8
+59: cmp dword ptr [rdi + 0x38], 0x0
+60: je L78
+61: sub r8, qword ptr [rdi + 0x10]
+62: lea rdx, [rdi + 0x18]
+63: mov rcx, qword ptr [rsi]
+64: mov qword ptr [rsp + 0x20], 0x0
+65: xor r9d, r9d
+66: call extern   ; LZ4F_resumeFrame
+67: mov rbx, rax
+68: mov rcx, rax
+69: call extern   ; LZ4F_isError
+70: test eax, eax
+71: je L97
+72: mov rax, rbx
+73: mov qword ptr [rsi + 0x50], rbx
+74: jmp L88
+75: lea rdi, [rsi + 0x38]
+76: mov qword ptr [rsi + 0x38], 0x0
+77: jmp L79
+78: lea rdi, [rsi + 0x38]
+79: mov rcx, qword ptr [rsi]
+80: call extern   ; LZ4F_resetDecompressionContext
+81: xor eax, eax
+82: mov qword ptr [rsi + 0x48], rax
+83: mov dword ptr [rsi + 0x5c], 0x1
+84: mov rax, qword ptr [rdi]
+85: mov qword ptr [rsi + 0x40], rax
+86: mov qword ptr [rsi + 0x50], 0x0
+87: xor eax, eax
+88: add rsp, 0x30
+89: pop rbx
+90: pop rdi
+91: pop rsi
+92: pop r12
+93: pop r13
+94: pop r14
+95: pop r15
+96: ret
+97: add rdi, 0x10
+98: mov eax, 0x4
+99: jmp L82

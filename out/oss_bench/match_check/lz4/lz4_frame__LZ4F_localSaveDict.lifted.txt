@@ -1,0 +1,26 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rsi, rcx
+4: mov edx, 0x20000
+5: call extern   ; LZ4F_ensureTmpBuff
+6: cmp rax, -0x19
+7: ja L22
+8: mov rdi, rax
+9: mov rcx, qword ptr [rsi + 0xc8]
+10: mov rdx, qword ptr [rsi + 0x78]
+11: cmp dword ptr [rsi + 0x40], 0x2
+12: jl L16
+13: mov r8d, 0x10000
+14: call extern   ; LZ4_saveDictHC
+15: jmp L18
+16: mov r8d, 0x10000
+17: call extern   ; LZ4_saveDict
+18: cdqe
+19: add rax, qword ptr [rsi + 0x78]
+20: mov qword ptr [rsi + 0x80], rax
+21: mov rax, rdi
+22: add rsp, 0x28
+23: pop rdi
+24: pop rsi
+25: ret

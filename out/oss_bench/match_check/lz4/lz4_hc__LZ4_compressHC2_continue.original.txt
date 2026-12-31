@@ -1,0 +1,82 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0x40
+6: mov ebx, r9d
+7: mov rsi, r8
+8: mov rdi, rdx
+9: mov r14, rcx
+10: mov edx, dword ptr [rsp + 0x90]
+11: cmp edx, 0xc
+12: mov r8d, 0xc
+13: mov eax, 0xc
+14: cmovb eax, edx
+15: test edx, edx
+16: mov edx, 0x9
+17: cmovle eax, edx
+18: movzx r9d, word ptr [rcx + 0x40024]
+19: test r9w, r9w
+20: jle L24
+21: cmp r9w, 0xc
+22: cmovb r8d, r9d
+23: jmp L25
+24: mov r8w, 0x9
+25: movzx r8d, r8w
+26: lea r8, [r8 + 4*r8]
+27: lea r9, [rip]   ; k_clTable
+28: cmp dword ptr [r9 + 4*r8], 0x0
+29: sete r8b
+30: test eax, eax
+31: cmovne edx, eax
+32: lea rdx, [rdx + 4*rdx]
+33: cmp dword ptr [r9 + 4*rdx], 0x0
+34: sete dl
+35: cmp r8b, dl
+36: je L57
+37: mov rdx, qword ptr [r14 + 0x40008]
+38: test rdx, rdx
+39: je L57
+40: mov r8, qword ptr [r14 + 0x40000]
+41: mov r9d, dword ptr [r14 + 0x40018]
+42: cmp r8, rdx
+43: ja L46
+44: cmp r9d, dword ptr [r14 + 0x4001c]
+45: jbe L57
+46: lea r10, [r14 + 0x40000]
+47: sub r8d, edx
+48: add r9d, r8d
+49: test eax, eax
+50: mov dword ptr [r14 + 0x40018], r9d
+51: mov edx, 0x9
+52: cmovne edx, eax
+53: mov qword ptr [r14 + 0x40028], 0x0
+54: xorps xmm0, xmm0
+55: movups xmmword ptr [r10], xmm0
+56: mov eax, edx
+57: mov word ptr [r14 + 0x40024], ax
+58: mov ecx, ebx
+59: call extern   ; LZ4_compressBound
+60: mov ebp, eax
+61: mov dword ptr [rsp + 0x3c], ebx
+62: mov ecx, ebx
+63: call extern   ; LZ4_compressBound
+64: xor ecx, ecx
+65: cmp ebp, eax
+66: setl cl
+67: mov dword ptr [rsp + 0x20], ebp
+68: mov dword ptr [rsp + 0x28], ecx
+69: lea r9, [rsp + 0x3c]
+70: mov rcx, r14
+71: mov rdx, rdi
+72: mov r8, rsi
+73: call extern   ; LZ4_compressHC_continue_generic
+74: nop
+75: add rsp, 0x40
+76: pop rbx
+77: pop rbp
+78: pop rdi
+79: pop rsi
+80: pop r14
+81: ret

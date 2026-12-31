@@ -1,0 +1,10 @@
+0: sub rsp, 0x28
+1: movsxd rdx, edx
+2: call extern   ; gzseek64
+3: movsxd rcx, eax
+4: cmp rcx, rax
+5: mov eax, 0xffffffff
+6: cmovne ecx, eax
+7: mov eax, ecx
+8: add rsp, 0x28
+9: ret

@@ -1,0 +1,33 @@
+0: push rbx
+1: sub rsp, 0x30
+2: mov r10d, dword ptr [rsp + 0x60]
+3: cmp r9d, 0x7e000001
+4: setae r11b
+5: test r10d, r10d
+6: setle bl
+7: xor eax, eax
+8: or bl, r11b
+9: jne L27
+10: test r9d, r9d
+11: je L17
+12: mov rax, qword ptr [rsp + 0x68]
+13: mov dword ptr [rsp + 0x28], eax
+14: mov dword ptr [rsp + 0x20], r10d
+15: call extern   ; LZ4_compress_fast_continue_unguarded
+16: jmp L27
+17: mov eax, dword ptr [rcx + 0x4018]
+18: test rax, rax
+19: je L30
+20: add rax, qword ptr [rcx + 0x4000]
+21: cmp rax, rdx
+22: je L25
+23: mov qword ptr [rcx + 0x4000], rdx
+24: mov dword ptr [rcx + 0x4018], 0x0
+25: mov byte ptr [r8], 0x0
+26: mov eax, 0x1
+27: add rsp, 0x30
+28: pop rbx
+29: ret
+30: test rdx, rdx
+31: jne L23
+32: jmp L25

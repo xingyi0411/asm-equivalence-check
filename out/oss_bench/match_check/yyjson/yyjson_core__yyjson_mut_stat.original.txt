@@ -1,0 +1,87 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: mov rsi, r8
+7: mov rbx, rdx
+8: movzx eax, byte ptr [rcx]
+9: mov rdx, qword ptr [rdx]
+10: inc rdx
+11: mov qword ptr [rbx], rdx
+12: mov r8d, eax
+13: not r8b
+14: test r8b, 0x6
+15: jne L63
+16: test r8b, 0x7
+17: sete al
+18: mov r8, qword ptr [rcx]
+19: mov r14, qword ptr [rcx + 0x8]
+20: mov r15, r8
+21: shr r15, 0x8
+22: mov ecx, eax
+23: shl r15, cl
+24: add rdx, r15
+25: mov qword ptr [rbx], rdx
+26: mov dil, 0x1
+27: cmp r8, 0x100
+28: jb L77
+29: cmp r15, 0x1
+30: adc r15, 0x0
+31: jmp L36
+32: nop word ptr [rax + rax]
+33: mov r14, qword ptr [r14 + 0x10]
+34: dec r15
+35: je L77
+36: mov rax, qword ptr [r14]
+37: mov ecx, eax
+38: and cl, 0x3
+39: cmp cl, 0x1
+40: jne L52
+41: shr rax, 0x8
+42: mov rcx, qword ptr [rsi]
+43: mov rdx, rcx
+44: not rdx
+45: cmp rax, rdx
+46: jae L85
+47: add rax, rcx
+48: inc rax
+49: mov qword ptr [rsi], rax
+50: jmp L33
+51: nop word ptr cs:[rax + rax]
+52: not al
+53: test al, 0x6
+54: jne L33
+55: mov rcx, r14
+56: mov rdx, rbx
+57: mov r8, rsi
+58: call extern   ; yyjson_mut_stat
+59: test al, al
+60: je L85
+61: dec qword ptr [rbx]
+62: jmp L33
+63: and al, 0x3
+64: mov dil, 0x1
+65: cmp al, 0x1
+66: jne L77
+67: mov rax, qword ptr [rcx]
+68: shr rax, 0x8
+69: mov rcx, qword ptr [rsi]
+70: mov rdx, rcx
+71: not rdx
+72: cmp rax, rdx
+73: jae L85
+74: add rax, rcx
+75: inc rax
+76: mov qword ptr [rsi], rax
+77: mov eax, edi
+78: add rsp, 0x20
+79: pop rbx
+80: pop rdi
+81: pop rsi
+82: pop r14
+83: pop r15
+84: ret
+85: xor edi, edi
+86: jmp L77

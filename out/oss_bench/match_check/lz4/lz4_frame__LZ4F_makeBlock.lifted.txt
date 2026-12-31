@@ -1,0 +1,87 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x38
+9: mov r15, rdx
+10: movsxd r13, dword ptr [rsp + 0xc0]
+11: lea rax, [4*r13 + 0x4]
+12: mov r14, -0xb
+13: sub r15, rax
+14: jbe L76
+15: mov rbx, r9
+16: mov rsi, rcx
+17: mov rax, qword ptr [rsp + 0xb8]
+18: mov rcx, qword ptr [rsp + 0xa8]
+19: lea edx, [r9 - 0x1]
+20: movsxd rdx, edx
+21: cmp r9, 0x2
+22: mov r9d, 0x1
+23: cmovae r9, rdx
+24: mov r10, qword ptr [rsp + 0xa0]
+25: cmp r15, r9
+26: cmovb r9, r15
+27: mov edx, dword ptr [rsp + 0xb0]
+28: mov r9d, r9d
+29: mov edi, ebx
+30: lea rbp, [rsi + 0x4]
+31: mov qword ptr [rsp + 0x30], rax
+32: mov qword ptr [rsp + 0x28], rdx
+33: mov qword ptr [rsp + 0x20], r9
+34: mov r12, r8
+35: mov rdx, r8
+36: mov r8, rbp
+37: mov r9, rdi
+38: call r10
+39: test eax, eax
+40: setne dl
+41: mov ecx, eax
+42: cmp rbx, rcx
+43: seta r8b
+44: test dl, r8b
+45: jne L64
+46: cmp r15, rbx
+47: jb L76
+48: mov byte ptr [rsi], bl
+49: mov byte ptr [rsi + 0x1], bh
+50: mov eax, ebx
+51: shr eax, 0x10
+52: mov byte ptr [rsi + 0x2], al
+53: mov eax, ebx
+54: shr eax, 0x18
+55: or al, -0x80
+56: mov byte ptr [rsi + 0x3], al
+57: mov rcx, rbp
+58: mov rdx, r12
+59: mov r8, rbx
+60: call extern   ; memcpy
+61: test r13d, r13d
+62: jne L68
+63: jmp L73
+64: mov dword ptr [rsi], eax
+65: mov rdi, rcx
+66: test r13d, r13d
+67: je L73
+68: mov rcx, rbp
+69: mov rdx, rdi
+70: xor r8d, r8d
+71: call extern   ; XXH32
+72: mov dword ptr [rdi + rbp], eax
+73: mov eax, r13d
+74: lea r14, [rdi + 4*rax]
+75: add r14, 0x4
+76: mov rax, r14
+77: add rsp, 0x38
+78: pop rbx
+79: pop rbp
+80: pop rdi
+81: pop rsi
+82: pop r12
+83: pop r13
+84: pop r14
+85: pop r15
+86: ret

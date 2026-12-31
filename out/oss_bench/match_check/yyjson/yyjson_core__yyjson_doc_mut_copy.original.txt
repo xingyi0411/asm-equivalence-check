@@ -1,0 +1,83 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x38
+5: movaps xmmword ptr [rsp + 0x20], xmm6
+6: test rcx, rcx
+7: je L75
+8: cmp qword ptr [rcx], 0x0
+9: je L75
+10: mov rsi, rcx
+11: test rdx, rdx
+12: lea rdi, [rip]   ; YYJSON_DEFAULT_ALC
+13: cmovne rdi, rdx
+14: mov rcx, qword ptr [rdi + 0x18]
+15: mov edx, 0x78
+16: call qword ptr [rdi]
+17: test rax, rax
+18: je L75
+19: xorps xmm6, xmm6
+20: movups xmmword ptr [rax + 0x60], xmm6
+21: movups xmmword ptr [rax + 0x50], xmm6
+22: movups xmmword ptr [rax + 0x40], xmm6
+23: movups xmmword ptr [rax + 0x30], xmm6
+24: movups xmmword ptr [rax + 0x20], xmm6
+25: movups xmmword ptr [rax + 0x10], xmm6
+26: movups xmmword ptr [rax], xmm6
+27: mov qword ptr [rax + 0x70], 0x0
+28: movups xmm0, xmmword ptr [rdi]
+29: movups xmm1, xmmword ptr [rdi + 0x10]
+30: movups xmmword ptr [rax + 0x8], xmm0
+31: movups xmmword ptr [rax + 0x18], xmm1
+32: mov qword ptr [rax + 0x38], 0x100
+33: mov qword ptr [rax + 0x40], 0x10000000
+34: mov qword ptr [rax + 0x60], 0x180
+35: mov qword ptr [rax + 0x68], 0x18000000
+36: mov rdx, qword ptr [rsi]
+37: mov rsi, rax
+38: mov rcx, rax
+39: call extern   ; yyjson_val_mut_copy
+40: test rax, rax
+41: je L46
+42: mov rcx, rax
+43: mov rax, rsi
+44: mov qword ptr [rsi], rcx
+45: jmp L76
+46: mov rcx, rsi
+47: add rcx, 0x8
+48: mov rbx, qword ptr [rsi + 0x18]
+49: mov rdi, qword ptr [rsi + 0x20]
+50: movups xmmword ptr [rcx + 0x10], xmm6
+51: movups xmmword ptr [rcx], xmm6
+52: mov rdx, qword ptr [rsi + 0x48]
+53: test rdx, rdx
+54: je L62
+55: nop dword ptr [rax + rax]
+56: mov r14, qword ptr [rdx]
+57: mov rcx, rdi
+58: call rbx
+59: mov rdx, r14
+60: test r14, r14
+61: jne L56
+62: mov rdx, qword ptr [rsi + 0x70]
+63: test rdx, rdx
+64: je L72
+65: nop dword ptr [rax]
+66: mov r14, qword ptr [rdx]
+67: mov rcx, rdi
+68: call rbx
+69: mov rdx, r14
+70: test r14, r14
+71: jne L66
+72: mov rcx, rdi
+73: mov rdx, rsi
+74: call rbx
+75: xor eax, eax
+76: movaps xmm6, xmmword ptr [rsp + 0x20]
+77: add rsp, 0x38
+78: pop rbx
+79: pop rdi
+80: pop rsi
+81: pop r14
+82: ret

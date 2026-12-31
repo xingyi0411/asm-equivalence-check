@@ -1,0 +1,79 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov eax, 0xfffffffe
+4: test rcx, rcx
+5: je L75
+6: cmp qword ptr [rcx + 0x30], 0x0
+7: je L75
+8: mov r8, qword ptr [rcx + 0x38]
+9: test r8, r8
+10: je L75
+11: mov rsi, qword ptr [rcx + 0x28]
+12: test rsi, rsi
+13: je L75
+14: cmp qword ptr [rsi], rcx
+15: jne L75
+16: mov edx, 0xffffc0cc
+17: add edx, dword ptr [rsi + 0x8]
+18: cmp edx, 0x1f
+19: ja L75
+20: mov r9d, dword ptr [rsi + 0x38]
+21: cmp dword ptr [rsi + 0x3c], r9d
+22: je L35
+23: mov rdx, qword ptr [rsi + 0x50]
+24: test rdx, rdx
+25: je L34
+26: mov rax, qword ptr [rcx + 0x40]
+27: mov rdi, rcx
+28: mov rcx, rax
+29: call r8
+30: mov rcx, rdi
+31: mov eax, 0xfffffffe
+32: mov qword ptr [rsi + 0x50], 0x0
+33: mov r9d, dword ptr [rsi + 0x38]
+34: mov dword ptr [rsi + 0x3c], r9d
+35: mov edx, dword ptr [rsi + 0x14]
+36: mov dword ptr [rsi + 0x10], edx
+37: mov qword ptr [rsi + 0x40], 0x0
+38: mov dword ptr [rsi + 0x48], 0x0
+39: cmp qword ptr [rcx + 0x30], 0x0
+40: je L75
+41: cmp qword ptr [rcx + 0x38], 0x0
+42: je L75
+43: mov rdx, qword ptr [rcx + 0x28]
+44: test rdx, rdx
+45: je L75
+46: cmp qword ptr [rdx], rcx
+47: jne L75
+48: mov r8d, 0xffffc0cc
+49: add r8d, dword ptr [rdx + 0x8]
+50: cmp r8d, 0x1f
+51: ja L75
+52: mov dword ptr [rdx + 0x28], 0x0
+53: mov dword ptr [rcx + 0x1c], 0x0
+54: mov dword ptr [rcx + 0xc], 0x0
+55: mov qword ptr [rcx + 0x20], 0x0
+56: mov dword ptr [rcx + 0x48], 0x0
+57: mov eax, dword ptr [rdx + 0x10]
+58: test eax, eax
+59: je L62
+60: and eax, 0x1
+61: mov dword ptr [rcx + 0x4c], eax
+62: mov qword ptr [rdx + 0x8], 0x3f34
+63: movabs rax, -0x100000000
+64: mov qword ptr [rdx + 0x18], rax
+65: mov dword ptr [rdx + 0x20], 0x8000
+66: mov qword ptr [rdx + 0x30], 0x0
+67: mov qword ptr [rdx + 0x58], 0x0
+68: lea rax, [rdx + 0x560]
+69: mov qword ptr [rdx + 0x98], rax
+70: mov qword ptr [rdx + 0x78], rax
+71: mov qword ptr [rdx + 0x70], rax
+72: movabs rax, -0xffffffff
+73: mov qword ptr [rdx + 0x2070], rax
+74: xor eax, eax
+75: add rsp, 0x28
+76: pop rdi
+77: pop rsi
+78: ret

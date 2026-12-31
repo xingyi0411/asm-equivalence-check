@@ -1,0 +1,44 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov rsi, r8
+6: mov rax, qword ptr [rcx + 0x30]
+7: test rax, rax
+8: je L29
+9: mov ebx, edx
+10: mov rdi, rcx
+11: mov rcx, qword ptr [rcx + 0x28]
+12: mov r14, rcx
+13: jmp L20
+14: nop word ptr cs:[rax + rax]
+15: add r14, 0x1c8
+16: imul rdx, rax, 0x1c8
+17: add rdx, rcx
+18: cmp r14, rdx
+19: jae L29
+20: cmp dword ptr [r14 + 0x38], 0x5
+21: jne L15
+22: mov rcx, r14
+23: mov edx, ebx
+24: mov r8, rsi
+25: call extern   ; enet_peer_send
+26: mov rcx, qword ptr [rdi + 0x28]
+27: mov rax, qword ptr [rdi + 0x30]
+28: jmp L15
+29: cmp qword ptr [rsi], 0x0
+30: je L37
+31: add rsp, 0x28
+32: pop rbx
+33: pop rdi
+34: pop rsi
+35: pop r14
+36: ret
+37: mov rcx, rsi
+38: add rsp, 0x28
+39: pop rbx
+40: pop rdi
+41: pop rsi
+42: pop r14
+43: jmp extern   ; enet_packet_destroy

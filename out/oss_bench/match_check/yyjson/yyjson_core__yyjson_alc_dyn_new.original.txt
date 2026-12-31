@@ -1,0 +1,19 @@
+0: sub rsp, 0x28
+1: mov ecx, 0x40
+2: call extern   ; malloc
+3: test rax, rax
+4: je L17
+5: mov rcx, rax
+6: add rcx, 0x20
+7: lea rdx, [rip]   ; dyn_malloc
+8: mov qword ptr [rax], rdx
+9: lea rdx, [rip]   ; dyn_realloc
+10: mov qword ptr [rax + 0x8], rdx
+11: lea rdx, [rip]   ; dyn_free
+12: mov qword ptr [rax + 0x10], rdx
+13: mov qword ptr [rax + 0x18], rcx
+14: xorps xmm0, xmm0
+15: movups xmmword ptr [rax + 0x20], xmm0
+16: movups xmmword ptr [rax + 0x30], xmm0
+17: add rsp, 0x28
+18: ret

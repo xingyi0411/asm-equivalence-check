@@ -1,0 +1,45 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: test rcx, rcx
+4: je L16
+5: mov rdi, rcx
+6: mov rdx, qword ptr [rcx + 0x60]
+7: movsxd rsi, dword ptr [rcx + 0x44]
+8: mov rax, qword ptr [rcx + 0x10]
+9: mov rcx, qword ptr [rcx + 0x18]
+10: test rdx, rdx
+11: je L22
+12: test rax, rax
+13: je L18
+14: call rax
+15: jmp L20
+16: xor esi, esi
+17: jmp L40
+18: mov rcx, rdx
+19: call extern   ; free
+20: mov rax, qword ptr [rdi + 0x10]
+21: mov rcx, qword ptr [rdi + 0x18]
+22: mov rdx, qword ptr [rdi + 0xb8]
+23: test rdx, rdx
+24: je L31
+25: test rax, rax
+26: je L29
+27: call rax
+28: jmp L31
+29: mov rcx, rdx
+30: call extern   ; free
+31: mov rax, qword ptr [rdi + 0x10]
+32: test rax, rax
+33: je L38
+34: mov rcx, qword ptr [rdi + 0x18]
+35: mov rdx, rdi
+36: call rax
+37: jmp L40
+38: mov rcx, rdi
+39: call extern   ; free
+40: mov rax, rsi
+41: add rsp, 0x28
+42: pop rdi
+43: pop rsi
+44: ret

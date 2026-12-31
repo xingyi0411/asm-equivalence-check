@@ -1,0 +1,65 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbx
+7: sub rsp, 0x30
+8: mov rsi, r8
+9: mov rdi, rdx
+10: mov rbx, rcx
+11: mov r15d, dword ptr [rsp + 0x90]
+12: mov r13, qword ptr [rsp + 0xa0]
+13: mov edx, dword ptr [rsp + 0x98]
+14: mov eax, 0x1
+15: mov ecx, 0x1
+16: sub ecx, edx
+17: cmp edx, 0xffff0000
+18: mov r12d, 0x10001
+19: cmovae r12d, ecx
+20: test edx, edx
+21: cmovns r12d, eax
+22: mov r14d, r9d
+23: cmp edx, 0x2
+24: jl L33
+25: mov rcx, rbx
+26: call extern   ; LZ4_resetStreamHC_fast
+27: test r13, r13
+28: je L48
+29: mov rdx, qword ptr [r13 + 0x30]
+30: mov rcx, rbx
+31: call extern   ; LZ4_attach_HC_dictionary
+32: jmp L40
+33: test r13, r13
+34: je L48
+35: mov rcx, rbx
+36: call extern   ; LZ4_resetStream_fast
+37: mov rdx, qword ptr [r13 + 0x28]
+38: mov rcx, rbx
+39: call extern   ; LZ4_attach_dictionary
+40: mov qword ptr [rsp + 0x28], r12
+41: mov qword ptr [rsp + 0x20], r15
+42: mov rcx, rbx
+43: mov rdx, rdi
+44: mov r8, rsi
+45: mov r9, r14
+46: call extern   ; LZ4_compress_fast_continue
+47: jmp L55
+48: mov qword ptr [rsp + 0x28], r12
+49: mov qword ptr [rsp + 0x20], r15
+50: mov rcx, rbx
+51: mov rdx, rdi
+52: mov r8, rsi
+53: mov r9, r14
+54: call extern   ; LZ4_compress_fast_extState_fastReset
+55: nop
+56: add rsp, 0x30
+57: pop rbx
+58: pop rdi
+59: pop rsi
+60: pop r12
+61: pop r13
+62: pop r14
+63: pop r15
+64: ret

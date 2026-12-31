@@ -1,0 +1,47 @@
+0: push rsi
+1: push rdi
+2: push rbp
+3: push rbx
+4: sub rsp, 0x28
+5: mov ebp, r8d
+6: mov rbx, rdx
+7: mov rdi, rcx
+8: xor esi, esi
+9: mov r8d, 0x4020
+10: xor edx, edx
+11: call extern   ; memset
+12: movabs rax, 0x200010000
+13: mov qword ptr [rdi + 0x4010], rax
+14: cmp ebp, 0x8
+15: jl L40
+16: mov ecx, ebp
+17: lea rsi, [rbx + rcx]
+18: cmp ebp, 0x10001
+19: lea rax, [rbx + rcx - 0x10000]
+20: cmovb rax, rbx
+21: mov qword ptr [rdi + 0x4000], rax
+22: sub esi, eax
+23: mov dword ptr [rdi + 0x4018], esi
+24: add rcx, rbx
+25: add rcx, -0x8
+26: cmp rax, rcx
+27: ja L40
+28: mov edx, 0x10000
+29: sub edx, esi
+30: movabs r8, -0x30e4432345000000
+31: nop word ptr [rax + rax]
+32: mov r9, qword ptr [rax]
+33: imul r9, r8
+34: shr r9, 0x34
+35: mov dword ptr [rdi + 4*r9], edx
+36: add rax, 0x3
+37: add edx, 0x3
+38: cmp rax, rcx
+39: jbe L32
+40: mov eax, esi
+41: add rsp, 0x28
+42: pop rbx
+43: pop rbp
+44: pop rdi
+45: pop rsi
+46: ret

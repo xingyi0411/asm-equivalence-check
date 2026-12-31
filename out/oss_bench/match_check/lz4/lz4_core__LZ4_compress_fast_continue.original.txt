@@ -1,0 +1,24 @@
+0: cmp r9d, 0x7e000001
+1: setae r10b
+2: cmp dword ptr [rsp + 0x28], 0x0
+3: setle r11b
+4: xor eax, eax
+5: or r11b, r10b
+6: jne L19
+7: test r9d, r9d
+8: jne extern   ; LZ4_compress_fast_continue_unguarded
+9: mov eax, dword ptr [rcx + 0x4018]
+10: test rax, rax
+11: je L20
+12: add rax, qword ptr [rcx + 0x4000]
+13: cmp rax, rdx
+14: je L17
+15: mov qword ptr [rcx + 0x4000], rdx
+16: mov dword ptr [rcx + 0x4018], 0x0
+17: mov byte ptr [r8], 0x0
+18: mov eax, 0x1
+19: ret
+20: xor eax, eax
+21: cmp rax, rdx
+22: jne L15
+23: jmp L17

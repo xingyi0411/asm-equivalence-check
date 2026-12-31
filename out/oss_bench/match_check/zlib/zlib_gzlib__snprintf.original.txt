@@ -1,0 +1,29 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x38
+5: mov rsi, r8
+6: mov rdi, rdx
+7: mov rbx, rcx
+8: mov qword ptr [rsp + 0x78], r9
+9: lea r14, [rsp + 0x78]
+10: mov qword ptr [rsp + 0x30], r14
+11: call extern   ; __local_stdio_printf_options
+12: mov rcx, qword ptr [rax]
+13: or rcx, 0x2
+14: mov qword ptr [rsp + 0x28], r14
+15: mov qword ptr [rsp + 0x20], 0x0
+16: mov rdx, rbx
+17: mov r8, rdi
+18: mov r9, rsi
+19: call extern   ; __stdio_common_vsprintf
+20: test eax, eax
+21: mov ecx, 0xffffffff
+22: cmovs eax, ecx
+23: add rsp, 0x38
+24: pop rbx
+25: pop rdi
+26: pop rsi
+27: pop r14
+28: ret

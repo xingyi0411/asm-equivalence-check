@@ -1,0 +1,110 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x40
+6: test rdx, rdx
+7: sete al
+8: test r9, r9
+9: sete r10b
+10: or r10b, al
+11: mov rax, -0x15
+12: jne L75
+13: mov eax, dword ptr [rcx + 0x44]
+14: cmp eax, 0xb
+15: jne L19
+16: mov qword ptr [r9], 0x0
+17: mov rax, -0x18
+18: jmp L75
+19: cmp eax, 0x2
+20: jl L28
+21: mov qword ptr [r9], 0x0
+22: movups xmm0, xmmword ptr [rcx + 0x20]
+23: movups xmm1, xmmword ptr [rcx + 0x30]
+24: movups xmmword ptr [rdx + 0x10], xmm1
+25: movups xmmword ptr [rdx], xmm0
+26: mov rax, qword ptr [rcx + 0x158]
+27: jmp L75
+28: cmp eax, 0x1
+29: jne L33
+30: mov qword ptr [r9], 0x0
+31: mov rax, -0x13
+32: jmp L75
+33: mov esi, dword ptr [rcx + 0x150]
+34: test esi, esi
+35: setne al
+36: mov r10, qword ptr [r9]
+37: test r10, r10
+38: sete r11b
+39: and r11b, al
+40: cmp r11b, 0x1
+41: jne L48
+42: movups xmm0, xmmword ptr [rcx + 0x20]
+43: movups xmm1, xmmword ptr [rcx + 0x30]
+44: movups xmmword ptr [rdx + 0x10], xmm1
+45: movups xmmword ptr [rdx], xmm0
+46: xor eax, eax
+47: jmp L75
+48: test r8, r8
+49: je L73
+50: mov rax, -0xc
+51: cmp r10, 0x5
+52: jb L74
+53: mov r11d, dword ptr [r8]
+54: mov edi, r11d
+55: and edi, -0x10
+56: mov eax, 0x8
+57: cmp edi, 0x184d2a50
+58: je L68
+59: mov rax, -0xd
+60: cmp r11d, 0x184d2204
+61: jne L74
+62: movzx eax, byte ptr [r8 + 0x4]
+63: mov r11d, eax
+64: and r11d, 0x8
+65: and eax, 0x1
+66: lea eax, [r11 + 4*rax]
+67: add eax, 0x7
+68: cmp r10, rax
+69: jae L82
+70: mov qword ptr [r9], 0x0
+71: mov rax, -0xc
+72: jmp L75
+73: mov rax, -0xf
+74: mov qword ptr [r9], 0x0
+75: add rsp, 0x40
+76: pop rbx
+77: pop rdi
+78: pop rsi
+79: pop r14
+80: pop r15
+81: ret
+82: mov r14, r9
+83: mov rbx, rdx
+84: lea rdi, [rcx + 0x20]
+85: movups xmm0, xmmword ptr [rcx + 0x20]
+86: movups xmm1, xmmword ptr [rcx + 0x30]
+87: movaps xmmword ptr [rsp + 0x30], xmm1
+88: movaps xmmword ptr [rsp + 0x20], xmm0
+89: mov r15, rcx
+90: mov rdx, r8
+91: mov r8, rax
+92: call extern   ; LZ4F_decodeHeader
+93: cmp rax, -0x18
+94: jae L99
+95: mov qword ptr [r14], rax
+96: mov qword ptr [r15 + 0x158], 0x4
+97: mov eax, 0x4
+98: jmp L105
+99: movaps xmm0, xmmword ptr [rsp + 0x20]
+100: movaps xmm1, xmmword ptr [rsp + 0x30]
+101: movups xmmword ptr [rdi + 0x10], xmm1
+102: movups xmmword ptr [rdi], xmm0
+103: mov dword ptr [r15 + 0x150], esi
+104: mov qword ptr [r14], 0x0
+105: movups xmm0, xmmword ptr [rdi]
+106: movups xmm1, xmmword ptr [rdi + 0x10]
+107: movups xmmword ptr [rbx + 0x10], xmm1
+108: movups xmmword ptr [rbx], xmm0
+109: jmp L75

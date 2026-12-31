@@ -1,0 +1,109 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x48
+5: movaps xmmword ptr [rsp + 0x30], xmm7
+6: movaps xmmword ptr [rsp + 0x20], xmm6
+7: test r9, r9
+8: sete al
+9: test rdx, rdx
+10: sete r10b
+11: or r10b, al
+12: mov rax, -0x15
+13: jne L101
+14: mov eax, dword ptr [rcx + 0x44]
+15: cmp eax, 0xb
+16: jne L20
+17: mov qword ptr [r9], 0x0
+18: mov rax, -0x18
+19: jmp L101
+20: cmp eax, 0x2
+21: jl L29
+22: mov qword ptr [r9], 0x0
+23: movups xmm0, xmmword ptr [rcx + 0x20]
+24: movups xmm1, xmmword ptr [rcx + 0x30]
+25: movups xmmword ptr [rdx + 0x10], xmm1
+26: movups xmmword ptr [rdx], xmm0
+27: mov rax, qword ptr [rcx + 0x158]
+28: jmp L101
+29: cmp eax, 0x1
+30: jne L34
+31: mov qword ptr [r9], 0x0
+32: mov rax, -0x13
+33: jmp L101
+34: mov esi, dword ptr [rcx + 0x150]
+35: test esi, esi
+36: sete al
+37: mov r10, qword ptr [r9]
+38: test r10, r10
+39: setne r11b
+40: or r11b, al
+41: jne L48
+42: movups xmm0, xmmword ptr [rcx + 0x20]
+43: movups xmm1, xmmword ptr [rcx + 0x30]
+44: movups xmmword ptr [rdx + 0x10], xmm1
+45: movups xmmword ptr [rdx], xmm0
+46: xor eax, eax
+47: jmp L101
+48: test r8, r8
+49: je L71
+50: cmp r10, 0x4
+51: jbe L68
+52: mov r11d, dword ptr [r8]
+53: mov edi, r11d
+54: and edi, -0x10
+55: mov eax, 0x8
+56: cmp edi, 0x184d2a50
+57: je L66
+58: cmp r11d, 0x184d2204
+59: jne L90
+60: movzx eax, byte ptr [r8 + 0x4]
+61: mov r11d, eax
+62: and r11d, 0x8
+63: and eax, 0x1
+64: lea eax, [r11 + 4*rax]
+65: add rax, 0x7
+66: cmp r10, rax
+67: jae L74
+68: mov qword ptr [r9], 0x0
+69: mov rax, -0xc
+70: jmp L101
+71: mov qword ptr [r9], 0x0
+72: mov rax, -0xf
+73: jmp L101
+74: mov rbx, r9
+75: mov rdi, rdx
+76: movups xmm6, xmmword ptr [rcx + 0x20]
+77: movups xmm7, xmmword ptr [rcx + 0x30]
+78: mov r14, rcx
+79: mov rdx, r8
+80: mov r8, rax
+81: call extern   ; LZ4F_decodeHeader
+82: cmp rax, -0x18
+83: jb L93
+84: mov rcx, r14
+85: movups xmmword ptr [r14 + 0x30], xmm7
+86: movups xmmword ptr [r14 + 0x20], xmm6
+87: mov dword ptr [r14 + 0x150], esi
+88: mov qword ptr [rbx], 0x0
+89: jmp L97
+90: mov qword ptr [r9], 0x0
+91: mov rax, -0xd
+92: jmp L101
+93: mov qword ptr [rbx], rax
+94: mov rcx, r14
+95: mov qword ptr [r14 + 0x158], 0x4
+96: mov eax, 0x4
+97: movups xmm0, xmmword ptr [rcx + 0x20]
+98: movups xmm1, xmmword ptr [rcx + 0x30]
+99: movups xmmword ptr [rdi + 0x10], xmm1
+100: movups xmmword ptr [rdi], xmm0
+101: movaps xmm6, xmmword ptr [rsp + 0x20]
+102: movaps xmm7, xmmword ptr [rsp + 0x30]
+103: add rsp, 0x48
+104: pop rbx
+105: pop rdi
+106: pop rsi
+107: pop r14
+108: ret

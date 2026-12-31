@@ -1,0 +1,91 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x28
+9: mov ebp, r8d
+10: mov rsi, rdx
+11: mov rdi, rcx
+12: test r9, r9
+13: je L19
+14: mov r12, qword ptr [r9]
+15: mov r13, qword ptr [r9 + 0x8]
+16: mov r15, qword ptr [r9 + 0x10]
+17: mov r14, qword ptr [r9 + 0x18]
+18: jmp L23
+19: lea r12, [rip]   ; default_malloc
+20: lea r13, [rip]   ; default_realloc
+21: lea r15, [rip]   ; default_free
+22: xor r14d, r14d
+23: xor ebx, ebx
+24: test rdi, rdi
+25: je L80
+26: cmp rsi, -0x6
+27: ja L80
+28: mov edx, 0xa0
+29: mov rcx, r14
+30: call r12
+31: test rax, rax
+32: je L79
+33: mov rbx, rax
+34: mov eax, ebp
+35: and eax, 0xffff80a3
+36: xorps xmm0, xmm0
+37: movups xmmword ptr [rbx], xmm0
+38: movups xmmword ptr [rbx + 0x10], xmm0
+39: movups xmmword ptr [rbx + 0x20], xmm0
+40: movups xmmword ptr [rbx + 0x40], xmm0
+41: movups xmmword ptr [rbx + 0x90], xmm0
+42: movups xmmword ptr [rbx + 0x80], xmm0
+43: movups xmmword ptr [rbx + 0x70], xmm0
+44: movups xmmword ptr [rbx + 0x60], xmm0
+45: movups xmmword ptr [rbx + 0x50], xmm0
+46: movups xmmword ptr [rbx + 0x30], xmm0
+47: mov qword ptr [rbx + 0x8], r12
+48: mov qword ptr [rbx + 0x10], r13
+49: mov qword ptr [rbx + 0x18], r15
+50: mov qword ptr [rbx + 0x20], r14
+51: mov dword ptr [rbx + 0x28], eax
+52: mov qword ptr [rbx + 0x40], rsi
+53: test bpl, 0x1
+54: jne L74
+55: lea rdx, [rsi + 0x4]
+56: mov rcx, r14
+57: call r12
+58: mov qword ptr [rbx + 0x30], rax
+59: test rax, rax
+60: je L76
+61: mov rcx, rax
+62: mov rdx, rdi
+63: mov r8, rsi
+64: call extern   ; memcpy
+65: mov rdi, qword ptr [rbx + 0x30]
+66: mov dword ptr [rdi + rsi], 0x0
+67: mov rax, qword ptr [rbx + 0x30]
+68: mov qword ptr [rbx + 0x38], rax
+69: mov rax, rbx
+70: add rax, 0x98
+71: mov qword ptr [rbx + 0x90], rax
+72: mov dword ptr [rbx], 0x0
+73: jmp L80
+74: mov qword ptr [rbx + 0x30], rdi
+75: jmp L66
+76: mov rcx, r14
+77: mov rdx, rbx
+78: call r15
+79: xor ebx, ebx
+80: mov rax, rbx
+81: add rsp, 0x28
+82: pop rbx
+83: pop rbp
+84: pop rdi
+85: pop rsi
+86: pop r12
+87: pop r13
+88: pop r14
+89: pop r15
+90: ret

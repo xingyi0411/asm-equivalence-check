@@ -1,0 +1,48 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov eax, 0xffffffff
+3: test rcx, rcx
+4: je L45
+5: cmp dword ptr [rcx + 0x18], 0x1c4f
+6: jne L45
+7: mov edx, dword ptr [rcx + 0x78]
+8: test edx, edx
+9: je L12
+10: cmp edx, -0x5
+11: jne L45
+12: mov rdx, qword ptr [rcx + 0x50]
+13: mov rsi, rcx
+14: mov ecx, dword ptr [rcx + 0x1c]
+15: xor r8d, r8d
+16: call extern   ; _lseeki64
+17: mov rcx, rax
+18: mov eax, 0xffffffff
+19: cmp rcx, -0x1
+20: je L45
+21: mov rax, rsi
+22: mov dword ptr [rsi], 0x0
+23: mov dword ptr [rsi + 0x5c], 0x0
+24: cmp dword ptr [rsi + 0x18], 0x1c4f
+25: jne L30
+26: mov dword ptr [rax + 0x58], 0x0
+27: mov ecx, 0xffffffff
+28: mov qword ptr [rax + 0x44], rcx
+29: jmp L31
+30: mov dword ptr [rax + 0x68], 0x0
+31: mov dword ptr [rax + 0x4c], 0x0
+32: mov qword ptr [rax + 0x70], 0x0
+33: mov rcx, qword ptr [rax + 0x80]
+34: test rcx, rcx
+35: je L41
+36: cmp dword ptr [rax + 0x78], -0x4
+37: je L40
+38: call extern   ; free
+39: mov rax, rsi
+40: mov qword ptr [rax + 0x80], 0x0
+41: mov dword ptr [rax + 0x78], 0x0
+42: mov qword ptr [rax + 0x10], 0x0
+43: mov dword ptr [rax + 0x90], 0x0
+44: xor eax, eax
+45: add rsp, 0x20
+46: pop rsi
+47: ret

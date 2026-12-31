@@ -1,0 +1,54 @@
+0: mov rdx, qword ptr [rcx]
+1: shr rdx, 0x8
+2: add rdx, -0x3
+3: mov eax, 0x6
+4: cmp rdx, 0x4
+5: jbe L7
+6: ret
+7: mov rcx, qword ptr [rcx + 0x8]
+8: lea r8, [rip]   ; .table 12,30,6,37,21
+9: movsxd rdx, dword ptr [r8 + 4*rdx]
+10: add rdx, r8
+11: jmp rdx
+12: movzx eax, word ptr [rcx]
+13: xor eax, 0x6461
+14: movzx ecx, byte ptr [rcx + 0x2]
+15: xor ecx, 0x64
+16: xor edx, edx
+17: or cx, ax
+18: mov eax, 0x6
+19: cmove rax, rdx
+20: ret
+21: mov eax, 0x6563616c
+22: xor eax, dword ptr [rcx + 0x3]
+23: mov edx, 0x6c706572
+24: xor edx, dword ptr [rcx]
+25: xor ecx, ecx
+26: or edx, eax
+27: setne cl
+28: lea rax, [4*rcx + 0x2]
+29: ret
+30: mov ecx, dword ptr [rcx]
+31: cmp ecx, 0x65766f6d
+32: je L47
+33: cmp ecx, 0x79706f63
+34: jne L49
+35: mov eax, 0x4
+36: ret
+37: movzx eax, word ptr [rcx + 0x4]
+38: xor eax, 0x6576
+39: mov edx, 0x6f6d6572
+40: xor edx, dword ptr [rcx]
+41: xor ecx, ecx
+42: or edx, eax
+43: setne cl
+44: lea rax, [rcx + 4*rcx]
+45: inc rax
+46: ret
+47: mov eax, 0x3
+48: ret
+49: xor eax, eax
+50: cmp ecx, 0x74736574
+51: setne al
+52: add rax, 0x5
+53: ret

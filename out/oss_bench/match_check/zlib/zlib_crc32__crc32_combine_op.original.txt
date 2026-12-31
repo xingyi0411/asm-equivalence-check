@@ -1,0 +1,22 @@
+0: xor eax, eax
+1: test r8d, r8d
+2: je L21
+3: mov r9d, 0x80000000
+4: jmp L14
+5: nop
+6: shr r9d
+7: mov r10d, ecx
+8: shr r10d
+9: mov r11d, r10d
+10: xor r11d, 0xedb88320
+11: test cl, 0x1
+12: cmove r11d, r10d
+13: mov ecx, r11d
+14: test r9d, r8d
+15: je L6
+16: xor eax, ecx
+17: lea r10d, [r9 - 0x1]
+18: test r10d, r8d
+19: jne L6
+20: xor eax, edx
+21: ret

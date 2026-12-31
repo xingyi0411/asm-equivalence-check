@@ -1,0 +1,51 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov rsi, rcx
+3: jmp L18
+4: nop word ptr [rax + rax]
+5: mov rax, qword ptr [rsi + 0x70]
+6: cmp rax, rcx
+7: mov rdx, rcx
+8: cmovl rdx, rax
+9: sub ecx, edx
+10: mov dword ptr [rsi], ecx
+11: mov ecx, edx
+12: add qword ptr [rsi + 0x8], rcx
+13: add qword ptr [rsi + 0x10], rcx
+14: sub rax, rcx
+15: mov qword ptr [rsi + 0x70], rax
+16: test rax, rax
+17: je L45
+18: mov ecx, dword ptr [rsi]
+19: test rcx, rcx
+20: jne L5
+21: cmp dword ptr [rsi + 0x58], 0x0
+22: je L25
+23: cmp dword ptr [rsi + 0x90], 0x0
+24: je L35
+25: mov rcx, rsi
+26: call extern   ; gz_fetch
+27: cmp eax, -0x1
+28: jne L31
+29: cmp dword ptr [rsi], 0x0
+30: je L49
+31: mov rax, qword ptr [rsi + 0x70]
+32: test rax, rax
+33: jne L18
+34: jmp L45
+35: cmp dword ptr [rsi + 0x48], 0x2
+36: jne L43
+37: cmp dword ptr [rsi + 0x78], 0x0
+38: jne L43
+39: lea r8, [rip]   ; ??_C@_0BH@CFIIDOJD@unexpected?5end?5of?5file?$AA@
+40: mov rcx, rsi
+41: mov edx, 0xfffffffb
+42: call extern   ; gz_error
+43: mov qword ptr [rsi + 0x70], 0x0
+44: mov dword ptr [rsi + 0x5c], 0x1
+45: xor eax, eax
+46: add rsp, 0x20
+47: pop rsi
+48: ret
+49: mov eax, 0xffffffff
+50: jmp L46

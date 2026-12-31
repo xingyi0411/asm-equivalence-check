@@ -1,0 +1,57 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov ebx, r8d
+5: mov rdi, rdx
+6: mov rsi, rcx
+7: movzx eax, byte ptr [rdx + 0x1]
+8: cmp qword ptr [rcx + 0x48], rax
+9: jbe L31
+10: mov rcx, qword ptr [rsi + 0x40]
+11: movzx edx, word ptr [rdi + 0x2]
+12: mov r8d, edx
+13: shr r8d, 0xc
+14: lea rax, [rax + 4*rax]
+15: shl eax, 0x4
+16: movzx eax, word ptr [rcx + rax + 0x26]
+17: mov ecx, eax
+18: shr ecx, 0xc
+19: lea r9d, [r8 + 0x10]
+20: cmp dx, ax
+21: cmovae r9d, r8d
+22: lea eax, [rcx + 0x7]
+23: cmp ax, r9w
+24: seta al
+25: add ecx, 0x8
+26: cmp r9w, cx
+27: seta cl
+28: or cl, al
+29: cmp cl, 0x1
+30: jne L51
+31: mov ecx, 0x48
+32: call extern   ; enet_malloc
+33: test rax, rax
+34: je L51
+35: add dword ptr [rsi + 0x64], 0x8
+36: movzx ecx, bx
+37: mov dword ptr [rax + 0x10], ecx
+38: movups xmm0, xmmword ptr [rdi]
+39: movups xmm1, xmmword ptr [rdi + 0x10]
+40: movups xmm2, xmmword ptr [rdi + 0x20]
+41: movups xmmword ptr [rax + 0x14], xmm0
+42: movups xmmword ptr [rax + 0x24], xmm1
+43: movups xmmword ptr [rax + 0x34], xmm2
+44: add rsi, 0xe0
+45: mov rcx, rsi
+46: mov rdx, rax
+47: mov rsi, rax
+48: call extern   ; enet_list_insert
+49: mov rax, rsi
+50: jmp L52
+51: xor eax, eax
+52: add rsp, 0x20
+53: pop rbx
+54: pop rdi
+55: pop rsi
+56: ret

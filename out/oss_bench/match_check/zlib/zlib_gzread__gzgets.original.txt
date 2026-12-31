@@ -1,0 +1,116 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x28
+9: mov rbx, rcx
+10: test rcx, rcx
+11: sete al
+12: test rdx, rdx
+13: sete cl
+14: or cl, al
+15: test r8d, r8d
+16: setle al
+17: or al, cl
+18: jne L99
+19: cmp dword ptr [rbx + 0x18], 0x1c4f
+20: jne L99
+21: mov rsi, rdx
+22: mov eax, dword ptr [rbx + 0x78]
+23: cmp eax, -0x5
+24: je L31
+25: test eax, eax
+26: je L31
+27: cmp dword ptr [rbx + 0x4c], 0x0
+28: jne L31
+29: cmp dword ptr [rbx], 0x0
+30: je L99
+31: cmp dword ptr [rbx + 0x4c], 0x0
+32: je L39
+33: mov rcx, rbx
+34: xor edx, edx
+35: mov edi, r8d
+36: xor r8d, r8d
+37: call extern   ; gz_error
+38: mov r8d, edi
+39: cmp qword ptr [rbx + 0x70], 0x0
+40: je L47
+41: mov rcx, rbx
+42: mov edi, r8d
+43: call extern   ; gz_skip
+44: mov r8d, edi
+45: cmp eax, -0x1
+46: je L99
+47: mov edi, r8d
+48: mov r14, rsi
+49: dec edi
+50: je L114
+51: mov dword ptr [rsp + 0x24], r8d
+52: mov r15d, dword ptr [rbx]
+53: mov r14, rsi
+54: nop word ptr [rax + rax]
+55: test r15d, r15d
+56: jne L68
+57: mov rcx, rbx
+58: call extern   ; gz_fetch
+59: mov r15d, dword ptr [rbx]
+60: cmp eax, -0x1
+61: je L65
+62: test r15d, r15d
+63: jne L68
+64: jmp L111
+65: test r15d, r15d
+66: je L95
+67: nop word ptr cs:[rax + rax]
+68: cmp r15d, edi
+69: cmovae r15d, edi
+70: mov r13, qword ptr [rbx + 0x8]
+71: mov rcx, r13
+72: mov edx, 0xa
+73: mov r8, r15
+74: call extern   ; memchr
+75: mov rbp, rax
+76: mov r12d, ebp
+77: sub r12d, r13d
+78: inc r12d
+79: test rax, rax
+80: cmove r12d, r15d
+81: mov rcx, r14
+82: mov rdx, r13
+83: mov r8, r12
+84: call extern   ; memcpy
+85: mov r15d, dword ptr [rbx]
+86: add qword ptr [rbx + 0x8], r12
+87: add qword ptr [rbx + 0x10], r12
+88: sub r15d, r12d
+89: add r14, r12
+90: mov dword ptr [rbx], r15d
+91: test rbp, rbp
+92: jne L95
+93: sub edi, r12d
+94: jne L55
+95: cmp dword ptr [rsp + 0x24], 0x2
+96: jl L114
+97: cmp r14, rsi
+98: jne L114
+99: xor esi, esi
+100: mov rax, rsi
+101: add rsp, 0x28
+102: pop rbx
+103: pop rbp
+104: pop rdi
+105: pop rsi
+106: pop r12
+107: pop r13
+108: pop r14
+109: pop r15
+110: ret
+111: mov dword ptr [rbx + 0x5c], 0x1
+112: cmp dword ptr [rsp + 0x24], 0x2
+113: jge L97
+114: mov byte ptr [r14], 0x0
+115: jmp L100

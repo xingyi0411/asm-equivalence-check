@@ -1,0 +1,92 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0x78
+7: mov rsi, rdx
+8: mov rdi, rcx
+9: test r9, r9
+10: setne cl
+11: test r8, r8
+12: sete dl
+13: mov eax, 0xfffffffe
+14: test rsi, rsi
+15: je L84
+16: and dl, cl
+17: jne L84
+18: mov r15, qword ptr [rsi]
+19: test r15, r15
+20: setne cl
+21: test rdi, rdi
+22: sete dl
+23: test dl, cl
+24: jne L84
+25: mov rbx, r9
+26: mov edx, dword ptr [rsp + 0xd0]
+27: mov qword ptr [rsi], 0x0
+28: xorps xmm0, xmm0
+29: movups xmmword ptr [rsp + 0x50], xmm0
+30: mov qword ptr [rsp + 0x60], 0x0
+31: lea rax, [rip]   ; ??_C@_0P@JBAIKKCF@1?44?40?41?9motley?$AA@
+32: lea rcx, [rsp + 0x20]
+33: mov r14, r8
+34: mov r8, rax
+35: mov r9d, 0x58
+36: call extern   ; deflateInit_
+37: test eax, eax
+38: jne L84
+39: mov qword ptr [rsp + 0x30], rdi
+40: mov dword ptr [rsp + 0x38], 0x0
+41: mov qword ptr [rsp + 0x20], r14
+42: mov dword ptr [rsp + 0x28], 0x0
+43: xor eax, eax
+44: mov r12d, 0xffffffff
+45: lea r14, [rsp + 0x20]
+46: test eax, eax
+47: je L62
+48: nop
+49: cmp dword ptr [rsp + 0x28], 0x0
+50: je L69
+51: xor edx, edx
+52: test rbx, rbx
+53: sete dl
+54: shl edx, 0x2
+55: mov rcx, r14
+56: call extern   ; deflate
+57: test eax, eax
+58: jne L75
+59: mov eax, dword ptr [rsp + 0x38]
+60: test eax, eax
+61: jne L49
+62: cmp r15, r12
+63: mov eax, 0xffffffff
+64: cmovb rax, r15
+65: mov dword ptr [rsp + 0x38], eax
+66: sub r15, rax
+67: cmp dword ptr [rsp + 0x28], 0x0
+68: jne L51
+69: cmp rbx, r12
+70: mov eax, 0xffffffff
+71: cmovb rax, rbx
+72: mov dword ptr [rsp + 0x28], eax
+73: sub rbx, rax
+74: jmp L51
+75: mov rcx, qword ptr [rsp + 0x30]
+76: sub rcx, rdi
+77: mov qword ptr [rsi], rcx
+78: lea rcx, [rsp + 0x20]
+79: mov esi, eax
+80: call extern   ; deflateEnd
+81: xor eax, eax
+82: cmp esi, 0x1
+83: cmovne eax, esi
+84: add rsp, 0x78
+85: pop rbx
+86: pop rdi
+87: pop rsi
+88: pop r12
+89: pop r14
+90: pop r15
+91: ret

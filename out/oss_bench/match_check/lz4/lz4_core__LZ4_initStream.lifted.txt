@@ -1,0 +1,17 @@
+0: push rsi
+1: sub rsp, 0x20
+2: xor eax, eax
+3: test cl, 0x7
+4: jne L14
+5: test rcx, rcx
+6: je L14
+7: cmp rdx, 0x4020
+8: jb L14
+9: mov r8d, 0x4020
+10: mov rsi, rcx
+11: xor edx, edx
+12: call extern   ; memset
+13: mov rax, rsi
+14: add rsp, 0x20
+15: pop rsi
+16: ret

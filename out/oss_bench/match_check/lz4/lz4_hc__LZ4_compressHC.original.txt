@@ -1,0 +1,21 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x30
+4: mov esi, r8d
+5: mov rdi, rdx
+6: mov rbx, rcx
+7: mov ecx, r8d
+8: call extern   ; LZ4_compressBound
+9: mov dword ptr [rsp + 0x20], 0x0
+10: mov rcx, rbx
+11: mov rdx, rdi
+12: mov r8d, esi
+13: mov r9d, eax
+14: call extern   ; LZ4_compress_HC
+15: nop
+16: add rsp, 0x30
+17: pop rbx
+18: pop rdi
+19: pop rsi
+20: ret

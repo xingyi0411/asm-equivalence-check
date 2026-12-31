@@ -1,0 +1,61 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0x20
+6: mov rdi, r9
+7: mov ebx, r8d
+8: mov r14, rdx
+9: mov rsi, rcx
+10: mov dword ptr [rcx + 0x4c], 0x0
+11: call extern   ; _errno
+12: mov dword ptr [rax], 0x0
+13: mov dword ptr [rdi], 0x0
+14: xor eax, eax
+15: mov ebp, 0x40000000
+16: nop word ptr cs:[rax + rax]
+17: mov r8d, ebx
+18: sub r8d, eax
+19: cmp r8d, 0x40000000
+20: cmovae r8d, ebp
+21: mov edx, eax
+22: add rdx, r14
+23: mov ecx, dword ptr [rsi + 0x1c]
+24: call extern   ; read
+25: test eax, eax
+26: jle L32
+27: add eax, dword ptr [rdi]
+28: mov dword ptr [rdi], eax
+29: cmp eax, ebx
+30: jb L17
+31: jmp L44
+32: js L35
+33: mov dword ptr [rsi + 0x58], 0x1
+34: jmp L44
+35: call extern   ; _errno
+36: cmp dword ptr [rax], 0xb
+37: je L41
+38: call extern   ; _errno
+39: cmp dword ptr [rax], 0x8c
+40: jne L52
+41: mov dword ptr [rsi + 0x4c], 0x1
+42: cmp dword ptr [rdi], 0x0
+43: je L52
+44: xor eax, eax
+45: add rsp, 0x20
+46: pop rbx
+47: pop rbp
+48: pop rdi
+49: pop rsi
+50: pop r14
+51: ret
+52: call extern   ; _errno
+53: mov ecx, dword ptr [rax]
+54: call extern   ; strerror
+55: mov rcx, rsi
+56: mov edx, 0xffffffff
+57: mov r8, rax
+58: call extern   ; gz_error
+59: mov eax, 0xffffffff
+60: jmp L45

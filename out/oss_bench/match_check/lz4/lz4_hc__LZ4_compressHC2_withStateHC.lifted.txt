@@ -1,0 +1,66 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbp
+6: push rbx
+7: sub rsp, 0x110
+8: mov r14, r9
+9: mov rsi, r8
+10: mov rdi, rdx
+11: mov rbx, rcx
+12: mov ecx, r14d
+13: call extern   ; LZ4_compressBound
+14: mov ebp, eax
+15: test rbx, rbx
+16: sete cl
+17: test bl, 0x7
+18: setne dl
+19: xor eax, eax
+20: or dl, cl
+21: jne L56
+22: mov r12d, dword ptr [rsp + 0x170]
+23: lea r15, [rsp + 0x84]
+24: mov r8d, 0x20000
+25: mov rcx, rbx
+26: xor edx, edx
+27: call extern   ; memset
+28: mov qword ptr [rbx + 0x40020], 0x10000
+29: mov dword ptr [rsp + 0x84], r14d
+30: mov qword ptr [rbx + 0x40028], 0x0
+31: cmp r12d, 0xc
+32: mov eax, 0xc
+33: cmovb eax, r12d
+34: test r12d, r12d
+35: mov ecx, 0x9
+36: cmovg ecx, eax
+37: mov word ptr [rbx + 0x40024], cx
+38: mov qword ptr [rbx + 0x40008], rdi
+39: mov qword ptr [rbx + 0x40000], rdi
+40: mov qword ptr [rbx + 0x40010], rdi
+41: movabs rax, 0x1000000010000
+42: mov qword ptr [rbx + 0x40018], rax
+43: mov ecx, r14d
+44: call extern   ; LZ4_compressBound
+45: xor ecx, ecx
+46: cmp ebp, eax
+47: setl cl
+48: mov dword ptr [rsp + 0x28], r12d
+49: mov dword ptr [rsp + 0x20], ebp
+50: mov dword ptr [rsp + 0x30], ecx
+51: mov rcx, rbx
+52: mov rdx, rdi
+53: mov r8, rsi
+54: mov r9, r15
+55: call extern   ; LZ4HC_compress_generic
+56: nop
+57: add rsp, 0x110
+58: pop rbx
+59: pop rbp
+60: pop rdi
+61: pop rsi
+62: pop r12
+63: pop r14
+64: pop r15
+65: ret

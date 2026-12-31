@@ -1,0 +1,306 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x28
+9: mov rsi, qword ptr [rcx]
+10: mov r9, qword ptr [rdx]
+11: mov r10, r9
+12: xor r10, rsi
+13: test r10b, 0x7
+14: je L26
+15: xor eax, eax
+16: add rsp, 0x28
+17: pop rbx
+18: pop rbp
+19: pop rdi
+20: pop rsi
+21: pop r12
+22: pop r13
+23: pop r14
+24: pop r15
+25: ret
+26: mov eax, esi
+27: and eax, 0x7
+28: lea r11, [rip]   ; .table 16,32,47,47,110,32,148,53
+29: movsxd rdi, dword ptr [r11 + 4*rax]
+30: add rdi, r11
+31: jmp rdi
+32: shr rsi, 0x8
+33: shr r9, 0x8
+34: cmp rsi, r9
+35: jne L15
+36: mov rdx, qword ptr [rdx + 0x8]
+37: mov rcx, qword ptr [rcx + 0x8]
+38: mov r8, rsi
+39: call extern   ; memcmp
+40: mov ecx, eax
+41: xor eax, eax
+42: test ecx, ecx
+43: sete al
+44: and ecx, 0xffffff00
+45: or eax, ecx
+46: jmp L16
+47: xor eax, eax
+48: cmp rsi, r9
+49: sete al
+50: and r9, -0x100
+51: or rax, r9
+52: jmp L16
+53: cmp r10, 0xff
+54: ja L15
+55: cmp rsi, 0xff
+56: jbe L160
+57: cmp r9, 0x100
+58: jb L15
+59: shr rsi, 0x8
+60: mov r14, qword ptr [rdx + 0x8]
+61: add rcx, 0x8
+62: xor eax, eax
+63: mov r15, rsi
+64: mov r12, qword ptr [rcx]
+65: mov rdi, qword ptr [r12 + 0x8]
+66: test rdi, rdi
+67: je L16
+68: mov rbx, qword ptr [r12]
+69: shr rbx, 0x8
+70: dec r15
+71: mov r13, rsi
+72: jmp L75
+73: dec r13
+74: je L16
+75: mov rcx, qword ptr [r14 + 0x10]
+76: mov r14, qword ptr [rcx + 0x10]
+77: mov rcx, qword ptr [r14]
+78: shr rcx, 0x8
+79: cmp rcx, rbx
+80: jne L73
+81: mov rcx, qword ptr [r14 + 0x8]
+82: mov rdx, rdi
+83: mov ebp, r8d
+84: mov r8, rbx
+85: call extern   ; memcmp
+86: mov r8d, ebp
+87: mov ecx, eax
+88: xor eax, eax
+89: test ecx, ecx
+90: jne L73
+91: mov rdx, qword ptr [r14 + 0x10]
+92: test rdx, rdx
+93: je L16
+94: mov rcx, qword ptr [r12 + 0x10]
+95: mov rdi, rcx
+96: call extern   ; yyjson_mut_equals_impl
+97: mov rdx, rax
+98: test dl, dl
+99: je L15
+100: mov rcx, rdi
+101: add rcx, 0x10
+102: test r15, r15
+103: mov eax, 0x0
+104: mov r8d, ebp
+105: jne L64
+106: and rdx, -0x100
+107: inc rdx
+108: mov rax, rdx
+109: jmp L16
+110: add rcx, 0x8
+111: add rdx, 0x8
+112: mov eax, esi
+113: and eax, 0x18
+114: test r8b, r8b
+115: je L126
+116: mov r8d, esi
+117: and r8d, 0x18
+118: cmp r8d, 0x10
+119: setne bl
+120: mov r11d, r9d
+121: and r11d, 0x18
+122: cmp r11d, 0x10
+123: setne dil
+124: test bl, dil
+125: je L154
+126: test r10b, 0x18
+127: je L164
+128: xor esi, 0x8
+129: mov r8d, r9d
+130: or r8d, esi
+131: test r8b, 0x18
+132: je L185
+133: and r9d, 0x18
+134: xor r9, 0x8
+135: or r9, rax
+136: jne L15
+137: mov rdx, qword ptr [rdx]
+138: xor eax, eax
+139: test rdx, rdx
+140: js L16
+141: cmp qword ptr [rcx], rdx
+142: sete al
+143: movabs rcx, -0x8000000000000000
+144: add rcx, -0x100
+145: and rcx, rdx
+146: or rax, rcx
+147: jmp L16
+148: cmp r10, 0xff
+149: ja L15
+150: cmp rsi, 0x100
+151: jae L166
+152: shr r9, 0x8
+153: jmp L160
+154: cmp r8d, r11d
+155: jne L194
+156: mov r8, qword ptr [rcx]
+157: mov rcx, qword ptr [rdx]
+158: cmp r8, rcx
+159: jne L239
+160: and r9, -0x100
+161: inc r9
+162: mov rax, r9
+163: jmp L16
+164: mov rcx, qword ptr [rcx]
+165: jmp L188
+166: shr rsi, 0x8
+167: add rcx, 0x8
+168: add rdx, 0x8
+169: mov rcx, qword ptr [rcx]
+170: mov rdx, qword ptr [rdx]
+171: mov r14, rcx
+172: mov rbx, rdx
+173: mov edi, r8d
+174: call extern   ; yyjson_mut_equals_impl
+175: test al, al
+176: je L16
+177: mov rcx, r14
+178: add rcx, 0x10
+179: mov rdx, rbx
+180: add rdx, 0x10
+181: dec rsi
+182: mov r8d, edi
+183: jne L169
+184: jmp L16
+185: mov rcx, qword ptr [rcx]
+186: test rcx, rcx
+187: js L15
+188: xor eax, eax
+189: cmp rcx, qword ptr [rdx]
+190: sete al
+191: and rcx, -0x100
+192: or rax, rcx
+193: jmp L16
+194: cmp r8d, 0x10
+195: cmove rsi, r9
+196: mov r9, rdx
+197: cmove r9, rcx
+198: cmp eax, 0x10
+199: mov r8, rdx
+200: cmove r8, rcx
+201: mov r9, qword ptr [r9]
+202: not r9
+203: movabs r10, 0x7ff0000000000000
+204: test r9, r10
+205: je L15
+206: mov r8, qword ptr [r8]
+207: cmp eax, 0x10
+208: cmove rcx, rdx
+209: mov rcx, qword ptr [rcx]
+210: test rcx, rcx
+211: je L247
+212: and esi, 0x18
+213: movq xmm0, r8
+214: xor eax, eax
+215: cmp esi, 0x8
+216: jne L253
+217: ucomisd xmm0, qword ptr [rip]   ; __real@c3e0000000000000
+218: jb L16
+219: movsd xmm1, qword ptr [rip]   ; __real@43e0000000000000
+220: ucomisd xmm1, xmm0
+221: jbe L16
+222: ucomisd xmm0, qword ptr [rip]   ; __real@43e0000000000000
+223: cvttsd2si rax, xmm0
+224: movabs rdx, -0x8000000000000000
+225: cmovae rax, rdx
+226: movsd xmm1, qword ptr [rip]   ; __real@c3e0000000000000
+227: ucomisd xmm1, xmm0
+228: cmova rax, rdx
+229: cmp rcx, rax
+230: jne L15
+231: xorps xmm1, xmm1
+232: cvtsi2sd xmm1, rcx
+233: xor eax, eax
+234: ucomisd xmm1, xmm0
+235: jb L16
+236: ucomisd xmm0, xmm1
+237: setae al
+238: jmp L16
+239: movabs rax, -0x8000000000000000
+240: lea rdx, [rax - 0x1]
+241: test r8, rdx
+242: jne L15
+243: and rcx, rdx
+244: cmp rcx, 0x1
+245: adc rax, -0x100
+246: jmp L16
+247: movabs rcx, -0x8000000000000000
+248: dec rcx
+249: xor eax, eax
+250: test r8, rcx
+251: sete al
+252: jmp L16
+253: xorpd xmm1, xmm1
+254: ucomisd xmm0, xmm1
+255: jb L16
+256: movsd xmm1, qword ptr [rip]   ; __real@43f0000000000000
+257: ucomisd xmm1, xmm0
+258: jbe L16
+259: mov rax, rcx
+260: shr rax, 0x20
+261: mov edx, 0x43300000
+262: movd xmm2, edx
+263: movd xmm1, ecx
+264: punpckldq xmm1, xmm2
+265: mov edx, 0x45300000
+266: movd xmm2, edx
+267: movd xmm3, eax
+268: punpckldq xmm3, xmm2
+269: punpcklqdq xmm1, xmm3
+270: addpd xmm1, xmmword ptr [rip]   ; __xmm@c530000000000000c330000000000000
+271: movsd xmm2, qword ptr [rip]   ; __real@c3e0000000000000
+272: movapd xmm3, xmm0
+273: addsd xmm3, xmm2
+274: movsd xmm4, qword ptr [rip]   ; __real@43e0000000000000
+275: ucomisd xmm3, xmm4
+276: cvttsd2si rax, xmm3
+277: movabs rdx, -0x8000000000000000
+278: cmovae rax, rdx
+279: ucomisd xmm2, xmm3
+280: cmova rax, rdx
+281: movapd xmm2, xmm1
+282: cvttsd2si r8, xmm0
+283: unpckhpd xmm2, xmm1
+284: mov r9, r8
+285: sar r9, 0x3f
+286: and r9, rax
+287: mov r10, r8
+288: and r10, -0x100
+289: ucomisd xmm0, xmm4
+290: cmovae r9, rax
+291: cmovae r8, rdx
+292: addsd xmm2, xmm1
+293: cmovae r10, rdx
+294: or r8, r9
+295: cmp rcx, r8
+296: sete al
+297: ucomisd xmm2, xmm2
+298: setnp cl
+299: ucomisd xmm2, xmm0
+300: sete dl
+301: and dl, cl
+302: and dl, al
+303: movzx eax, dl
+304: or rax, r10
+305: jmp L16

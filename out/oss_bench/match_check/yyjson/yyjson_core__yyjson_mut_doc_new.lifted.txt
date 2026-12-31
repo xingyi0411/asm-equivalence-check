@@ -1,0 +1,39 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rsi, rcx
+4: lea rax, [rcx + 0x18]
+5: test rcx, rcx
+6: lea rdi, [rip]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+7: mov r10, rcx
+8: cmove r10, rdi
+9: lea rcx, [rip + 0x18]   ; g_yyjson_core_YYJSON_DEFAULT_ALC
+10: cmovne rcx, rax
+11: mov rcx, qword ptr [rcx]
+12: mov edx, 0x78
+13: call qword ptr [r10]
+14: test rax, rax
+15: je L35
+16: test rsi, rsi
+17: cmovne rdi, rsi
+18: xorps xmm0, xmm0
+19: movups xmmword ptr [rax + 0x60], xmm0
+20: movups xmmword ptr [rax + 0x50], xmm0
+21: movups xmmword ptr [rax + 0x40], xmm0
+22: movups xmmword ptr [rax + 0x30], xmm0
+23: movups xmmword ptr [rax + 0x20], xmm0
+24: movups xmmword ptr [rax + 0x10], xmm0
+25: movups xmmword ptr [rax], xmm0
+26: mov qword ptr [rax + 0x70], 0x0
+27: movups xmm0, xmmword ptr [rdi]
+28: movups xmm1, xmmword ptr [rdi + 0x10]
+29: movups xmmword ptr [rax + 0x8], xmm0
+30: movups xmmword ptr [rax + 0x18], xmm1
+31: mov qword ptr [rax + 0x38], 0x100
+32: mov qword ptr [rax + 0x40], 0x10000000
+33: mov qword ptr [rax + 0x60], 0x180
+34: mov qword ptr [rax + 0x68], 0x18000000
+35: add rsp, 0x28
+36: pop rdi
+37: pop rsi
+38: ret

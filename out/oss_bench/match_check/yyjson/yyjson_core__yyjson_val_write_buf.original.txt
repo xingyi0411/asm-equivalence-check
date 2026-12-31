@@ -1,0 +1,28 @@
+0: sub rsp, 0x38
+1: mov rax, rcx
+2: mov rcx, qword ptr [rsp + 0x60]
+3: mov qword ptr [rsp + 0x30], rdx
+4: test rax, rax
+5: je L20
+6: test rdx, rdx
+7: je L20
+8: mov qword ptr [rsp + 0x28], rcx
+9: lea rcx, [rsp + 0x30]
+10: mov qword ptr [rsp + 0x20], rcx
+11: lea r10, [rip]   ; YYJSON_NULL_ALC
+12: mov rcx, r8
+13: mov edx, r9d
+14: mov r8, r10
+15: mov r9, rax
+16: call extern   ; write_root
+17: mov rax, qword ptr [rsp + 0x30]
+18: add rsp, 0x38
+19: ret
+20: test rcx, rcx
+21: je L25
+22: mov dword ptr [rcx], 0x1
+23: lea rax, [rip]   ; ??_C@_0CA@FPJEKIDN@input?5buf?5or?5buf_len?5is?5invalid?$AA@
+24: mov qword ptr [rcx + 0x8], rax
+25: xor eax, eax
+26: add rsp, 0x38
+27: ret

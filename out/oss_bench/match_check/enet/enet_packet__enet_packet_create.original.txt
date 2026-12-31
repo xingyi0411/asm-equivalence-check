@@ -1,0 +1,51 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov edi, r8d
+6: mov rsi, rdx
+7: mov rbx, rcx
+8: mov ecx, 0x30
+9: call extern   ; enet_malloc
+10: test rax, rax
+11: je L31
+12: test dil, 0x4
+13: jne L33
+14: test rsi, rsi
+15: je L35
+16: mov rcx, rsi
+17: mov r14, rax
+18: call extern   ; enet_malloc
+19: mov rcx, rax
+20: mov rax, r14
+21: mov qword ptr [r14 + 0x10], rcx
+22: test rcx, rcx
+23: je L47
+24: test rbx, rbx
+25: je L36
+26: mov rdx, rbx
+27: mov r8, rsi
+28: call extern   ; memcpy
+29: mov rax, r14
+30: jmp L36
+31: xor eax, eax
+32: jmp L41
+33: mov qword ptr [rax + 0x10], rbx
+34: jmp L36
+35: mov qword ptr [rax + 0x10], 0x0
+36: mov qword ptr [rax], 0x0
+37: mov dword ptr [rax + 0x8], edi
+38: mov qword ptr [rax + 0x18], rsi
+39: xorps xmm0, xmm0
+40: movups xmmword ptr [rax + 0x20], xmm0
+41: add rsp, 0x28
+42: pop rbx
+43: pop rdi
+44: pop rsi
+45: pop r14
+46: ret
+47: mov rcx, rax
+48: call extern   ; enet_free
+49: xor eax, eax
+50: jmp L41

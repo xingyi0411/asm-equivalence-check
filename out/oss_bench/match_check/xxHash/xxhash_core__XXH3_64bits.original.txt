@@ -1,0 +1,157 @@
+0: mov r11, rdx
+1: cmp rdx, 0x10
+2: ja L16
+3: cmp r11, 0x9
+4: jb L108
+5: movabs r8, 0x6782737bea4239b9
+6: xor r8, qword ptr [rcx]
+7: movabs rax, -0x50a943c4f669adc6
+8: xor rax, qword ptr [rcx + r11 - 0x8]
+9: add r11, rax
+10: mul r8
+11: bswap r8
+12: add r11, r8
+13: xor rdx, rax
+14: add rdx, r11
+15: jmp L91
+16: cmp r11, 0x80
+17: ja L100
+18: movabs r9, -0x61c8864e7a143579
+19: imul r9, r11
+20: cmp r11, 0x21
+21: jb L75
+22: cmp r11, 0x41
+23: jb L58
+24: cmp r11, 0x61
+25: jb L41
+26: movabs rax, 0x1d4f0bc7c7bbdcf9
+27: xor rax, qword ptr [rcx + 0x38]
+28: movabs rdx, 0x3f349ce33f76faa8
+29: xor rdx, qword ptr [rcx + 0x30]
+30: mul rdx
+31: movabs r10, 0x647378d9c97e9fc8
+32: xor r10, qword ptr [rcx + r11 - 0x38]
+33: xor rdx, rax
+34: movabs r8, 0x3159b4cd4be0518a
+35: xor r8, qword ptr [rcx + r11 - 0x40]
+36: add r9, rdx
+37: mov rax, r10
+38: mul r8
+39: xor rdx, rax
+40: add r9, rdx
+41: movabs rax, -0x5cd1ace4749a2f78
+42: xor rax, qword ptr [rcx + 0x28]
+43: movabs rdx, -0x34ff3c6e44add7c4
+44: xor rdx, qword ptr [rcx + 0x20]
+45: mul rdx
+46: mov r10, rdx
+47: movabs rdx, -0x27532156b910e6c8
+48: xor rdx, qword ptr [rcx + r11 - 0x28]
+49: xor r10, rax
+50: movabs r8, 0x4ef90da297486471
+51: xor r8, qword ptr [rcx + r11 - 0x30]
+52: add r10, r9
+53: mov rax, rdx
+54: mul r8
+55: mov r9, rdx
+56: xor r9, rax
+57: add r9, r10
+58: movabs rax, 0x2172ffcc7dd05a82
+59: xor rax, qword ptr [rcx + 0x18]
+60: movabs rdx, 0x78e5c0cc4ee679cb
+61: xor rdx, qword ptr [rcx + 0x10]
+62: mul rdx
+63: mov r10, rdx
+64: movabs rdx, 0x4c263a81e69035e0
+65: xor rdx, qword ptr [rcx + r11 - 0x18]
+66: xor r10, rax
+67: movabs r8, -0x71dbbc088bb9f748
+68: xor r8, qword ptr [rcx + r11 - 0x20]
+69: add r10, r9
+70: mov rax, rdx
+71: mul r8
+72: mov r9, rdx
+73: xor r9, rax
+74: add r9, r10
+75: movabs rax, 0x1cad21f72c81017c
+76: xor rax, qword ptr [rcx + 0x8]
+77: movabs r10, 0x1f67b3b7a4a44072
+78: xor r10, qword ptr [rcx + r11 - 0x8]
+79: movabs r8, -0x24686f7c16922b22
+80: xor r8, qword ptr [rcx + r11 - 0x10]
+81: movabs rdx, -0x41b45bdcc6930148
+82: xor rdx, qword ptr [rcx]
+83: mul rdx
+84: mov rcx, rdx
+85: xor rcx, rax
+86: add rcx, r9
+87: mov rax, r10
+88: mul r8
+89: xor rdx, rax
+90: add rdx, rcx
+91: mov rax, rdx
+92: shr rax, 0x25
+93: xor rax, rdx
+94: movabs rcx, 0x165667919e3779f9
+95: imul rcx, rax
+96: mov rax, rcx
+97: shr rax, 0x20
+98: xor rax, rcx
+99: ret
+100: cmp r11, 0xf0
+101: ja L106
+102: lea r8, [rip]   ; XXH3_kSecret
+103: mov rdx, r11
+104: xor r9d, r9d
+105: jmp extern   ; XXH3_len_129to240_64b
+106: mov rdx, r11
+107: jmp extern   ; XXH3_hashLong_64b_default
+108: cmp r11, 0x4
+109: jb L133
+110: mov eax, dword ptr [rcx + r11 - 0x4]
+111: mov ecx, dword ptr [rcx]
+112: shl rcx, 0x20
+113: or rcx, rax
+114: movabs rax, -0x38c54e8b3a132a5e
+115: xor rax, rcx
+116: mov rcx, rax
+117: rol rcx, 0x31
+118: mov rdx, rax
+119: rol rdx, 0x18
+120: xor rdx, rcx
+121: xor rdx, rax
+122: movabs rax, -0x604de39ae16720db
+123: imul rdx, rax
+124: mov rcx, rdx
+125: shr rcx, 0x23
+126: add rcx, r11
+127: xor rcx, rdx
+128: imul rcx, rax
+129: mov rax, rcx
+130: shr rax, 0x1c
+131: xor rax, rcx
+132: ret
+133: test r11, r11
+134: je L155
+135: movzx eax, byte ptr [rcx]
+136: mov rdx, r11
+137: shr rdx
+138: movzx r8d, byte ptr [rcx + r11 - 0x1]
+139: shl eax, 0x10
+140: movzx ecx, byte ptr [rcx + rdx]
+141: shl ecx, 0x18
+142: or ecx, eax
+143: or rcx, r8
+144: shl r11, 0x8
+145: or r11, rcx
+146: mov eax, 0x87275a9b
+147: xor rax, r11
+148: movabs rcx, -0x3d4d51c2d82b14b1
+149: imul rcx, rax
+150: mov rax, rcx
+151: shr rax, 0x1d
+152: xor rax, rcx
+153: movabs rcx, 0x165667b19e3779f9
+154: jmp L95
+155: movabs rax, 0x2d06800538d394c2
+156: ret

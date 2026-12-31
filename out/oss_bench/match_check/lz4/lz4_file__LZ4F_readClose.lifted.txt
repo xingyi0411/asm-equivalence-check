@@ -1,0 +1,10 @@
+0: sub rsp, 0x28
+1: test rcx, rcx
+2: je L7
+3: call extern   ; freeReadFileResources
+4: xor eax, eax
+5: add rsp, 0x28
+6: ret
+7: mov ecx, 0x15
+8: add rsp, 0x28
+9: jmp extern   ; LZ4F_encodeError

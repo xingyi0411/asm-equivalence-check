@@ -1,0 +1,105 @@
+0: push rsi
+1: mov eax, r8d
+2: mov r8d, edx
+3: add rax, rcx
+4: cmp edx, 0x10
+5: jae L40
+6: cmp edx, 0x8
+7: jae L48
+8: cmp edx, 0x1
+9: jne L56
+10: neg r8
+11: movzx edx, byte ptr [rcx + r8]
+12: mov r8d, edx
+13: shl r8d, 0x8
+14: or r8d, edx
+15: mov edx, r8d
+16: shl edx, 0x10
+17: or edx, r8d
+18: lea r11, [rcx + 0x8]
+19: cmp rax, r11
+20: cmova r11, rax
+21: mov r8, rcx
+22: not r8
+23: add r11, r8
+24: cmp r11, 0x18
+25: jb L95
+26: shr r11, 0x3
+27: lea r8, [r11 + 0x1]
+28: movd xmm0, edx
+29: pshufd xmm0, xmm0, 0x0
+30: add r11, -0x3
+31: mov r10, r11
+32: shr r10, 0x2
+33: inc r10
+34: mov r9d, r10d
+35: and r9d, 0x3
+36: cmp r11, 0xc
+37: jae L65
+38: xor r11d, r11d
+39: jmp L81
+40: neg r8
+41: nop word ptr cs:[rax + rax]
+42: movdqu xmm0, xmmword ptr [r8 + rcx]
+43: movdqu xmmword ptr [rcx], xmm0
+44: add rcx, 0x10
+45: cmp rcx, rax
+46: jb L42
+47: jmp L103
+48: neg r8
+49: nop dword ptr [rax + rax]
+50: mov rdx, qword ptr [r8 + rcx]
+51: mov qword ptr [rcx], rdx
+52: add rcx, 0x8
+53: cmp rcx, rax
+54: jb L50
+55: jmp L103
+56: mov rdx, r8
+57: neg rdx
+58: nop dword ptr [rax + rax]
+59: mov r9, qword ptr [rdx + rcx]
+60: mov qword ptr [rcx], r9
+61: add rcx, r8
+62: cmp rcx, rax
+63: jb L59
+64: jmp L103
+65: and r10, -0x4
+66: lea rsi, [rcx + 0x70]
+67: xor r11d, r11d
+68: nop
+69: movdqu xmmword ptr [rsi - 0x70], xmm0
+70: movdqu xmmword ptr [rsi - 0x60], xmm0
+71: movdqu xmmword ptr [rsi - 0x50], xmm0
+72: movdqu xmmword ptr [rsi - 0x40], xmm0
+73: movdqu xmmword ptr [rsi - 0x30], xmm0
+74: movdqu xmmword ptr [rsi - 0x20], xmm0
+75: movdqu xmmword ptr [rsi - 0x10], xmm0
+76: movdqu xmmword ptr [rsi], xmm0
+77: add r11, 0x10
+78: sub rsi, -0x80
+79: add r10, -0x4
+80: jne L69
+81: mov r10, r8
+82: and r10, -0x4
+83: test r9, r9
+84: je L92
+85: lea r11, [rcx + 8*r11]
+86: nop word ptr cs:[rax + rax]
+87: movdqu xmmword ptr [r11], xmm0
+88: movdqu xmmword ptr [r11 + 0x10], xmm0
+89: add r11, 0x20
+90: dec r9
+91: jne L87
+92: cmp r8, r10
+93: je L103
+94: lea rcx, [rcx + 8*r10]
+95: mov r8, rdx
+96: shl r8, 0x20
+97: or r8, rdx
+98: nop word ptr [rax + rax]
+99: mov qword ptr [rcx], r8
+100: add rcx, 0x8
+101: cmp rcx, rax
+102: jb L99
+103: pop rsi
+104: ret

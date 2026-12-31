@@ -1,0 +1,47 @@
+0: push rsi
+1: sub rsp, 0xd0
+2: mov eax, 0xffffffff
+3: test rcx, rcx
+4: je L44
+5: cmp dword ptr [rcx + 0x18], 0x1c4f
+6: jne L44
+7: mov edx, dword ptr [rcx + 0x78]
+8: cmp edx, -0x5
+9: je L16
+10: test edx, edx
+11: je L16
+12: cmp dword ptr [rcx + 0x4c], 0x0
+13: jne L16
+14: cmp dword ptr [rcx], 0x0
+15: je L44
+16: cmp dword ptr [rcx + 0x4c], 0x0
+17: je L23
+18: mov rsi, rcx
+19: xor edx, edx
+20: xor r8d, r8d
+21: call extern   ; gz_error
+22: mov rcx, rsi
+23: mov eax, dword ptr [rcx]
+24: test eax, eax
+25: je L35
+26: dec eax
+27: mov dword ptr [rcx], eax
+28: movdqu xmm0, xmmword ptr [rcx + 0x8]
+29: mov rax, qword ptr [rcx + 0x8]
+30: pcmpeqd xmm1, xmm1
+31: psubq xmm0, xmm1
+32: movdqu xmmword ptr [rcx + 0x8], xmm0
+33: movzx eax, byte ptr [rax]
+34: jmp L44
+35: lea rdx, [rsp + 0x4f]
+36: mov r8d, 0x1
+37: call extern   ; gz_read
+38: mov rcx, rax
+39: movzx edx, byte ptr [rsp + 0x4f]
+40: xor eax, eax
+41: cmp rcx, 0x1
+42: sbb eax, eax
+43: or eax, edx
+44: add rsp, 0xd0
+45: pop rsi
+46: ret

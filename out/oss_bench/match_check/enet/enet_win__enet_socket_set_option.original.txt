@@ -1,0 +1,61 @@
+0: sub rsp, 0x38
+1: mov dword ptr [rsp + 0x30], r8d
+2: mov eax, 0xffffffff
+3: dec edx
+4: cmp edx, 0x9
+5: ja L54
+6: lea r9, [rip]   ; .table 10,25,15,40,45,20,30,54,35,49
+7: movsxd rdx, dword ptr [r9 + 4*rdx]
+8: add rdx, r9
+9: jmp rdx
+10: mov dword ptr [rsp + 0x34], r8d
+11: lea r8, [rsp + 0x34]
+12: mov edx, 0x8004667e
+13: call qword ptr [rip]   ; __imp_ioctlsocket
+14: jmp L54
+15: mov dword ptr [rsp + 0x20], 0x4
+16: lea r9, [rsp + 0x30]
+17: mov edx, 0xffff
+18: mov r8d, 0x1002
+19: jmp L53
+20: mov dword ptr [rsp + 0x20], 0x4
+21: lea r9, [rsp + 0x30]
+22: mov edx, 0xffff
+23: mov r8d, 0x1006
+24: jmp L53
+25: mov dword ptr [rsp + 0x20], 0x4
+26: lea r9, [rsp + 0x30]
+27: mov edx, 0xffff
+28: mov r8d, 0x20
+29: jmp L53
+30: mov dword ptr [rsp + 0x20], 0x4
+31: lea r9, [rsp + 0x30]
+32: mov edx, 0xffff
+33: mov r8d, 0x1005
+34: jmp L53
+35: mov dword ptr [rsp + 0x20], 0x4
+36: lea r9, [rsp + 0x30]
+37: mov edx, 0x6
+38: mov r8d, 0x1
+39: jmp L53
+40: mov dword ptr [rsp + 0x20], 0x4
+41: lea r9, [rsp + 0x30]
+42: mov edx, 0xffff
+43: mov r8d, 0x1001
+44: jmp L53
+45: mov dword ptr [rsp + 0x20], 0x4
+46: lea r9, [rsp + 0x30]
+47: mov edx, 0xffff
+48: jmp L52
+49: mov dword ptr [rsp + 0x20], 0x4
+50: lea r9, [rsp + 0x30]
+51: xor edx, edx
+52: mov r8d, 0x4
+53: call qword ptr [rip]   ; __imp_setsockopt
+54: xor ecx, ecx
+55: cmp eax, -0x1
+56: sete cl
+57: neg ecx
+58: mov eax, ecx
+59: add rsp, 0x38
+60: ret

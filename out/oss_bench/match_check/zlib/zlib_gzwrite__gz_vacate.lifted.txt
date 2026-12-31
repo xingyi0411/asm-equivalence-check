@@ -1,0 +1,35 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov rax, qword ptr [rcx + 0x88]
+3: test rax, rax
+4: je L31
+5: mov rsi, rcx
+6: mov ecx, dword ptr [rcx + 0x28]
+7: mov edx, dword ptr [rsi + 0x90]
+8: add rax, rdx
+9: add rcx, qword ptr [rsi + 0x30]
+10: cmp rax, rcx
+11: jbe L31
+12: mov rcx, rsi
+13: xor edx, edx
+14: xor r8d, r8d
+15: xor r9d, r9d
+16: call extern   ; gz_comp
+17: mov r8d, dword ptr [rsi + 0x90]
+18: mov rcx, qword ptr [rsi + 0x30]
+19: test r8, r8
+20: je L30
+21: mov rdx, qword ptr [rsi + 0x88]
+22: call extern   ; memmove
+23: mov rax, qword ptr [rsi + 0x30]
+24: mov qword ptr [rsi + 0x88], rax
+25: mov ecx, dword ptr [rsi + 0x90]
+26: xor eax, eax
+27: cmp ecx, dword ptr [rsi + 0x28]
+28: seta al
+29: jmp L32
+30: mov qword ptr [rsi + 0x88], rcx
+31: xor eax, eax
+32: add rsp, 0x20
+33: pop rsi
+34: ret

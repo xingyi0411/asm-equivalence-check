@@ -1,0 +1,10 @@
+0: sub rsp, 0x28
+1: mov ecx, 0x1
+2: mov edx, 0x50068
+3: call extern   ; calloc
+4: test rax, rax
+5: je L8
+6: mov word ptr [rax + 0x40024], 0x9
+7: mov byte ptr [rax + 0x40027], 0x1
+8: add rsp, 0x28
+9: ret

@@ -1,0 +1,85 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x118
+9: mov rbx, r9
+10: mov r14, r8
+11: mov rsi, rdx
+12: mov rdi, rcx
+13: mov ebp, dword ptr [rsp + 0x180]
+14: cmp ebp, 0xc
+15: mov r13d, 0xc
+16: cmovb r13d, ebp
+17: lea eax, [4*r13]
+18: test ebp, ebp
+19: lea eax, [rax + 4*rax]
+20: mov ecx, 0xb4
+21: cmovg ecx, eax
+22: mov qword ptr [rsp + 0x80], rdx
+23: lea rax, [rip]   ; g_lz4_hc_k_clTable
+24: mov r12d, dword ptr [rcx + rax]
+25: cmp r12d, 0x2
+26: mov eax, 0x50068
+27: mov ecx, 0x40038
+28: cmove rcx, rax
+29: call extern   ; malloc
+30: mov r15, rax
+31: test r15b, 0x7
+32: setne cl
+33: test rax, rax
+34: sete dl
+35: xor eax, eax
+36: or dl, cl
+37: jne L75
+38: mov r8d, 0x20000
+39: mov rcx, r15
+40: xor edx, edx
+41: call extern   ; memset
+42: cmp r12d, 0x2
+43: mov qword ptr [r15 + 0x40020], 0x0
+44: sete byte ptr [r15 + 0x40027]
+45: test ebp, ebp
+46: lea r12, [rsp + 0x7c]
+47: mov dword ptr [rsp + 0x7c], r14d
+48: mov eax, 0x9
+49: cmovle r13d, eax
+50: mov qword ptr [r15 + 0x40028], 0x0
+51: mov word ptr [r15 + 0x40024], r13w
+52: mov dword ptr [r15 + 0x40020], 0x10000
+53: mov qword ptr [r15 + 0x40008], rdi
+54: mov qword ptr [r15 + 0x40000], rdi
+55: mov qword ptr [r15 + 0x40010], rdi
+56: movabs rax, 0x1000000010000
+57: mov qword ptr [r15 + 0x40018], rax
+58: mov ecx, r14d
+59: call extern   ; LZ4_compressBound
+60: xor ecx, ecx
+61: cmp eax, ebx
+62: setg cl
+63: mov dword ptr [rsp + 0x28], ebp
+64: mov dword ptr [rsp + 0x20], ebx
+65: mov dword ptr [rsp + 0x30], ecx
+66: mov rcx, r15
+67: mov rdx, rdi
+68: mov r8, rsi
+69: mov r9, r12
+70: call extern   ; LZ4HC_compress_generic
+71: mov esi, eax
+72: mov rcx, r15
+73: call extern   ; free
+74: mov eax, esi
+75: add rsp, 0x118
+76: pop rbx
+77: pop rbp
+78: pop rdi
+79: pop rsi
+80: pop r12
+81: pop r13
+82: pop r14
+83: pop r15
+84: ret

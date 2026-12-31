@@ -1,0 +1,63 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov rsi, rcx
+3: mov eax, dword ptr [rcx + 0x78]
+4: cmp eax, -0x5
+5: je L11
+6: test eax, eax
+7: je L11
+8: cmp dword ptr [rsi + 0x4c], 0x0
+9: je L59
+10: nop
+11: mov eax, dword ptr [rsi + 0x48]
+12: test eax, eax
+13: je L27
+14: cmp eax, 0x2
+15: jne L41
+16: mov eax, dword ptr [rsi + 0x28]
+17: add eax, eax
+18: mov dword ptr [rsi + 0xa0], eax
+19: mov rax, qword ptr [rsi + 0x38]
+20: mov qword ptr [rsi + 0x98], rax
+21: mov rcx, rsi
+22: call extern   ; gz_decomp
+23: cmp eax, -0x1
+24: jne L33
+25: jmp L59
+26: nop word ptr cs:[rax + rax]
+27: mov rcx, rsi
+28: call extern   ; gz_look
+29: cmp eax, -0x1
+30: je L59
+31: cmp dword ptr [rsi + 0x48], 0x0
+32: je L53
+33: xor eax, eax
+34: cmp dword ptr [rsi], 0x0
+35: jne L60
+36: cmp dword ptr [rsi + 0x58], 0x0
+37: je L11
+38: cmp dword ptr [rsi + 0x90], 0x0
+39: jne L11
+40: jmp L60
+41: cmp eax, 0x1
+42: jne L55
+43: mov r8d, dword ptr [rsi + 0x28]
+44: add r8d, r8d
+45: mov rdx, qword ptr [rsi + 0x38]
+46: mov rcx, rsi
+47: mov r9, rsi
+48: call extern   ; gz_load
+49: cmp eax, -0x1
+50: je L59
+51: mov rax, qword ptr [rsi + 0x38]
+52: mov qword ptr [rsi + 0x8], rax
+53: xor eax, eax
+54: jmp L60
+55: lea r8, [rip]   ; ??_C@_0O@CPBFEKAI@state?5corrupt?$AA@
+56: mov rcx, rsi
+57: mov edx, 0xfffffffe
+58: call extern   ; gz_error
+59: mov eax, 0xffffffff
+60: add rsp, 0x20
+61: pop rsi
+62: ret

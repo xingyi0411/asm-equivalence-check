@@ -1,0 +1,60 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: mov rax, qword ptr [rcx + 0x40008]
+7: test rax, rax
+8: je L51
+9: mov rbx, rdx
+10: mov rsi, rcx
+11: mov rdx, qword ptr [rcx + 0x40000]
+12: mov r14, rdx
+13: sub r14, rax
+14: cmp r8d, 0x10000
+15: mov eax, 0x10000
+16: cmovb eax, r8d
+17: xor r15d, r15d
+18: cmp r8d, 0x4
+19: cmovge r15d, eax
+20: cmp r14, r15
+21: mov rdi, r15
+22: cmovb rdi, r14
+23: mov rcx, r14
+24: test rdi, rdi
+25: je L32
+26: sub rdx, rdi
+27: mov rcx, rbx
+28: mov r8, rdi
+29: call extern   ; memmove
+30: mov rcx, qword ptr [rsi + 0x40000]
+31: sub rcx, qword ptr [rsi + 0x40008]
+32: mov eax, dword ptr [rsi + 0x40018]
+33: mov rdx, rdi
+34: add rdx, rbx
+35: test rbx, rbx
+36: cmove rdx, rbx
+37: mov qword ptr [rsi + 0x40000], rdx
+38: mov qword ptr [rsi + 0x40008], rbx
+39: sub eax, edi
+40: add eax, ecx
+41: mov dword ptr [rsi + 0x40018], eax
+42: mov dword ptr [rsi + 0x4001c], eax
+43: mov qword ptr [rsi + 0x40010], rbx
+44: cmp r14, r15
+45: jbe L47
+46: mov qword ptr [rsi + 0x40028], 0x0
+47: cmp dword ptr [rsi + 0x40020], eax
+48: jae L52
+49: mov dword ptr [rsi + 0x40020], eax
+50: jmp L52
+51: xor edi, edi
+52: mov eax, edi
+53: add rsp, 0x20
+54: pop rbx
+55: pop rdi
+56: pop rsi
+57: pop r14
+58: pop r15
+59: ret

@@ -1,0 +1,33 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rdi, rdx
+5: mov rsi, rcx
+6: xor eax, eax
+7: test r8d, r8d
+8: cmovg eax, r8d
+9: mov edx, dword ptr [rcx + 0x4018]
+10: cmp eax, edx
+11: cmovae eax, edx
+12: mov ebx, 0x10000
+13: cmp eax, 0xffff
+14: ja L18
+15: test eax, eax
+16: je L31
+17: mov ebx, eax
+18: sub rdx, rbx
+19: add rdx, qword ptr [rsi + 0x4000]
+20: mov rcx, rdi
+21: mov r8, rbx
+22: call extern   ; memmove
+23: mov qword ptr [rsi + 0x4000], rdi
+24: mov dword ptr [rsi + 0x4018], ebx
+25: mov rax, rbx
+26: add rsp, 0x20
+27: pop rbx
+28: pop rdi
+29: pop rsi
+30: ret
+31: xor ebx, ebx
+32: jmp L23

@@ -1,0 +1,42 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: cmp rdx, qword ptr [rcx + 0x18]
+6: jbe L32
+7: test byte ptr [rcx + 0x8], 0x4
+8: jne L32
+9: mov rbx, rcx
+10: mov rdi, rdx
+11: mov rcx, rdx
+12: call extern   ; enet_malloc
+13: test rax, rax
+14: je L40
+15: mov rsi, rax
+16: mov rcx, rbx
+17: mov rdx, qword ptr [rbx + 0x10]
+18: test rdx, rdx
+19: je L30
+20: mov r8, qword ptr [rcx + 0x18]
+21: test r8, r8
+22: je L27
+23: mov r14, rcx
+24: mov rcx, rsi
+25: call extern   ; memcpy
+26: mov rdx, qword ptr [r14 + 0x10]
+27: mov rcx, rdx
+28: call extern   ; enet_free
+29: mov rcx, rbx
+30: mov qword ptr [rcx + 0x10], rsi
+31: mov rdx, rdi
+32: mov qword ptr [rcx + 0x18], rdx
+33: xor eax, eax
+34: add rsp, 0x28
+35: pop rbx
+36: pop rdi
+37: pop rsi
+38: pop r14
+39: ret
+40: mov eax, 0xffffffff
+41: jmp L34

@@ -1,0 +1,64 @@
+0: test rdx, rdx
+1: je L6
+2: mov rax, -0xd
+3: cmp dword ptr [rdx + 0xc], 0x0
+4: je L8
+5: ret
+6: mov rax, -0x15
+7: ret
+8: mov r10d, dword ptr [rdx]
+9: add r10d, -0x8
+10: mov rax, -0x2
+11: cmp r10d, -0x4
+12: jb L5
+13: mov rax, -0x3
+14: cmp dword ptr [rdx + 0x4], 0x1
+15: ja L5
+16: mov rax, -0x4
+17: cmp dword ptr [rdx + 0x1c], 0x1
+18: ja L5
+19: cmp dword ptr [rdx + 0x8], 0x1
+20: ja L5
+21: mov rax, qword ptr [rdx + 0x10]
+22: test rax, rax
+23: setne r10b
+24: cmp r8, rax
+25: seta r11b
+26: mov rax, -0xe
+27: test r10b, r11b
+28: jne L5
+29: mov dword ptr [rcx + 0x44], 0x0
+30: mov qword ptr [rcx + 0x148], 0x0
+31: mov qword ptr [rcx + 0x48], 0x0
+32: mov dword ptr [rcx + 0x150], 0x0
+33: xorps xmm0, xmm0
+34: movups xmmword ptr [rcx + 0xc0], xmm0
+35: movups xmm0, xmmword ptr [rdx]
+36: movups xmm1, xmmword ptr [rdx + 0x10]
+37: movups xmmword ptr [rcx + 0x30], xmm1
+38: movups xmmword ptr [rcx + 0x20], xmm0
+39: mov r10d, dword ptr [rdx]
+40: test r10d, r10d
+41: mov eax, 0x4
+42: cmovne eax, r10d
+43: lea r11d, [rax - 0x8]
+44: mov r10, -0x2
+45: cmp r11d, -0x4
+46: jb L50
+47: add eax, -0x4
+48: lea r10, [rip]   ; LZ4F_getBlockSize.blockSizes
+49: mov r10, qword ptr [r10 + 8*rax]
+50: mov rax, qword ptr [rsp + 0x28]
+51: mov qword ptr [rcx + 0x50], r10
+52: mov rdx, qword ptr [rdx + 0x10]
+53: test rdx, rdx
+54: je L57
+55: sub rdx, r8
+56: mov qword ptr [rcx + 0x48], rdx
+57: mov qword ptr [rcx + 0xc0], r9
+58: mov qword ptr [rcx + 0xc8], rax
+59: mov dword ptr [rcx + 0x14c], 0x1
+60: mov dword ptr [rcx + 0x44], 0x2
+61: mov qword ptr [rcx + 0x158], 0x4
+62: xor eax, eax
+63: ret

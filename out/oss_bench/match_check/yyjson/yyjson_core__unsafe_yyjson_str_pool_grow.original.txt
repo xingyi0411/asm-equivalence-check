@@ -1,0 +1,40 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: cmp r8, -0x11
+4: ja L38
+5: mov rdi, r8
+6: mov rax, rdx
+7: mov rsi, rcx
+8: add rdi, 0x10
+9: mov rcx, qword ptr [rcx + 0x10]
+10: cmp rcx, rdi
+11: cmova rdi, rcx
+12: mov rcx, qword ptr [rdx + 0x18]
+13: mov rdx, rdi
+14: call qword ptr [rax]
+15: test rax, rax
+16: je L38
+17: mov rcx, qword ptr [rsi + 0x20]
+18: mov qword ptr [rax], rcx
+19: mov qword ptr [rax + 0x8], rdi
+20: mov qword ptr [rsi + 0x20], rax
+21: lea rcx, [rax + 0x10]
+22: mov qword ptr [rsi], rcx
+23: add rax, rdi
+24: mov qword ptr [rsi + 0x8], rax
+25: mov rax, qword ptr [rsi + 0x10]
+26: mov rcx, qword ptr [rsi + 0x18]
+27: lea rdx, [rax + rax]
+28: cmp rdx, rcx
+29: cmovae rdx, rcx
+30: cmp rdx, rax
+31: cmovb rdx, rcx
+32: mov qword ptr [rsi + 0x10], rdx
+33: mov al, 0x1
+34: add rsp, 0x28
+35: pop rdi
+36: pop rsi
+37: ret
+38: xor eax, eax
+39: jmp L34

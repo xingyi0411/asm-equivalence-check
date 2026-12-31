@@ -1,0 +1,17 @@
+0: sub rsp, 0x38
+1: mov eax, r9d
+2: imul rax, rax, 0x10624dd3
+3: shr rax, 0x26
+4: mov dword ptr [rsp + 0x30], eax
+5: imul eax, eax, 0x3e8
+6: sub r9d, eax
+7: imul eax, r9d, 0x3e8
+8: mov dword ptr [rsp + 0x34], eax
+9: inc ecx
+10: lea rax, [rsp + 0x30]
+11: mov qword ptr [rsp + 0x20], rax
+12: xor r9d, r9d
+13: call qword ptr [rip]   ; __imp_select
+14: nop
+15: add rsp, 0x38
+16: ret

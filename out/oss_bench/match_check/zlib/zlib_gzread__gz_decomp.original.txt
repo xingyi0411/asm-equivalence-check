@@ -1,0 +1,112 @@
+0: push r15
+1: push r14
+2: push r12
+3: push rsi
+4: push rdi
+5: push rbx
+6: sub rsp, 0x28
+7: mov rsi, rcx
+8: lea rbx, [rcx + 0x88]
+9: mov r15d, dword ptr [rcx + 0xa0]
+10: xor edi, edi
+11: lea r14, [rsp + 0x24]
+12: lea r12, [rip]   ; .table 59,65,54,49,49,49,54
+13: nop dword ptr [rax]
+14: cmp dword ptr [rsi + 0x90], 0x0
+15: jne L35
+16: mov eax, dword ptr [rsi + 0x78]
+17: test eax, eax
+18: je L21
+19: cmp eax, -0x5
+20: jne L90
+21: cmp dword ptr [rsi + 0x58], 0x0
+22: jne L72
+23: mov r8d, dword ptr [rsi + 0x28]
+24: mov rdx, qword ptr [rsi + 0x30]
+25: mov rcx, rsi
+26: mov r9, r14
+27: call extern   ; gz_load
+28: cmp eax, -0x1
+29: je L88
+30: mov eax, dword ptr [rsp + 0x24]
+31: add dword ptr [rsi + 0x90], eax
+32: mov rax, qword ptr [rsi + 0x30]
+33: mov qword ptr [rsi + 0x88], rax
+34: je L72
+35: mov rcx, rbx
+36: xor edx, edx
+37: call extern   ; inflate
+38: mov edi, eax
+39: mov eax, dword ptr [rsi + 0xa0]
+40: cmp eax, r15d
+41: jae L43
+42: mov dword ptr [rsi + 0x44], 0x0
+43: lea ecx, [rdi + 0x4]
+44: cmp ecx, 0x6
+45: ja L49
+46: movsxd rcx, dword ptr [r12 + 4*rcx]
+47: add rcx, r12
+48: jmp rcx
+49: test eax, eax
+50: je L91
+51: cmp edi, 0x1
+52: jne L14
+53: jmp L91
+54: lea r8, [rip]   ; ??_C@_0CH@CPOLIEKA@internal?5error?3?5inflate?5stream?5c@
+55: mov rcx, rsi
+56: mov edx, 0xfffffffe
+57: call extern   ; gz_error
+58: jmp L91
+59: lea r8, [rip]   ; ??_C@_0O@BNNCBLEN@out?5of?5memory?$AA@
+60: mov edi, 0xfffffffc
+61: mov rcx, rsi
+62: mov edx, 0xfffffffc
+63: call extern   ; gz_error
+64: jmp L91
+65: cmp dword ptr [rsi + 0x44], 0x1
+66: jne L79
+67: mov dword ptr [rsi + 0x90], 0x0
+68: mov dword ptr [rsi + 0x58], 0x1
+69: mov dword ptr [rsi + 0x48], 0x0
+70: xor edi, edi
+71: jmp L91
+72: cmp dword ptr [rsi + 0x4c], 0x0
+73: jne L91
+74: lea r8, [rip]   ; ??_C@_0BH@CFIIDOJD@unexpected?5end?5of?5file?$AA@
+75: mov rcx, rsi
+76: mov edx, 0xfffffffb
+77: call extern   ; gz_error
+78: jmp L91
+79: mov rax, qword ptr [rsi + 0xa8]
+80: test rax, rax
+81: lea r8, [rip]   ; ??_C@_0BG@HCKBMIHF@compressed?5data?5error?$AA@
+82: cmovne r8, rax
+83: mov edi, 0xfffffffd
+84: mov rcx, rsi
+85: mov edx, 0xfffffffd
+86: call extern   ; gz_error
+87: jmp L91
+88: mov edi, dword ptr [rsi + 0x78]
+89: jmp L91
+90: mov edi, eax
+91: sub r15d, dword ptr [rsi + 0xa0]
+92: mov dword ptr [rsi], r15d
+93: mov rax, qword ptr [rsi + 0x98]
+94: sub rax, r15
+95: mov qword ptr [rsi + 0x8], rax
+96: cmp edi, 0x1
+97: jne L101
+98: mov qword ptr [rsi + 0x44], 0x0
+99: xor eax, eax
+100: jmp L104
+101: xor eax, eax
+102: neg edi
+103: sbb eax, eax
+104: add rsp, 0x28
+105: pop rbx
+106: pop rdi
+107: pop rsi
+108: pop r12
+109: pop r14
+110: pop r15
+111: ret

@@ -1,0 +1,75 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rsi, rcx
+5: cmp dword ptr [rcx + 0x28], 0x0
+6: jne L11
+7: mov rcx, rsi
+8: call extern   ; gz_init
+9: cmp eax, -0x1
+10: je L68
+11: cmp dword ptr [rsi + 0x90], 0x0
+12: je L18
+13: mov rcx, rsi
+14: xor edx, edx
+15: call extern   ; gz_comp
+16: cmp eax, -0x1
+17: je L68
+18: mov ebx, dword ptr [rsi + 0x28]
+19: mov rax, qword ptr [rsi + 0x70]
+20: cmp rax, rbx
+21: cmovl rbx, rax
+22: mov rcx, qword ptr [rsi + 0x30]
+23: mov r8d, ebx
+24: xor edi, edi
+25: xor edx, edx
+26: call extern   ; memset
+27: mov dword ptr [rsi + 0x90], ebx
+28: mov rax, qword ptr [rsi + 0x30]
+29: mov qword ptr [rsi + 0x88], rax
+30: mov rcx, rsi
+31: xor edx, edx
+32: call extern   ; gz_comp
+33: sub ebx, dword ptr [rsi + 0x90]
+34: add qword ptr [rsi + 0x10], rbx
+35: mov rdx, qword ptr [rsi + 0x70]
+36: mov rcx, rdx
+37: sub rcx, rbx
+38: mov qword ptr [rsi + 0x70], rcx
+39: cmp eax, -0x1
+40: je L65
+41: cmp rdx, rbx
+42: je L69
+43: nop dword ptr [rax + rax]
+44: mov rax, qword ptr [rsi + 0x30]
+45: mov edi, dword ptr [rsi + 0x28]
+46: cmp rcx, rdi
+47: cmovl rdi, rcx
+48: mov dword ptr [rsi + 0x90], edi
+49: mov qword ptr [rsi + 0x88], rax
+50: mov rcx, rsi
+51: xor edx, edx
+52: call extern   ; gz_comp
+53: sub edi, dword ptr [rsi + 0x90]
+54: add qword ptr [rsi + 0x10], rdi
+55: mov rdx, qword ptr [rsi + 0x70]
+56: mov rcx, rdx
+57: sub rcx, rdi
+58: mov qword ptr [rsi + 0x70], rcx
+59: cmp eax, -0x1
+60: je L65
+61: cmp rdx, rdi
+62: jne L44
+63: xor edi, edi
+64: jmp L69
+65: mov dword ptr [rsi + 0x90], 0x0
+66: mov rax, qword ptr [rsi + 0x30]
+67: mov qword ptr [rsi + 0x88], rax
+68: mov edi, 0xffffffff
+69: mov eax, edi
+70: add rsp, 0x20
+71: pop rbx
+72: pop rdi
+73: pop rsi
+74: ret

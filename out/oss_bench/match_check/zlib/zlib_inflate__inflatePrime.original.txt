@@ -1,0 +1,40 @@
+0: mov eax, 0xfffffffe
+1: test rcx, rcx
+2: je L12
+3: cmp qword ptr [rcx + 0x30], 0x0
+4: je L12
+5: cmp qword ptr [rcx + 0x38], 0x0
+6: je L12
+7: mov r10, qword ptr [rcx + 0x28]
+8: test r10, r10
+9: je L12
+10: cmp qword ptr [r10], rcx
+11: je L13
+12: ret
+13: mov ecx, 0xffffc0cc
+14: add ecx, dword ptr [r10 + 0x8]
+15: cmp ecx, 0x1f
+16: ja L12
+17: test edx, edx
+18: je L38
+19: js L37
+20: cmp edx, 0x10
+21: ja L12
+22: mov r9d, dword ptr [r10 + 0x5c]
+23: lea r11d, [r9 + rdx]
+24: cmp r11d, 0x20
+25: ja L12
+26: mov eax, 0xffffffff
+27: mov ecx, edx
+28: shl eax, cl
+29: not eax
+30: and r8d, eax
+31: mov ecx, r9d
+32: shl r8d, cl
+33: add dword ptr [r10 + 0x58], r8d
+34: mov dword ptr [r10 + 0x5c], r11d
+35: xor eax, eax
+36: ret
+37: mov qword ptr [r10 + 0x58], 0x0
+38: xor eax, eax
+39: ret

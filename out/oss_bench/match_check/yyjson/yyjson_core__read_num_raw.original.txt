@@ -1,0 +1,267 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: mov r11, qword ptr [rsp + 0x50]
+6: mov rax, qword ptr [rcx]
+7: movzx edi, byte ptr [rax]
+8: xor esi, esi
+9: cmp rdi, 0x2d
+10: sete sil
+11: lea r10, [rax + rsi]
+12: movzx ebx, byte ptr [rax + rsi]
+13: lea rsi, [rip]   ; char_table3
+14: test byte ptr [rbx + rsi], 0x2
+15: je L76
+16: cmp bl, 0x30
+17: jne L27
+18: movzx ebx, byte ptr [r10 + 0x1]
+19: movzx ebp, byte ptr [rbx + rsi]
+20: test bpl, 0x2
+21: jne L82
+22: lea rdi, [r10 + 0x1]
+23: test bpl, 0x18
+24: je L63
+25: mov r10, rdi
+26: jmp L44
+27: lea rbx, [r10 - 0x1]
+28: shl r10, 0x8
+29: mov rdi, rax
+30: shl rdi, 0x8
+31: sub r10, rdi
+32: add r10, -0xff
+33: mov rdi, r10
+34: mov r10, rbx
+35: nop
+36: movzx ebx, byte ptr [r10 + 0x1]
+37: inc r10
+38: movzx ebp, byte ptr [rbx + rsi]
+39: add rdi, 0x100
+40: test bpl, 0x2
+41: jne L36
+42: test bpl, 0x18
+43: je L61
+44: cmp bl, 0x2e
+45: jne L58
+46: movzx edi, byte ptr [r10 + 0x1]
+47: movzx ebx, byte ptr [rdi + rsi]
+48: test bl, 0x2
+49: jne L105
+50: lea rdi, [r10 + 0x1]
+51: test r8d, 0x200
+52: jne L102
+53: lea rax, [rip]   ; ??_C@_0BN@JAKHBNAF@no?5digit?5after?5decimal?5point?$AA@
+54: mov qword ptr [r11], rax
+55: mov qword ptr [rcx], rdi
+56: xor eax, eax
+57: jmp L144
+58: movzx r8d, bl
+59: movzx r8d, byte ptr [r8 + rsi]
+60: jmp L110
+61: mov qword ptr [r9], rdi
+62: jmp L138
+63: test r8d, 0x200
+64: jne L87
+65: mov r8, rdi
+66: sub r8, rax
+67: shl r8, 0x8
+68: inc r8
+69: mov qword ptr [r9], r8
+70: mov qword ptr [r9 + 0x8], rax
+71: mov rax, qword ptr [rdx]
+72: mov byte ptr [rax], 0x0
+73: mov qword ptr [rdx], rdi
+74: mov qword ptr [rcx], rdi
+75: jmp L143
+76: test r8d, 0x200
+77: jne L150
+78: test r8b, 0x10
+79: jne L162
+80: lea rax, [rip]   ; ??_C@_0BE@IEJKBDMP@no?5digit?5after?5sign?$AA@
+81: jmp L83
+82: lea rax, [rip]   ; ??_C@_0CI@DLHIHILM@number?5with?5leading?5zero?5is?5not?5@
+83: mov qword ptr [r11], rax
+84: mov qword ptr [rcx], r10
+85: xor eax, eax
+86: jmp L144
+87: and bl, -0x21
+88: cmp bl, 0x58
+89: jne L65
+90: movzx esi, byte ptr [r10 + 0x2]
+91: lea r8, [rip]   ; hex_conv_table
+92: cmp byte ptr [rsi + r8], -0x10
+93: jne L97
+94: add r10, 0x2
+95: lea rax, [rip]   ; ??_C@_0BD@IFGGPHEI@invalid?5hex?5number?$AA@
+96: jmp L83
+97: movzx r10d, byte ptr [rdi + 0x1]
+98: inc rdi
+99: cmp byte ptr [r10 + r8], -0x10
+100: jne L97
+101: jmp L65
+102: test bl, 0x8
+103: je L65
+104: nop dword ptr [rax + rax]
+105: movzx r8d, byte ptr [r10 + 0x1]
+106: inc r10
+107: movzx r8d, byte ptr [r8 + rsi]
+108: test r8b, 0x2
+109: jne L105
+110: test r8b, 0x8
+111: je L133
+112: movzx r8d, byte ptr [r10 + 0x1]
+113: movzx r8d, byte ptr [r8 + rsi]
+114: and r8d, 0x1
+115: movzx edi, byte ptr [r10 + r8 + 0x1]
+116: test byte ptr [rdi + rsi], 0x2
+117: jne L125
+118: lea rax, [r10 + r8]
+119: inc rax
+120: lea rdx, [rip]   ; ??_C@_0BN@FILGFMGO@no?5digit?5after?5exponent?5sign?$AA@
+121: mov qword ptr [r11], rdx
+122: mov qword ptr [rcx], rax
+123: xor eax, eax
+124: jmp L144
+125: inc r8
+126: add r10, r8
+127: dec r10
+128: nop word ptr cs:[rax + rax]
+129: movzx r8d, byte ptr [r10 + 0x1]
+130: inc r10
+131: test byte ptr [r8 + rsi], 0x2
+132: jne L129
+133: mov r8, r10
+134: sub r8, rax
+135: shl r8, 0x8
+136: inc r8
+137: mov qword ptr [r9], r8
+138: mov qword ptr [r9 + 0x8], rax
+139: mov rax, qword ptr [rdx]
+140: mov byte ptr [rax], 0x0
+141: mov qword ptr [rdx], r10
+142: mov qword ptr [rcx], r10
+143: mov al, 0x1
+144: pop rbx
+145: pop rbp
+146: pop rdi
+147: pop rsi
+148: pop r14
+149: ret
+150: cmp edi, 0x2d
+151: sete bpl
+152: cmp bl, 0x2b
+153: setne r14b
+154: or r14b, bpl
+155: je L206
+156: cmp bl, 0x2e
+157: jne L78
+158: movzx ebx, byte ptr [r10 + 0x1]
+159: test byte ptr [rbx + rsi], 0x2
+160: jne L46
+161: jmp L78
+162: test r8d, 0x200
+163: sete bl
+164: cmp edi, 0x2b
+165: sete bpl
+166: test bl, bpl
+167: jne L80
+168: movzx esi, byte ptr [rdi + rsi]
+169: mov ebx, esi
+170: and ebx, 0x1
+171: movzx ebp, byte ptr [rax + rbx]
+172: and bpl, -0x21
+173: cmp bpl, 0x49
+174: jne L211
+175: add rbx, rax
+176: movzx ebp, byte ptr [rbx + 0x1]
+177: and bpl, -0x21
+178: cmp bpl, 0x4e
+179: jne L211
+180: movzx ebp, byte ptr [rbx + 0x2]
+181: and bpl, -0x21
+182: cmp bpl, 0x46
+183: jne L211
+184: movzx ebp, byte ptr [rbx + 0x3]
+185: and bpl, -0x21
+186: cmp bpl, 0x49
+187: jne L236
+188: movzx ebp, byte ptr [rbx + 0x4]
+189: and bpl, -0x21
+190: cmp bpl, 0x4e
+191: jne L211
+192: movzx ebp, byte ptr [rbx + 0x5]
+193: and bpl, -0x21
+194: cmp bpl, 0x49
+195: jne L211
+196: movzx ebp, byte ptr [rbx + 0x6]
+197: and bpl, -0x21
+198: cmp bpl, 0x54
+199: jne L211
+200: movzx ebp, byte ptr [rbx + 0x7]
+201: and bpl, -0x21
+202: cmp bpl, 0x59
+203: jne L211
+204: add rbx, 0x8
+205: jmp L237
+206: lea r10, [rax + 0x1]
+207: movzx ebx, byte ptr [r10]
+208: test byte ptr [rbx + rsi], 0x2
+209: jne L16
+210: jmp L156
+211: and esi, 0x1
+212: movzx ebx, byte ptr [rax + rsi]
+213: and bl, -0x21
+214: cmp bl, 0x4e
+215: jne L80
+216: lea rbx, [rax + rsi]
+217: movzx ebp, byte ptr [rbx + 0x1]
+218: and bpl, -0x21
+219: cmp bpl, 0x41
+220: jne L80
+221: movzx ebp, byte ptr [rbx + 0x2]
+222: and bpl, -0x21
+223: cmp bpl, 0x4e
+224: jne L80
+225: add rbx, 0x3
+226: mov qword ptr [rcx], rbx
+227: test r8b, 0x20
+228: jne L249
+229: xor eax, eax
+230: cmp edi, 0x2d
+231: setne al
+232: mov qword ptr [r9], 0x14
+233: shl rax, 0x3f
+234: movabs rcx, -0x8000000000000
+235: jmp L246
+236: add rbx, 0x3
+237: mov qword ptr [rcx], rbx
+238: test r8b, 0x20
+239: jne L258
+240: xor eax, eax
+241: cmp edi, 0x2d
+242: setne al
+243: mov qword ptr [r9], 0x14
+244: shl rax, 0x3f
+245: movabs rcx, -0x10000000000000
+246: add rcx, rax
+247: mov qword ptr [r9 + 0x8], rcx
+248: jmp L143
+249: mov rcx, qword ptr [rdx]
+250: mov byte ptr [rcx], 0x0
+251: mov qword ptr [rdx], rbx
+252: movzx ecx, sil
+253: shl ecx, 0x8
+254: add rcx, 0x301
+255: mov qword ptr [r9], rcx
+256: mov qword ptr [r9 + 0x8], rax
+257: jmp L143
+258: mov rcx, qword ptr [rdx]
+259: mov byte ptr [rcx], 0x0
+260: mov qword ptr [rdx], rbx
+261: sub rbx, rax
+262: shl rbx, 0x8
+263: inc rbx
+264: mov qword ptr [r9], rbx
+265: mov qword ptr [r9 + 0x8], rax
+266: jmp L143

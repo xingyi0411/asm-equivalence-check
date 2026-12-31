@@ -1,0 +1,50 @@
+0: push rsi
+1: mov eax, 0xfffffffe
+2: test rcx, rcx
+3: je L13
+4: cmp qword ptr [rcx + 0x30], 0x0
+5: je L13
+6: cmp qword ptr [rcx + 0x38], 0x0
+7: je L13
+8: mov r9, qword ptr [rcx + 0x28]
+9: test r9, r9
+10: je L13
+11: cmp qword ptr [r9], rcx
+12: je L15
+13: pop rsi
+14: ret
+15: mov r10d, dword ptr [r9 + 0x8]
+16: lea r11d, [r10 - 0x39]
+17: cmp r11d, 0x38
+18: ja L42
+19: movabs rsi, 0x100400400011001
+20: bt rsi, r11
+21: jae L42
+22: test r8, r8
+23: je L26
+24: mov eax, dword ptr [r9 + 0x1710]
+25: mov dword ptr [r8], eax
+26: test rdx, rdx
+27: je L47
+28: mov rax, qword ptr [rcx + 0x28]
+29: mov eax, dword ptr [rax + 0x28]
+30: mov dword ptr [rdx], eax
+31: mov rcx, qword ptr [rcx + 0x28]
+32: xor r8d, r8d
+33: cmp eax, dword ptr [rcx + 0x28]
+34: sete r8b
+35: mov ecx, 0xffffffff
+36: cmove ecx, eax
+37: mov dword ptr [rdx], ecx
+38: lea eax, [r8 + 4*r8]
+39: add eax, -0x5
+40: pop rsi
+41: ret
+42: cmp r10d, 0x29a
+43: je L22
+44: cmp r10d, 0x2a
+45: je L22
+46: jmp L13
+47: xor eax, eax
+48: pop rsi
+49: ret

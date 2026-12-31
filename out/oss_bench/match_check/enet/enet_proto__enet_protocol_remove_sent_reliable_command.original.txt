@@ -1,0 +1,106 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0x20
+6: mov rsi, rcx
+7: lea rbx, [rcx + 0xf0]
+8: mov rdi, qword ptr [rcx + 0xf0]
+9: jmp L12
+10: nop dword ptr [rax]
+11: mov rdi, qword ptr [rdi]
+12: cmp rdi, rbx
+13: je L20
+14: cmp word ptr [rdi + 0x10], dx
+15: jne L11
+16: cmp byte ptr [rdi + 0x29], r8b
+17: jne L11
+18: xor r14d, r14d
+19: jmp L52
+20: lea rax, [rsi + 0x110]
+21: mov rdi, qword ptr [rsi + 0x110]
+22: jmp L25
+23: nop dword ptr [rax]
+24: mov rdi, qword ptr [rdi]
+25: cmp rdi, rax
+26: je L36
+27: cmp byte ptr [rdi + 0x28], 0x0
+28: jns L24
+29: cmp word ptr [rdi + 0x26], 0x0
+30: je L36
+31: cmp word ptr [rdi + 0x10], dx
+32: jne L24
+33: cmp byte ptr [rdi + 0x29], r8b
+34: jne L24
+35: jmp L51
+36: lea rax, [rsi + 0x100]
+37: mov rdi, qword ptr [rsi + 0x100]
+38: jmp L41
+39: nop word ptr cs:[rax + rax]
+40: mov rdi, qword ptr [rdi]
+41: cmp rdi, rax
+42: je L97
+43: cmp byte ptr [rdi + 0x28], 0x0
+44: jns L40
+45: cmp word ptr [rdi + 0x26], 0x0
+46: je L97
+47: cmp word ptr [rdi + 0x10], dx
+48: jne L40
+49: cmp byte ptr [rdi + 0x29], r8b
+50: jne L40
+51: mov r14b, 0x1
+52: movzx eax, r8b
+53: cmp qword ptr [rsi + 0x48], rax
+54: jbe L69
+55: lea rax, [rax + 4*rax]
+56: shl eax, 0x4
+57: add rax, qword ptr [rsi + 0x40]
+58: movzx ecx, dx
+59: shr ecx, 0xc
+60: movzx edx, word ptr [rax + 2*rcx + 0x6]
+61: test dx, dx
+62: je L69
+63: dec dx
+64: mov word ptr [rax + 2*rcx + 0x6], dx
+65: jne L69
+66: mov dx, 0xfffe
+67: rol dx, cl
+68: and word ptr [rax + 0x4], dx
+69: movzx ebp, byte ptr [rdi + 0x28]
+70: mov rcx, rdi
+71: call extern   ; enet_list_remove
+72: mov rax, qword ptr [rdi + 0x58]
+73: test rax, rax
+74: je L87
+75: test r14b, r14b
+76: jne L80
+77: movzx eax, word ptr [rdi + 0x24]
+78: sub dword ptr [rsi + 0xd8], eax
+79: mov rax, qword ptr [rdi + 0x58]
+80: dec qword ptr [rax]
+81: mov rax, qword ptr [rdi + 0x58]
+82: cmp qword ptr [rax], 0x0
+83: jne L87
+84: or byte ptr [rax + 0x9], 0x1
+85: mov rcx, qword ptr [rdi + 0x58]
+86: call extern   ; enet_packet_destroy
+87: and bpl, 0xf
+88: mov rcx, rdi
+89: call extern   ; enet_free
+90: mov rax, qword ptr [rbx]
+91: cmp rax, rbx
+92: je L98
+93: mov ecx, dword ptr [rax + 0x18]
+94: add ecx, dword ptr [rax + 0x14]
+95: mov dword ptr [rsi + 0x70], ecx
+96: jmp L98
+97: xor ebp, ebp
+98: movzx eax, bpl
+99: add rsp, 0x20
+100: pop rbx
+101: pop rbp
+102: pop rdi
+103: pop rsi
+104: pop r14
+105: ret

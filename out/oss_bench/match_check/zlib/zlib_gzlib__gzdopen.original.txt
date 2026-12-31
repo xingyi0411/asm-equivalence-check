@@ -1,0 +1,33 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: test ecx, ecx
+5: js L27
+6: mov rsi, rdx
+7: mov edi, ecx
+8: mov ecx, 0x13
+9: call extern   ; malloc
+10: test rax, rax
+11: je L27
+12: mov rbx, rax
+13: lea r8, [rip]   ; ??_C@_07EBNKNFJN@?$DMfd?3?$CFd?$DO?$AA@
+14: mov edx, 0x13
+15: mov rcx, rax
+16: mov r9d, edi
+17: call extern   ; snprintf
+18: mov rcx, rbx
+19: mov edx, edi
+20: mov r8, rsi
+21: call extern   ; gz_open
+22: mov rsi, rax
+23: mov rcx, rbx
+24: call extern   ; free
+25: mov rax, rsi
+26: jmp L28
+27: xor eax, eax
+28: add rsp, 0x20
+29: pop rbx
+30: pop rdi
+31: pop rsi
+32: ret

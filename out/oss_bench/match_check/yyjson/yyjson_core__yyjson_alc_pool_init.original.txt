@@ -1,0 +1,31 @@
+0: test rcx, rcx
+1: je L8
+2: movups xmm0, xmmword ptr [rip + 0x10]   ; YYJSON_NULL_ALC
+3: movups xmmword ptr [rcx + 0x10], xmm0
+4: movups xmm0, xmmword ptr [rip]   ; YYJSON_NULL_ALC
+5: movups xmmword ptr [rcx], xmm0
+6: cmp r8, 0x40
+7: jae L10
+8: xor eax, eax
+9: ret
+10: lea rax, [rdx + 0xf]
+11: and rax, -0x10
+12: je L8
+13: add r8, rdx
+14: sub r8, rax
+15: and r8, -0x10
+16: lea rdx, [rax + 0x10]
+17: lea r9, [r8 - 0x10]
+18: mov qword ptr [rax + 0x10], r9
+19: mov qword ptr [rax + 0x18], 0x0
+20: mov qword ptr [rax], r8
+21: mov qword ptr [rax + 0x8], rdx
+22: lea rdx, [rip]   ; pool_malloc
+23: mov qword ptr [rcx], rdx
+24: lea rdx, [rip]   ; pool_realloc
+25: mov qword ptr [rcx + 0x8], rdx
+26: lea rdx, [rip]   ; pool_free
+27: mov qword ptr [rcx + 0x10], rdx
+28: mov qword ptr [rcx + 0x18], rax
+29: mov al, 0x1
+30: ret

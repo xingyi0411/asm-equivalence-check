@@ -1,0 +1,48 @@
+0: cmp edx, 0xc
+1: mov r8d, 0xc
+2: mov eax, 0xc
+3: cmovb eax, edx
+4: test edx, edx
+5: mov edx, 0x9
+6: cmovle eax, edx
+7: movzx r9d, word ptr [rcx + 0x40024]
+8: test r9w, r9w
+9: jle L13
+10: cmp r9w, 0xc
+11: cmovb r8d, r9d
+12: jmp L14
+13: mov r8w, 0x9
+14: movzx r8d, r8w
+15: lea r8, [r8 + 4*r8]
+16: lea r9, [rip]   ; k_clTable
+17: cmp dword ptr [r9 + 4*r8], 0x0
+18: sete r8b
+19: test eax, eax
+20: cmovne edx, eax
+21: lea rdx, [rdx + 4*rdx]
+22: cmp dword ptr [r9 + 4*rdx], 0x0
+23: sete dl
+24: cmp r8b, dl
+25: je L46
+26: mov rdx, qword ptr [rcx + 0x40008]
+27: test rdx, rdx
+28: je L46
+29: mov r8, qword ptr [rcx + 0x40000]
+30: mov r9d, dword ptr [rcx + 0x40018]
+31: cmp r8, rdx
+32: ja L35
+33: cmp r9d, dword ptr [rcx + 0x4001c]
+34: jbe L46
+35: lea r10, [rcx + 0x40000]
+36: sub r8d, edx
+37: add r9d, r8d
+38: test eax, eax
+39: mov dword ptr [rcx + 0x40018], r9d
+40: mov edx, 0x9
+41: cmovne edx, eax
+42: mov qword ptr [rcx + 0x40028], 0x0
+43: xorps xmm0, xmm0
+44: movups xmmword ptr [r10], xmm0
+45: mov eax, edx
+46: mov word ptr [rcx + 0x40024], ax
+47: ret

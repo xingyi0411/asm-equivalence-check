@@ -1,0 +1,49 @@
+0: push rsi
+1: mov eax, 0xfffffffe
+2: test rcx, rcx
+3: je L44
+4: cmp qword ptr [rcx + 0x30], 0x0
+5: je L44
+6: cmp qword ptr [rcx + 0x38], 0x0
+7: je L44
+8: mov r9, qword ptr [rcx + 0x28]
+9: test r9, r9
+10: je L44
+11: cmp qword ptr [r9], rcx
+12: jne L44
+13: mov r10d, dword ptr [r9 + 0x8]
+14: lea r11d, [r10 - 0x72]
+15: cmp r11d, -0x39
+16: jb L22
+17: lea r11d, [r10 + 0x7]
+18: movzx r11d, r11b
+19: movabs rsi, 0x100400400011001
+20: bt rsi, r11
+21: jb L26
+22: cmp r10, 0x2a
+23: je L26
+24: cmp r10d, 0x29a
+25: jne L44
+26: test r8, r8
+27: je L30
+28: mov eax, dword ptr [r9 + 0x1710]
+29: mov dword ptr [r8], eax
+30: test rdx, rdx
+31: je L46
+32: mov rax, qword ptr [rcx + 0x28]
+33: mov eax, dword ptr [rax + 0x28]
+34: mov dword ptr [rdx], eax
+35: mov rcx, qword ptr [rcx + 0x28]
+36: xor r8d, r8d
+37: cmp eax, dword ptr [rcx + 0x28]
+38: sete r8b
+39: mov ecx, 0xffffffff
+40: cmove ecx, eax
+41: mov dword ptr [rdx], ecx
+42: lea eax, [r8 + 4*r8]
+43: add eax, -0x5
+44: pop rsi
+45: ret
+46: xor eax, eax
+47: pop rsi
+48: ret

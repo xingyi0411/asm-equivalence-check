@@ -1,0 +1,16 @@
+0: mov eax, dword ptr [rcx + 0x38]
+1: add eax, -0x5
+2: cmp eax, 0x1
+3: ja extern   ; enet_peer_disconnect
+4: lea rax, [rcx + 0x110]
+5: cmp qword ptr [rcx + 0x110], rax
+6: jne L13
+7: lea rax, [rcx + 0x100]
+8: cmp qword ptr [rcx + 0x100], rax
+9: jne L13
+10: lea rax, [rcx + 0xf0]
+11: cmp qword ptr [rcx + 0xf0], rax
+12: je extern   ; enet_peer_disconnect
+13: mov dword ptr [rcx + 0x38], 0x6
+14: mov dword ptr [rcx + 0x1b8], edx
+15: ret

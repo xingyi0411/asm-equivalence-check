@@ -1,0 +1,34 @@
+0: xor eax, eax
+1: test r8d, r8d
+2: je L33
+3: mov r9d, 0x80000000
+4: nop dword ptr [rax]
+5: mov r10d, ecx
+6: test r9d, r8d
+7: je L11
+8: mov r11d, ecx
+9: jmp L21
+10: nop dword ptr [rax]
+11: shr ecx
+12: mov r11d, ecx
+13: xor r11d, 0xedb88320
+14: test r10b, 0x1
+15: cmove r11d, ecx
+16: shr r9d
+17: mov r10, r11
+18: mov ecx, r11d
+19: test r9d, r8d
+20: je L11
+21: xor eax, r11d
+22: lea ecx, [r9 - 0x1]
+23: test ecx, r8d
+24: je L32
+25: shr r11d
+26: mov ecx, r11d
+27: xor ecx, 0xedb88320
+28: test r10b, 0x1
+29: cmove ecx, r11d
+30: shr r9d
+31: jmp L5
+32: xor eax, edx
+33: ret

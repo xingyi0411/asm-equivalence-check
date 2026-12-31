@@ -1,0 +1,54 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rax, -0x14
+5: cmp dword ptr [rcx + 0x5c], 0x1
+6: jne L44
+7: test r8, r8
+8: je L13
+9: cmp dword ptr [rcx + 0xe4], 0x0
+10: je L24
+11: xor eax, eax
+12: jmp L33
+13: mov rax, -0xb
+14: cmp qword ptr [rcx + 0xf0], 0x0
+15: jne L44
+16: cmp dword ptr [rcx + 0xe0], 0x0
+17: je L49
+18: mov rdx, qword ptr [rcx + 0xd8]
+19: cmp dword ptr [rdx + 0x90], 0x0
+20: jne L44
+21: cmp dword ptr [rdx + 0x94], 0x0
+22: jne L44
+23: jmp L51
+24: mov rsi, rcx
+25: mov rdi, rdx
+26: mov rbx, r8
+27: call extern   ; LZ4F_flushPoint
+28: mov rdx, rdi
+29: mov r8, rbx
+30: mov rcx, rsi
+31: cmp rax, -0x19
+32: ja L44
+33: mov rdi, rcx
+34: mov rsi, r8
+35: mov r9, rax
+36: call extern   ; LZ4F_emitPending
+37: cmp rax, -0x18
+38: setae cl
+39: cmp rax, rsi
+40: setae dl
+41: or dl, cl
+42: jne L44
+43: mov dword ptr [rdi + 0xe4], 0x0
+44: add rsp, 0x20
+45: pop rbx
+46: pop rdi
+47: pop rsi
+48: ret
+49: cmp qword ptr [rcx + 0x88], 0x0
+50: jne L44
+51: mov dword ptr [rcx + 0xe4], 0x0
+52: xor eax, eax
+53: jmp L44

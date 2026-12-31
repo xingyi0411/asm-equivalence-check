@@ -1,0 +1,134 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbp
+5: push rbx
+6: sub rsp, 0x28
+7: mov rsi, rcx
+8: lea r15, [rdx + 0x1]
+9: mov qword ptr [rsp + 0x20], r15
+10: xor edi, edi
+11: cmp byte ptr [rdx], 0x30
+12: jne L43
+13: cmp byte ptr [r15], 0x2e
+14: mov ecx, 0xffffffff
+15: jne L119
+16: lea r14, [r15 + 0x2]
+17: mov qword ptr [rsp + 0x20], r14
+18: xor ebx, ebx
+19: cmp byte ptr [r15 + 0x1], 0x30
+20: jne L60
+21: cmp byte ptr [r14], 0x2e
+22: jne L119
+23: lea r15, [r14 + 0x2]
+24: mov qword ptr [rsp + 0x20], r15
+25: xor eax, eax
+26: cmp byte ptr [r14 + 0x1], 0x30
+27: jne L81
+28: cmp byte ptr [r15], 0x2e
+29: jne L119
+30: lea r8, [r15 + 0x2]
+31: mov qword ptr [rsp + 0x20], r8
+32: xor edx, edx
+33: cmp byte ptr [r15 + 0x1], 0x30
+34: jne L101
+35: cmp byte ptr [r8], 0x0
+36: jne L119
+37: or edx, eax
+38: or ebx, edi
+39: or ebx, edx
+40: mov dword ptr [rsi], ebx
+41: xor ecx, ecx
+42: jmp L119
+43: mov rbx, rdx
+44: lea rdx, [rsp + 0x20]
+45: mov rcx, rbx
+46: mov r8d, 0xa
+47: call extern   ; strtol
+48: cmp eax, 0xff
+49: ja L118
+50: mov edi, eax
+51: mov r15, qword ptr [rsp + 0x20]
+52: mov rax, r15
+53: sub rax, rbx
+54: setne cl
+55: cmp rax, 0x4
+56: setl al
+57: test cl, al
+58: jne L13
+59: jmp L118
+60: inc r15
+61: lea rdx, [rsp + 0x20]
+62: mov rcx, r15
+63: mov r8d, 0xa
+64: call extern   ; strtol
+65: cmp eax, 0xff
+66: ja L118
+67: mov ebx, eax
+68: mov r14, qword ptr [rsp + 0x20]
+69: mov rax, r14
+70: sub rax, r15
+71: sete cl
+72: cmp rax, 0x4
+73: setge al
+74: or al, cl
+75: jne L118
+76: shl ebx, 0x8
+77: mov ecx, 0xffffffff
+78: cmp byte ptr [r14], 0x2e
+79: je L23
+80: jmp L119
+81: inc r14
+82: lea rdx, [rsp + 0x20]
+83: mov rcx, r14
+84: mov r8d, 0xa
+85: call extern   ; strtol
+86: cmp eax, 0xff
+87: ja L118
+88: mov r15, qword ptr [rsp + 0x20]
+89: mov rcx, r15
+90: sub rcx, r14
+91: sete dl
+92: cmp rcx, 0x4
+93: setge cl
+94: or cl, dl
+95: jne L118
+96: shl eax, 0x10
+97: mov ecx, 0xffffffff
+98: cmp byte ptr [r15], 0x2e
+99: je L30
+100: jmp L119
+101: inc r15
+102: lea rdx, [rsp + 0x20]
+103: mov rcx, r15
+104: mov r8d, 0xa
+105: mov ebp, eax
+106: call extern   ; strtol
+107: mov edx, eax
+108: cmp eax, 0xff
+109: ja L118
+110: mov r8, qword ptr [rsp + 0x20]
+111: mov rcx, r8
+112: sub rcx, r15
+113: sete r9b
+114: cmp rcx, 0x4
+115: setge cl
+116: or cl, r9b
+117: je L128
+118: mov ecx, 0xffffffff
+119: mov eax, ecx
+120: add rsp, 0x28
+121: pop rbx
+122: pop rbp
+123: pop rdi
+124: pop rsi
+125: pop r14
+126: pop r15
+127: ret
+128: mov eax, ebp
+129: shl edx, 0x18
+130: mov ecx, 0xffffffff
+131: cmp byte ptr [r8], 0x0
+132: jne L119
+133: jmp L37

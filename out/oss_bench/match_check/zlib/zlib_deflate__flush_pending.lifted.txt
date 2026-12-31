@@ -1,0 +1,38 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0x20
+6: mov rdi, rcx
+7: mov rsi, qword ptr [rcx + 0x28]
+8: mov rcx, rsi
+9: call extern   ; _tr_flush_bits
+10: mov ebx, dword ptr [rsi + 0x28]
+11: mov ebp, dword ptr [rdi + 0x18]
+12: cmp ebx, ebp
+13: cmovb ebp, ebx
+14: test ebp, ebp
+15: je L30
+16: mov r14d, ebp
+17: mov rdx, qword ptr [rsi + 0x20]
+18: mov rbx, qword ptr [rdi + 0x10]
+19: mov rcx, rbx
+20: mov r8, r14
+21: call extern   ; memcpy
+22: add qword ptr [rdi + 0x10], r14
+23: add qword ptr [rsi + 0x20], r14
+24: add dword ptr [rdi + 0x1c], ebp
+25: sub dword ptr [rdi + 0x18], ebp
+26: sub dword ptr [rsi + 0x28], ebp
+27: jne L30
+28: mov rbx, qword ptr [rsi + 0x10]
+29: mov qword ptr [rsi + 0x20], rbx
+30: mov rax, rbx
+31: add rsp, 0x20
+32: pop rbx
+33: pop rbp
+34: pop rdi
+35: pop rsi
+36: pop r14
+37: ret

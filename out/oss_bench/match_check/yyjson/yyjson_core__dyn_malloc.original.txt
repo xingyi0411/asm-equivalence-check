@@ -1,0 +1,47 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: lea rdi, [rdx + 0x100f]
+5: and rdi, -0x1000
+6: cmp rdi, rdx
+7: jb L45
+8: mov rsi, rcx
+9: mov rcx, qword ptr [rcx + 0x8]
+10: test rcx, rcx
+11: je L28
+12: mov rax, rsi
+13: nop dword ptr [rax]
+14: mov rbx, rax
+15: mov rax, rcx
+16: cmp qword ptr [rcx], rdi
+17: jae L34
+18: mov rcx, qword ptr [rax + 0x8]
+19: test rcx, rcx
+20: jne L14
+21: mov rcx, rax
+22: mov rdx, rdi
+23: call extern   ; realloc
+24: test rax, rax
+25: je L45
+26: mov qword ptr [rbx + 0x8], 0x0
+27: jmp L32
+28: mov rcx, rdi
+29: call extern   ; malloc
+30: test rax, rax
+31: je L45
+32: mov qword ptr [rax], rdi
+33: jmp L36
+34: mov rcx, qword ptr [rax + 0x8]
+35: mov qword ptr [rbx + 0x8], rcx
+36: mov rcx, qword ptr [rsi + 0x18]
+37: mov qword ptr [rax + 0x8], rcx
+38: mov qword ptr [rsi + 0x18], rax
+39: add rax, 0x10
+40: add rsp, 0x20
+41: pop rbx
+42: pop rdi
+43: pop rsi
+44: ret
+45: xor eax, eax
+46: jmp L40

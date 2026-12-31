@@ -1,0 +1,50 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov esi, 0xfffffffe
+4: test rcx, rcx
+5: je L45
+6: mov rdi, rcx
+7: cmp dword ptr [rcx + 0x18], 0x79b1
+8: jne L45
+9: xor esi, esi
+10: cmp qword ptr [rdi + 0x70], 0x0
+11: je L17
+12: mov rcx, rdi
+13: call extern   ; gz_zero
+14: cmp eax, -0x1
+15: jne L17
+16: mov esi, dword ptr [rdi + 0x78]
+17: mov rcx, rdi
+18: mov edx, 0x4
+19: call extern   ; gz_comp
+20: cmp eax, -0x1
+21: jne L23
+22: mov esi, dword ptr [rdi + 0x78]
+23: cmp dword ptr [rdi + 0x28], 0x0
+24: je L33
+25: cmp dword ptr [rdi + 0x40], 0x0
+26: jne L31
+27: lea rcx, [rdi + 0x88]
+28: call extern   ; deflateEnd
+29: mov rcx, qword ptr [rdi + 0x38]
+30: call extern   ; free
+31: mov rcx, qword ptr [rdi + 0x30]
+32: call extern   ; free
+33: mov rcx, rdi
+34: xor edx, edx
+35: xor r8d, r8d
+36: call extern   ; gz_error
+37: mov rcx, qword ptr [rdi + 0x20]
+38: call extern   ; free
+39: mov ecx, dword ptr [rdi + 0x1c]
+40: call extern   ; close
+41: cmp eax, -0x1
+42: cmove esi, eax
+43: mov rcx, rdi
+44: call extern   ; free
+45: mov eax, esi
+46: add rsp, 0x28
+47: pop rdi
+48: pop rsi
+49: ret

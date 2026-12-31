@@ -1,0 +1,30 @@
+0: push rsi
+1: sub rsp, 0x30
+2: mov r10d, dword ptr [rsp + 0x68]
+3: test r10d, r10d
+4: js L15
+5: je L19
+6: mov r11, qword ptr [rsp + 0x60]
+7: mov eax, r10d
+8: lea rsi, [r11 + rax]
+9: cmp rsi, rdx
+10: je L22
+11: mov qword ptr [rsp + 0x28], rax
+12: mov qword ptr [rsp + 0x20], r11
+13: call extern   ; LZ4_decompress_safe_forceExtDict
+14: jmp L16
+15: mov eax, 0xffffffff
+16: add rsp, 0x30
+17: pop rsi
+18: ret
+19: add rsp, 0x30
+20: pop rsi
+21: jmp extern   ; LZ4_decompress_safe
+22: cmp r10d, 0xffff
+23: jb L27
+24: add rsp, 0x30
+25: pop rsi
+26: jmp extern   ; LZ4_decompress_safe_withPrefix64k
+27: mov qword ptr [rsp + 0x20], rax
+28: call extern   ; LZ4_decompress_safe_withSmallPrefix
+29: jmp L16

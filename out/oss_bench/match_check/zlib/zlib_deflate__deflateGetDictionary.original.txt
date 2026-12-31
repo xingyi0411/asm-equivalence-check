@@ -1,0 +1,55 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov eax, 0xfffffffe
+4: test rcx, rcx
+5: je L46
+6: cmp qword ptr [rcx + 0x30], 0x0
+7: je L46
+8: cmp qword ptr [rcx + 0x38], 0x0
+9: je L46
+10: mov r9, qword ptr [rcx + 0x28]
+11: test r9, r9
+12: je L46
+13: cmp qword ptr [r9], rcx
+14: jne L46
+15: mov ecx, dword ptr [r9 + 0x8]
+16: lea r10d, [rcx - 0x39]
+17: cmp r10d, 0x38
+18: ja L50
+19: movabs r11, 0x100400400011001
+20: bt r11, r10
+21: jae L50
+22: mov esi, dword ptr [r9 + 0x44]
+23: mov eax, dword ptr [r9 + 0x94]
+24: mov ecx, dword ptr [r9 + 0x9c]
+25: lea r10d, [rcx + rax]
+26: cmp r10d, esi
+27: cmovb esi, r10d
+28: test rdx, rdx
+29: je L42
+30: test esi, esi
+31: je L42
+32: add rax, qword ptr [r9 + 0x50]
+33: add rax, rcx
+34: mov r9d, esi
+35: sub rax, r9
+36: mov rcx, rdx
+37: mov rdx, rax
+38: mov rdi, r8
+39: mov r8, r9
+40: call extern   ; memcpy
+41: mov r8, rdi
+42: xor eax, eax
+43: test r8, r8
+44: je L46
+45: mov dword ptr [r8], esi
+46: add rsp, 0x28
+47: pop rdi
+48: pop rsi
+49: ret
+50: cmp ecx, 0x29a
+51: je L22
+52: cmp ecx, 0x2a
+53: je L22
+54: jmp L46

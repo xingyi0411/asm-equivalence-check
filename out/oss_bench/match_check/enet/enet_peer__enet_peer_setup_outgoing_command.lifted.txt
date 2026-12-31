@@ -1,0 +1,82 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rsi, rdx
+4: mov rdi, rcx
+5: movzx ecx, byte ptr [rdx + 0x28]
+6: call extern   ; enet_protocol_command_size
+7: movzx ecx, word ptr [rsi + 0x24]
+8: add eax, dword ptr [rdi + 0x64]
+9: add eax, ecx
+10: mov dword ptr [rdi + 0x64], eax
+11: movzx eax, byte ptr [rsi + 0x29]
+12: cmp rax, 0xff
+13: je L29
+14: shl eax, 0x4
+15: lea rax, [rax + 4*rax]
+16: mov rdx, qword ptr [rdi + 0x40]
+17: movzx ecx, byte ptr [rsi + 0x28]
+18: test cl, cl
+19: js L33
+20: cmp cl, 0x3f
+21: ja L40
+22: cmp dword ptr [rsi + 0x20], 0x0
+23: jne L25
+24: inc word ptr [rdx + rax + 0x2]
+25: movzx ecx, word ptr [rdx + rax]
+26: mov word ptr [rsi + 0x10], cx
+27: movzx eax, word ptr [rdx + rax + 0x2]
+28: jmp L44
+29: movzx ecx, word ptr [rdi + 0xdc]
+30: inc ecx
+31: mov word ptr [rdi + 0xdc], cx
+32: jmp L37
+33: movzx ecx, word ptr [rdx + rax]
+34: inc ecx
+35: mov word ptr [rdx + rax], cx
+36: mov word ptr [rdx + rax + 0x2], 0x0
+37: mov word ptr [rsi + 0x10], cx
+38: xor eax, eax
+39: jmp L44
+40: inc word ptr [rdi + 0x136]
+41: mov word ptr [rsi + 0x10], 0x0
+42: xor eax, eax
+43: xor ecx, ecx
+44: mov word ptr [rsi + 0x12], ax
+45: mov qword ptr [rsi + 0x14], 0x0
+46: mov word ptr [rsi + 0x26], 0x0
+47: call qword ptr [rip]   ; __imp_htons
+48: mov word ptr [rsi + 0x2a], ax
+49: mov rax, qword ptr [rdi + 0x10]
+50: mov ecx, dword ptr [rax + 0x58]
+51: inc ecx
+52: mov dword ptr [rax + 0x58], ecx
+53: mov dword ptr [rsi + 0x1c], ecx
+54: movzx eax, byte ptr [rsi + 0x28]
+55: mov ecx, eax
+56: and ecx, 0xf
+57: cmp ecx, 0x7
+58: je L63
+59: cmp ecx, 0x9
+60: jne L68
+61: lea rax, [rdi + 0x136]
+62: jmp L64
+63: lea rax, [rsi + 0x12]
+64: movzx ecx, word ptr [rax]
+65: call qword ptr [rip]   ; __imp_htons
+66: mov word ptr [rsi + 0x2c], ax
+67: movzx eax, byte ptr [rsi + 0x28]
+68: test al, al
+69: js L72
+70: mov eax, 0x110
+71: jmp L75
+72: mov eax, 0x100
+73: cmp qword ptr [rsi + 0x58], 0x0
+74: je L70
+75: add rdi, rax
+76: mov rcx, rdi
+77: mov rdx, rsi
+78: add rsp, 0x28
+79: pop rdi
+80: pop rsi
+81: jmp extern   ; enet_list_insert

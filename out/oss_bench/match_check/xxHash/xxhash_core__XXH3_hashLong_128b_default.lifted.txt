@@ -1,0 +1,234 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x270
+4: movdqa xmmword ptr [rsp + 0x260], xmm15
+5: movdqa xmmword ptr [rsp + 0x250], xmm14
+6: movdqa xmmword ptr [rsp + 0x240], xmm13
+7: movdqa xmmword ptr [rsp + 0x230], xmm12
+8: movdqa xmmword ptr [rsp + 0x220], xmm11
+9: movdqa xmmword ptr [rsp + 0x210], xmm10
+10: movdqa xmmword ptr [rsp + 0x200], xmm9
+11: movdqa xmmword ptr [rsp + 0x1f0], xmm8
+12: movdqa xmmword ptr [rsp + 0x1e0], xmm7
+13: movdqa xmmword ptr [rsp + 0x1d0], xmm6
+14: mov rsi, rcx
+15: lea rax, [r8 - 0x1]
+16: cmp rax, 0x400
+17: jb L117
+18: mov rcx, rax
+19: shr rcx, 0xa
+20: movdqa xmm0, xmmword ptr [rip]   ; __xmm@000000009e3779b127d4eb2f165667c5
+21: movdqa xmm1, xmmword ptr [rip]   ; __xmm@0000000085ebca7785ebca77c2b2ae63
+22: movdqa xmm2, xmmword ptr [rip]   ; __xmm@165667b19e3779f9c2b2ae3d27d4eb4f
+23: movdqa xmm3, xmmword ptr [rip]   ; __xmm@9e3779b185ebca8700000000c2b2ae3d
+24: xor r9d, r9d
+25: lea r10, [rip]   ; g_xxhash_core_XXH3_kSecret
+26: movdqa xmm5, xmmword ptr [rip]   ; __xmm@000000009e3779b1000000009e3779b1
+27: movdqa xmm6, xmmword ptr [rip]   ; __xmm@9e68d429265516d349daf0b751dd0d17
+28: movdqa xmm7, xmmword ptr [rip]   ; __xmm@ce31d07ad1b8f88ffca1477d58be162b
+29: movdqa xmm8, xmmword ptr [rip]   ; __xmm@7e404bbbcafbd7af280416958f3acb45
+30: mov r11, rdx
+31: nop word ptr cs:[rax + rax]
+32: xor edi, edi
+33: mov rbx, r10
+34: nop word ptr cs:[rax + rax]
+35: movdqu xmm13, xmmword ptr [r11 + rdi]
+36: movdqu xmm14, xmmword ptr [r11 + rdi + 0x10]
+37: movdqu xmm15, xmmword ptr [r11 + rdi + 0x20]
+38: movdqu xmm10, xmmword ptr [r11 + rdi + 0x30]
+39: movdqu xmm9, xmmword ptr [rbx]
+40: movdqu xmm11, xmmword ptr [rbx + 0x10]
+41: movdqu xmm12, xmmword ptr [rbx + 0x20]
+42: movdqu xmm4, xmmword ptr [rbx + 0x30]
+43: pxor xmm4, xmm10
+44: pxor xmm9, xmm13
+45: movq xmm10, qword ptr [r11 + rdi + 0x8]
+46: punpcklqdq xmm10, xmm13
+47: paddq xmm10, xmm3
+48: pxor xmm11, xmm14
+49: movq xmm3, qword ptr [r11 + rdi + 0x18]
+50: punpcklqdq xmm3, xmm14
+51: paddq xmm3, xmm2
+52: pxor xmm12, xmm15
+53: movq xmm2, qword ptr [r11 + rdi + 0x28]
+54: punpcklqdq xmm2, xmm15
+55: paddq xmm2, xmm1
+56: pshufd xmm1, xmm4, 0xf5
+57: pmuludq xmm1, xmm4
+58: movq xmm4, qword ptr [r11 + rdi + 0x30]
+59: movq xmm13, qword ptr [r11 + rdi + 0x38]
+60: punpcklqdq xmm13, xmm4
+61: paddq xmm0, xmm13
+62: paddq xmm0, xmm1
+63: pshufd xmm1, xmm12, 0xf5
+64: pmuludq xmm1, xmm12
+65: paddq xmm1, xmm2
+66: pshufd xmm2, xmm11, 0xf5
+67: pmuludq xmm2, xmm11
+68: paddq xmm2, xmm3
+69: pshufd xmm3, xmm9, 0xf5
+70: pmuludq xmm3, xmm9
+71: paddq xmm3, xmm10
+72: add rbx, 0x8
+73: add rdi, 0x40
+74: cmp rdi, 0x400
+75: jne L35
+76: movdqa xmm4, xmm3
+77: psrlq xmm4, 0x2f
+78: pxor xmm4, xmm3
+79: pxor xmm4, xmmword ptr [rip]   ; __xmm@eb6313faffa081c5c3ebd33483acc5ea
+80: pshufd xmm3, xmm4, 0xf5
+81: pmuludq xmm4, xmm5
+82: pmuludq xmm3, xmm5
+83: psllq xmm3, 0x20
+84: paddq xmm3, xmm4
+85: movdqa xmm4, xmm2
+86: psrlq xmm4, 0x2f
+87: pxor xmm4, xmm2
+88: pxor xmm4, xmm6
+89: pshufd xmm2, xmm4, 0xf5
+90: pmuludq xmm4, xmm5
+91: pmuludq xmm2, xmm5
+92: psllq xmm2, 0x20
+93: paddq xmm2, xmm4
+94: movdqa xmm4, xmm1
+95: psrlq xmm4, 0x2f
+96: pxor xmm4, xmm1
+97: pxor xmm4, xmm7
+98: pshufd xmm1, xmm4, 0xf5
+99: pmuludq xmm4, xmm5
+100: pmuludq xmm1, xmm5
+101: psllq xmm1, 0x20
+102: paddq xmm1, xmm4
+103: movdqa xmm4, xmm0
+104: psrlq xmm4, 0x2f
+105: pxor xmm4, xmm0
+106: pxor xmm4, xmm8
+107: pshufd xmm0, xmm4, 0xf5
+108: pmuludq xmm4, xmm5
+109: pmuludq xmm0, xmm5
+110: psllq xmm0, 0x20
+111: paddq xmm0, xmm4
+112: inc r9
+113: add r11, 0x400
+114: cmp r9, rcx
+115: jne L32
+116: jmp L121
+117: movdqa xmm0, xmmword ptr [rip]   ; __xmm@000000009e3779b127d4eb2f165667c5
+118: movdqa xmm1, xmmword ptr [rip]   ; __xmm@0000000085ebca7785ebca77c2b2ae63
+119: movdqa xmm2, xmmword ptr [rip]   ; __xmm@165667b19e3779f9c2b2ae3d27d4eb4f
+120: movdqa xmm3, xmmword ptr [rip]   ; __xmm@9e3779b185ebca8700000000c2b2ae3d
+121: mov ecx, eax
+122: shr ecx, 0x6
+123: and ecx, 0xf
+124: je L171
+125: and rax, -0x400
+126: shl ecx, 0x6
+127: add rax, rdx
+128: lea r9, [rip]   ; g_xxhash_core_XXH3_kSecret
+129: xor r10d, r10d
+130: nop dword ptr [rax + rax]
+131: movdqu xmm8, xmmword ptr [rax + r10]
+132: movdqu xmm9, xmmword ptr [rax + r10 + 0x10]
+133: movdqu xmm7, xmmword ptr [rax + r10 + 0x20]
+134: movdqu xmm5, xmmword ptr [rax + r10 + 0x30]
+135: movdqu xmm10, xmmword ptr [r9]
+136: movdqu xmm11, xmmword ptr [r9 + 0x10]
+137: movdqu xmm6, xmmword ptr [r9 + 0x20]
+138: movdqu xmm4, xmmword ptr [r9 + 0x30]
+139: pxor xmm10, xmm8
+140: movq xmm12, qword ptr [rax + r10 + 0x8]
+141: punpcklqdq xmm12, xmm8
+142: paddq xmm12, xmm3
+143: pshufd xmm3, xmm10, 0xf5
+144: pmuludq xmm3, xmm10
+145: paddq xmm3, xmm12
+146: pxor xmm11, xmm9
+147: movq xmm8, qword ptr [rax + r10 + 0x18]
+148: punpcklqdq xmm8, xmm9
+149: paddq xmm8, xmm2
+150: pshufd xmm2, xmm11, 0xf5
+151: pmuludq xmm2, xmm11
+152: paddq xmm2, xmm8
+153: pxor xmm6, xmm7
+154: movq xmm8, qword ptr [rax + r10 + 0x28]
+155: punpcklqdq xmm8, xmm7
+156: paddq xmm8, xmm1
+157: pshufd xmm1, xmm6, 0xf5
+158: pmuludq xmm1, xmm6
+159: paddq xmm1, xmm8
+160: pxor xmm4, xmm5
+161: movq xmm6, qword ptr [rax + r10 + 0x38]
+162: punpcklqdq xmm6, xmm5
+163: paddq xmm6, xmm0
+164: pshufd xmm0, xmm4, 0xf5
+165: pmuludq xmm0, xmm4
+166: paddq xmm0, xmm6
+167: add r9, 0x8
+168: add r10, 0x40
+169: cmp rcx, r10
+170: jne L131
+171: lea rax, [rsp + 0x60]
+172: movdqu xmm4, xmmword ptr [r8 + rdx - 0x40]
+173: movdqa xmm5, xmmword ptr [rip]   ; __xmm@c5c3ebd33483acc5ea647378d9c97e9f
+174: pxor xmm5, xmm4
+175: pshufd xmm6, xmm5, 0xf5
+176: pmuludq xmm6, xmm5
+177: movq xmm5, qword ptr [r8 + rdx - 0x38]
+178: punpcklqdq xmm5, xmm4
+179: paddq xmm5, xmm6
+180: paddq xmm5, xmm3
+181: movdqa xmmword ptr [rsp + 0x60], xmm5
+182: movdqu xmm3, xmmword ptr [r8 + rdx - 0x30]
+183: movdqa xmm4, xmmword ptr [rip]   ; __xmm@d349daf0b751dd0d17eb6313faffa081
+184: pxor xmm4, xmm3
+185: pshufd xmm5, xmm4, 0xf5
+186: pmuludq xmm5, xmm4
+187: movq xmm4, qword ptr [r8 + rdx - 0x28]
+188: punpcklqdq xmm4, xmm3
+189: paddq xmm4, xmm5
+190: paddq xmm4, xmm2
+191: movdqa xmmword ptr [rsp + 0x70], xmm4
+192: movdqu xmm2, xmmword ptr [r8 + rdx - 0x20]
+193: movdqa xmm3, xmmword ptr [rip]   ; __xmm@8ffca1477d58be162b9e68d429265516
+194: pxor xmm3, xmm2
+195: pshufd xmm4, xmm3, 0xf5
+196: pmuludq xmm4, xmm3
+197: movq xmm3, qword ptr [r8 + rdx - 0x18]
+198: punpcklqdq xmm3, xmm2
+199: paddq xmm3, xmm4
+200: paddq xmm3, xmm1
+201: movdqa xmmword ptr [rsp + 0x80], xmm3
+202: movdqu xmm1, xmmword ptr [r8 + rdx - 0x10]
+203: movdqa xmm2, xmmword ptr [rip]   ; __xmm@af280416958f3acb45ce31d07ad1b8f8
+204: pxor xmm2, xmm1
+205: pshufd xmm3, xmm2, 0xf5
+206: pmuludq xmm3, xmm2
+207: movq xmm2, qword ptr [r8 + rdx - 0x8]
+208: punpcklqdq xmm2, xmm1
+209: paddq xmm2, xmm3
+210: paddq xmm2, xmm0
+211: movdqa xmmword ptr [rsp + 0x90], xmm2
+212: mov qword ptr [rsp + 0x20], r8
+213: lea r8, [rip]   ; g_xxhash_core_XXH3_kSecret
+214: mov r9d, 0xc0
+215: mov rcx, rsi
+216: mov rdx, rax
+217: call extern   ; XXH3_finalizeLong_128b
+218: mov rax, rsi
+219: movaps xmm6, xmmword ptr [rsp + 0x1d0]
+220: movaps xmm7, xmmword ptr [rsp + 0x1e0]
+221: movaps xmm8, xmmword ptr [rsp + 0x1f0]
+222: movaps xmm9, xmmword ptr [rsp + 0x200]
+223: movaps xmm10, xmmword ptr [rsp + 0x210]
+224: movaps xmm11, xmmword ptr [rsp + 0x220]
+225: movaps xmm12, xmmword ptr [rsp + 0x230]
+226: movaps xmm13, xmmword ptr [rsp + 0x240]
+227: movaps xmm14, xmmword ptr [rsp + 0x250]
+228: movaps xmm15, xmmword ptr [rsp + 0x260]
+229: add rsp, 0x270
+230: pop rbx
+231: pop rdi
+232: pop rsi
+233: ret

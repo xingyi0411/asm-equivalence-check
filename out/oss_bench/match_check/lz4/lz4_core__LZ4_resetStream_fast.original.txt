@@ -1,0 +1,29 @@
+0: push rsi
+1: sub rsp, 0x20
+2: mov rsi, rcx
+3: mov eax, dword ptr [rcx + 0x4014]
+4: cmp eax, 0x2
+5: je L10
+6: test eax, eax
+7: jne L13
+8: mov eax, dword ptr [rsi + 0x4010]
+9: jmp L19
+10: mov eax, dword ptr [rsi + 0x4010]
+11: cmp eax, 0x40000001
+12: jb L19
+13: mov r8d, 0x4000
+14: mov rcx, rsi
+15: xor edx, edx
+16: call extern   ; memset
+17: mov qword ptr [rsi + 0x4010], 0x0
+18: jmp L23
+19: test eax, eax
+20: je L23
+21: add eax, 0x10000
+22: mov dword ptr [rsi + 0x4010], eax
+23: mov dword ptr [rsi + 0x4018], 0x0
+24: xorps xmm0, xmm0
+25: movups xmmword ptr [rsi + 0x4000], xmm0
+26: add rsp, 0x20
+27: pop rsi
+28: ret

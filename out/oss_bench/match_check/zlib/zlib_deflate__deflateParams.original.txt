@@ -1,0 +1,114 @@
+0: push rsi
+1: push rdi
+2: push rbp
+3: push rbx
+4: sub rsp, 0x28
+5: mov eax, 0xfffffffe
+6: test rcx, rcx
+7: je L108
+8: cmp qword ptr [rcx + 0x30], 0x0
+9: je L108
+10: cmp qword ptr [rcx + 0x38], 0x0
+11: je L108
+12: mov rsi, qword ptr [rcx + 0x28]
+13: test rsi, rsi
+14: je L108
+15: cmp qword ptr [rsi], rcx
+16: jne L108
+17: mov r9d, dword ptr [rsi + 0x8]
+18: lea r10d, [r9 - 0x39]
+19: cmp r10d, 0x38
+20: ja L59
+21: movabs r11, 0x100400400011001
+22: bt r11, r10
+23: jae L59
+24: cmp edx, -0x1
+25: mov ebx, 0x6
+26: cmovne ebx, edx
+27: cmp ebx, 0xa
+28: setae dl
+29: cmp r8d, 0x5
+30: setae r9b
+31: or r9b, dl
+32: jne L108
+33: cmp r8d, dword ptr [rsi + 0xb0]
+34: jne L43
+35: movsxd rax, dword ptr [rsi + 0xac]
+36: shl rax, 0x4
+37: lea rdx, [rip]   ; configuration_table
+38: mov rax, qword ptr [rax + rdx + 0x8]
+39: mov r9d, ebx
+40: shl r9, 0x4
+41: cmp rax, qword ptr [r9 + rdx + 0x8]
+42: je L45
+43: cmp dword ptr [rsi + 0x40], -0x2
+44: jne L64
+45: mov eax, dword ptr [rsi + 0xac]
+46: cmp eax, ebx
+47: je L106
+48: test eax, eax
+49: jne L94
+50: mov eax, dword ptr [rsi + 0x1704]
+51: test eax, eax
+52: je L94
+53: mov edi, r8d
+54: cmp eax, 0x1
+55: jne L81
+56: mov rcx, rsi
+57: call extern   ; slide_hash
+58: jmp L92
+59: cmp r9d, 0x29a
+60: je L24
+61: cmp r9d, 0x2a
+62: je L24
+63: jmp L108
+64: mov rdi, rcx
+65: mov edx, 0x5
+66: mov ebp, r8d
+67: call extern   ; deflate
+68: mov ecx, eax
+69: mov eax, 0xfffffffe
+70: cmp ecx, -0x2
+71: je L108
+72: mov eax, 0xfffffffb
+73: cmp dword ptr [rdi + 0x8], 0x0
+74: jne L108
+75: mov r8d, ebp
+76: mov ecx, dword ptr [rsi + 0x94]
+77: sub ecx, dword ptr [rsi + 0x84]
+78: add ecx, dword ptr [rsi + 0x9c]
+79: je L45
+80: jmp L108
+81: mov rax, qword ptr [rsi + 0x68]
+82: mov ecx, dword ptr [rsi + 0x74]
+83: dec ecx
+84: mov word ptr [rax + 2*rcx], 0x0
+85: mov rcx, qword ptr [rsi + 0x68]
+86: mov r8d, dword ptr [rsi + 0x74]
+87: dec r8d
+88: add r8, r8
+89: xor edx, edx
+90: call extern   ; memset
+91: mov dword ptr [rsi + 0x171c], 0x0
+92: mov dword ptr [rsi + 0x1704], 0x0
+93: mov r8d, edi
+94: mov dword ptr [rsi + 0xac], ebx
+95: mov eax, ebx
+96: shl rax, 0x4
+97: lea rcx, [rip]   ; configuration_table
+98: movzx edx, word ptr [rax + rcx + 0x2]
+99: mov dword ptr [rsi + 0xa8], edx
+100: movzx edx, word ptr [rax + rcx]
+101: mov dword ptr [rsi + 0xb4], edx
+102: movzx edx, word ptr [rax + rcx + 0x4]
+103: mov dword ptr [rsi + 0xb8], edx
+104: movzx eax, word ptr [rax + rcx + 0x6]
+105: mov dword ptr [rsi + 0xa4], eax
+106: mov dword ptr [rsi + 0xb0], r8d
+107: xor eax, eax
+108: add rsp, 0x28
+109: pop rbx
+110: pop rbp
+111: pop rdi
+112: pop rsi
+113: ret

@@ -1,0 +1,15 @@
+0: push rsi
+1: sub rsp, 0x30
+2: mov rsi, rdx
+3: mov eax, dword ptr [rsp + 0x60]
+4: mov edx, dword ptr [rdx]
+5: mov qword ptr [rsp + 0x28], rdx
+6: mov r9d, r9d
+7: mov dword ptr [rsp + 0x20], eax
+8: lea rdx, [rsp + 0x28]
+9: call extern   ; compress2_z
+10: mov ecx, dword ptr [rsp + 0x28]
+11: mov dword ptr [rsi], ecx
+12: add rsp, 0x30
+13: pop rsi
+14: ret

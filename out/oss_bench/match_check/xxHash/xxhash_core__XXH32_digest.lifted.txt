@@ -1,0 +1,110 @@
+0: cmp dword ptr [rcx + 0x4], 0x0
+1: je L14
+2: mov eax, dword ptr [rcx + 0x8]
+3: rol eax
+4: mov edx, dword ptr [rcx + 0xc]
+5: rol edx, 0x7
+6: add edx, eax
+7: mov eax, dword ptr [rcx + 0x10]
+8: rol eax, 0xc
+9: mov r8d, dword ptr [rcx + 0x14]
+10: rol r8d, 0x12
+11: add r8d, eax
+12: add r8d, edx
+13: jmp L16
+14: mov r8d, 0x165667b1
+15: add r8d, dword ptr [rcx + 0x10]
+16: add r8d, dword ptr [rcx]
+17: mov eax, dword ptr [rcx + 0x28]
+18: and eax, 0xf
+19: lea rdx, [rcx + 0x18]
+20: cmp eax, 0x4
+21: jb L42
+22: mov r9d, eax
+23: and r9d, -0x4
+24: imul r10d, dword ptr [rdx], 0xc2b2ae3d
+25: add r10d, r8d
+26: rol r10d, 0x11
+27: imul r8d, r10d, 0x27d4eb2f
+28: cmp r9, 0x4
+29: je L40
+30: imul r10d, dword ptr [rcx + 0x1c], 0xc2b2ae3d
+31: add r10d, r8d
+32: rol r10d, 0x11
+33: imul r8d, r10d, 0x27d4eb2f
+34: cmp r9d, 0x8
+35: je L40
+36: imul ecx, dword ptr [rcx + 0x20], 0xc2b2ae3d
+37: add ecx, r8d
+38: rol ecx, 0x11
+39: imul r8d, ecx, 0x27d4eb2f
+40: and eax, 0x3
+41: add rdx, r9
+42: test rax, rax
+43: je L97
+44: mov rcx, rax
+45: and rcx, 0x3
+46: je L71
+47: movzx r9d, byte ptr [rdx]
+48: imul r9d, r9d, 0x165667b1
+49: add r9d, r8d
+50: rol r9d, 0xb
+51: imul r8d, r9d, 0x9e3779b1
+52: cmp ecx, 0x1
+53: je L66
+54: movzx r9d, byte ptr [rdx + 0x1]
+55: imul r9d, r9d, 0x165667b1
+56: add r9d, r8d
+57: rol r9d, 0xb
+58: imul r8d, r9d, 0x9e3779b1
+59: cmp ecx, 0x2
+60: je L66
+61: movzx r9d, byte ptr [rdx + 0x2]
+62: imul r9d, r9d, 0x165667b1
+63: add r9d, r8d
+64: rol r9d, 0xb
+65: imul r8d, r9d, 0x9e3779b1
+66: cmp rax, 0x4
+67: jb L97
+68: add rdx, rcx
+69: and eax, -0x4
+70: jmp L74
+71: cmp eax, 0x4
+72: jb L97
+73: nop dword ptr [rax]
+74: movzx ecx, byte ptr [rdx]
+75: imul ecx, ecx, 0x165667b1
+76: add ecx, r8d
+77: rol ecx, 0xb
+78: movzx r8d, byte ptr [rdx + 0x1]
+79: imul r8d, r8d, 0x165667b1
+80: imul ecx, ecx, 0x9e3779b1
+81: add ecx, r8d
+82: rol ecx, 0xb
+83: movzx r8d, byte ptr [rdx + 0x2]
+84: imul r8d, r8d, 0x165667b1
+85: imul ecx, ecx, 0x9e3779b1
+86: add ecx, r8d
+87: rol ecx, 0xb
+88: movzx r8d, byte ptr [rdx + 0x3]
+89: imul r8d, r8d, 0x165667b1
+90: imul ecx, ecx, 0x9e3779b1
+91: add ecx, r8d
+92: rol ecx, 0xb
+93: imul r8d, ecx, 0x9e3779b1
+94: add rdx, 0x4
+95: add rax, -0x4
+96: jne L74
+97: mov eax, r8d
+98: shr eax, 0xf
+99: xor eax, r8d
+100: mov ecx, 0x85ebca77
+101: imul ecx, eax
+102: mov eax, ecx
+103: shr eax, 0xd
+104: xor eax, ecx
+105: imul ecx, eax, 0xc2b2ae3d
+106: mov eax, ecx
+107: shr eax, 0x10
+108: xor eax, ecx
+109: ret

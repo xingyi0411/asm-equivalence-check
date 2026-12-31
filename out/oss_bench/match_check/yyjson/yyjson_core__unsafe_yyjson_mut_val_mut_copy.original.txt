@@ -1,0 +1,107 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: mov rdi, rcx
+7: lea rbx, [rcx + 0x50]
+8: mov rsi, qword ptr [rcx + 0x50]
+9: cmp qword ptr [rcx + 0x58], rsi
+10: je L76
+11: lea rax, [rsi + 0x18]
+12: mov qword ptr [rbx], rax
+13: test rsi, rsi
+14: je L98
+15: mov rbx, qword ptr [rdx]
+16: mov qword ptr [rsi], rbx
+17: mov eax, ebx
+18: and eax, 0x7
+19: lea ecx, [rax - 0x6]
+20: cmp ecx, 0x2
+21: jb L45
+22: cmp eax, 0x1
+23: je L26
+24: cmp eax, 0x5
+25: jne L71
+26: mov rdx, qword ptr [rdx + 0x8]
+27: shr rbx, 0x8
+28: lea r14, [rdi + 0x28]
+29: mov r15, qword ptr [rdi + 0x28]
+30: mov rax, qword ptr [rdi + 0x30]
+31: sub rax, r15
+32: cmp rax, rbx
+33: jbe L86
+34: lea rax, [r15 + rbx]
+35: inc rax
+36: mov qword ptr [r14], rax
+37: test r15, r15
+38: je L97
+39: mov rcx, r15
+40: mov r8, rbx
+41: call extern   ; memcpy
+42: mov byte ptr [r15 + rbx], 0x0
+43: mov qword ptr [rsi + 0x8], r15
+44: jmp L99
+45: cmp rbx, 0x100
+46: jb L99
+47: mov rbx, qword ptr [rdx + 0x8]
+48: mov r14, qword ptr [rbx + 0x10]
+49: mov rcx, rdi
+50: mov rdx, rbx
+51: call extern   ; unsafe_yyjson_mut_val_mut_copy
+52: test rax, rax
+53: je L98
+54: mov qword ptr [rsi + 0x8], rax
+55: cmp r14, rbx
+56: je L74
+57: nop
+58: mov r15, rax
+59: mov rcx, rdi
+60: mov rdx, r14
+61: call extern   ; unsafe_yyjson_mut_val_mut_copy
+62: mov qword ptr [r15 + 0x10], rax
+63: test rax, rax
+64: je L98
+65: mov r14, qword ptr [r14 + 0x10]
+66: cmp r14, rbx
+67: jne L58
+68: mov rcx, qword ptr [rsi + 0x8]
+69: mov qword ptr [rax + 0x10], rcx
+70: jmp L99
+71: mov rax, qword ptr [rdx + 0x8]
+72: mov qword ptr [rsi + 0x8], rax
+73: jmp L99
+74: mov qword ptr [rax + 0x10], rax
+75: jmp L99
+76: mov r14, rdx
+77: lea rdx, [rdi + 0x8]
+78: mov r8d, 0x1
+79: mov rcx, rbx
+80: call extern   ; unsafe_yyjson_val_pool_grow
+81: test al, al
+82: je L98
+83: mov rsi, qword ptr [rbx]
+84: mov rdx, r14
+85: jmp L11
+86: add rdi, 0x8
+87: lea r8, [rbx + 0x1]
+88: mov rcx, r14
+89: mov r15, rdx
+90: mov rdx, rdi
+91: call extern   ; unsafe_yyjson_str_pool_grow
+92: test al, al
+93: je L97
+94: mov rdx, r15
+95: mov r15, qword ptr [r14]
+96: jmp L34
+97: mov qword ptr [rsi + 0x8], 0x0
+98: xor esi, esi
+99: mov rax, rsi
+100: add rsp, 0x20
+101: pop rbx
+102: pop rdi
+103: pop rsi
+104: pop r14
+105: pop r15
+106: ret

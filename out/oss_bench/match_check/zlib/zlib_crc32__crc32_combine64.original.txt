@@ -1,0 +1,73 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbp
+5: push rbx
+6: xor eax, eax
+7: test r8, r8
+8: js L66
+9: mov r9d, 0x80000000
+10: mov r10d, 0x80000000
+11: je L48
+12: mov r11d, 0x3
+13: lea rsi, [rip]   ; x2n_table
+14: jmp L21
+15: mov rdi, r8
+16: shr rdi
+17: inc r11d
+18: cmp r8, 0x1
+19: mov r8, rdi
+20: jbe L46
+21: test r8b, 0x1
+22: je L15
+23: mov edi, r11d
+24: and edi, 0x1f
+25: mov edi, dword ptr [rsi + 4*rdi]
+26: mov ebx, 0x80000000
+27: mov ebp, r10d
+28: xor r10d, r10d
+29: jmp L39
+30: nop
+31: shr ebx
+32: mov r14d, ebp
+33: shr r14d
+34: mov r15d, r14d
+35: xor r15d, 0xedb88320
+36: test bpl, 0x1
+37: cmove r15d, r14d
+38: mov ebp, r15d
+39: test ebx, edi
+40: je L31
+41: xor r10d, ebp
+42: lea r14d, [rbx - 0x1]
+43: test r14d, edi
+44: jne L31
+45: jmp L15
+46: test r10d, r10d
+47: je L66
+48: xor eax, eax
+49: jmp L59
+50: nop dword ptr [rax + rax]
+51: shr r9d
+52: mov r8d, ecx
+53: shr r8d
+54: mov r11d, r8d
+55: xor r11d, 0xedb88320
+56: test cl, 0x1
+57: cmove r11d, r8d
+58: mov ecx, r11d
+59: test r9d, r10d
+60: je L51
+61: xor eax, ecx
+62: lea r8d, [r9 - 0x1]
+63: test r8d, r10d
+64: jne L51
+65: xor eax, edx
+66: pop rbx
+67: pop rbp
+68: pop rdi
+69: pop rsi
+70: pop r14
+71: pop r15
+72: ret

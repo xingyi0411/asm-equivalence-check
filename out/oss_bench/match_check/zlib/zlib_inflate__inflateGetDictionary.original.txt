@@ -1,0 +1,53 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov eax, 0xfffffffe
+5: test rcx, rcx
+6: je L48
+7: cmp qword ptr [rcx + 0x30], 0x0
+8: je L48
+9: cmp qword ptr [rcx + 0x38], 0x0
+10: je L48
+11: mov rsi, qword ptr [rcx + 0x28]
+12: test rsi, rsi
+13: je L48
+14: cmp qword ptr [rsi], rcx
+15: jne L48
+16: mov ecx, 0xffffc0cc
+17: add ecx, dword ptr [rsi + 0x8]
+18: cmp ecx, 0x1f
+19: ja L48
+20: mov eax, dword ptr [rsi + 0x44]
+21: test eax, eax
+22: sete cl
+23: test rdx, rdx
+24: sete r9b
+25: or r9b, cl
+26: jne L43
+27: mov r9d, dword ptr [rsi + 0x48]
+28: sub eax, r9d
+29: add r9, qword ptr [rsi + 0x50]
+30: mov rcx, rdx
+31: mov rbx, rdx
+32: mov rdx, r9
+33: mov rdi, r8
+34: mov r8, rax
+35: call extern   ; memcpy
+36: mov ecx, dword ptr [rsi + 0x44]
+37: mov r8d, dword ptr [rsi + 0x48]
+38: add rcx, rbx
+39: sub rcx, r8
+40: mov rdx, qword ptr [rsi + 0x50]
+41: call extern   ; memcpy
+42: mov r8, rdi
+43: xor eax, eax
+44: test r8, r8
+45: je L48
+46: mov ecx, dword ptr [rsi + 0x44]
+47: mov dword ptr [r8], ecx
+48: add rsp, 0x20
+49: pop rbx
+50: pop rdi
+51: pop rsi
+52: ret

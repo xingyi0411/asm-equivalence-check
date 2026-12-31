@@ -1,0 +1,27 @@
+0: mov r8d, dword ptr [rcx + 0x40018]
+1: mov r9, qword ptr [rcx + 0x40008]
+2: test r9, r9
+3: je L9
+4: mov edx, r8d
+5: sub edx, dword ptr [rcx + 0x4001c]
+6: mov rax, r9
+7: sub rax, rdx
+8: jmp L10
+9: xor eax, eax
+10: lea rdx, [rcx + 0x40000]
+11: sub r8d, r9d
+12: add r8d, dword ptr [rcx + 0x40000]
+13: movzx r9d, word ptr [rcx + 0x40024]
+14: mov dword ptr [rcx + 0x40018], r8d
+15: mov qword ptr [rcx + 0x40028], 0x0
+16: test r9w, r9w
+17: jle L22
+18: cmp r9w, 0xc
+19: mov r8d, 0xc
+20: cmovb r8d, r9d
+21: jmp L23
+22: mov r8w, 0x9
+23: xorps xmm0, xmm0
+24: movups xmmword ptr [rdx], xmm0
+25: mov word ptr [rcx + 0x40024], r8w
+26: ret

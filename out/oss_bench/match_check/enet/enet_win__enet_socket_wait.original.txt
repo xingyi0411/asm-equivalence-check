@@ -1,0 +1,57 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x440
+4: mov rsi, rdx
+5: mov rdi, rcx
+6: mov eax, r8d
+7: imul rax, rax, 0x10624dd3
+8: shr rax, 0x26
+9: mov dword ptr [rsp + 0x28], eax
+10: imul eax, eax, 0x3e8
+11: sub r8d, eax
+12: imul eax, r8d, 0x3e8
+13: mov dword ptr [rsp + 0x2c], eax
+14: mov dword ptr [rsp + 0x238], 0x0
+15: mov dword ptr [rsp + 0x30], 0x0
+16: mov eax, dword ptr [rdx]
+17: test al, 0x1
+18: je L21
+19: mov qword ptr [rsp + 0x38], rdi
+20: mov dword ptr [rsp + 0x30], 0x1
+21: test al, 0x2
+22: je L25
+23: mov qword ptr [rsp + 0x240], rdi
+24: mov dword ptr [rsp + 0x238], 0x1
+25: lea ecx, [rdi + 0x1]
+26: lea rax, [rsp + 0x28]
+27: mov qword ptr [rsp + 0x20], rax
+28: xor ebx, ebx
+29: lea rdx, [rsp + 0x238]
+30: lea r8, [rsp + 0x30]
+31: xor r9d, r9d
+32: call qword ptr [rip]   ; __imp_select
+33: test eax, eax
+34: js L50
+35: mov dword ptr [rsi], 0x0
+36: je L51
+37: lea rdx, [rsp + 0x30]
+38: mov rcx, rdi
+39: call extern   ; __WSAFDIsSet
+40: test eax, eax
+41: je L43
+42: or byte ptr [rsi], 0x1
+43: lea rdx, [rsp + 0x238]
+44: mov rcx, rdi
+45: call extern   ; __WSAFDIsSet
+46: test eax, eax
+47: je L51
+48: or byte ptr [rsi], 0x2
+49: jmp L51
+50: mov ebx, 0xffffffff
+51: mov eax, ebx
+52: add rsp, 0x440
+53: pop rbx
+54: pop rdi
+55: pop rsi
+56: ret

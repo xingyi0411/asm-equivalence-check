@@ -1,0 +1,41 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: mov eax, 0x4050
+6: call extern   ; __chkstk
+7: sub rsp, rax
+8: cmp r8d, 0x7e000001
+9: jb L12
+10: xor eax, eax
+11: jmp L33
+12: mov esi, r8d
+13: mov rdi, rdx
+14: mov rbx, rcx
+15: mov eax, r8d
+16: mov ecx, 0x80808081
+17: imul rcx, rax
+18: shr rcx, 0x27
+19: lea ebp, [rsi + rcx]
+20: add ebp, 0x10
+21: lea r14, [rsp + 0x30]
+22: mov r8d, 0x4020
+23: mov rcx, r14
+24: xor edx, edx
+25: call extern   ; memset
+26: mov dword ptr [rsp + 0x20], ebp
+27: mov dword ptr [rsp + 0x28], 0x1
+28: mov rcx, r14
+29: mov rdx, rbx
+30: mov r8, rdi
+31: mov r9d, esi
+32: call extern   ; LZ4_compress_fastReset_unguarded
+33: nop
+34: add rsp, 0x4050
+35: pop rbx
+36: pop rbp
+37: pop rdi
+38: pop rsi
+39: pop r14
+40: ret

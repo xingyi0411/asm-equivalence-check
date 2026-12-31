@@ -1,0 +1,68 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: test rcx, rcx
+4: je L20
+5: mov rsi, rcx
+6: mov rdi, qword ptr [rcx + 0x28]
+7: test rdi, rdi
+8: je L25
+9: mov rcx, qword ptr [rsi]
+10: call extern   ; LZ4F_freeCompressionContext
+11: mov rdx, qword ptr [rsi + 0x10]
+12: mov rax, qword ptr [rsi + 0x40]
+13: test rdx, rdx
+14: je L51
+15: test rax, rax
+16: je L48
+17: mov rcx, qword ptr [rsi + 0x48]
+18: call rax
+19: jmp L50
+20: mov ecx, 0x15
+21: add rsp, 0x28
+22: pop rdi
+23: pop rsi
+24: jmp extern   ; LZ4F_encodeError
+25: mov rdi, qword ptr [rsi + 0x20]
+26: nop dword ptr [rax]
+27: mov rcx, qword ptr [rsi]
+28: mov rdx, qword ptr [rsi + 0x10]
+29: mov r8, rdi
+30: xor r9d, r9d
+31: call extern   ; LZ4F_compressEnd
+32: mov rdi, rax
+33: mov rcx, rax
+34: call extern   ; LZ4F_isError
+35: test eax, eax
+36: jne L9
+37: mov r9, qword ptr [rsi + 0x8]
+38: mov rcx, qword ptr [rsi + 0x10]
+39: mov edx, 0x1
+40: mov r8, rdi
+41: call extern   ; fwrite
+42: cmp rdi, rax
+43: jne L64
+44: cmp rdi, qword ptr [rsi + 0x20]
+45: je L27
+46: xor edi, edi
+47: jmp L9
+48: mov rcx, rdx
+49: call extern   ; free
+50: mov rax, qword ptr [rsi + 0x40]
+51: test rax, rax
+52: je L57
+53: mov rcx, qword ptr [rsi + 0x48]
+54: mov rdx, rsi
+55: call rax
+56: jmp L59
+57: mov rcx, rsi
+58: call extern   ; free
+59: mov rax, rdi
+60: add rsp, 0x28
+61: pop rdi
+62: pop rsi
+63: ret
+64: mov ecx, 0x16
+65: call extern   ; LZ4F_encodeError
+66: mov rdi, rax
+67: jmp L9

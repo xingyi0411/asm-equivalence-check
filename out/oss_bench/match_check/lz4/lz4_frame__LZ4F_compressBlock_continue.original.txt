@@ -1,0 +1,19 @@
+0: push rsi
+1: sub rsp, 0x30
+2: mov eax, dword ptr [rsp + 0x60]
+3: mov r10d, dword ptr [rsp + 0x68]
+4: mov r11d, 0x1
+5: sub r11d, r10d
+6: cmp r10d, 0xffff0000
+7: mov esi, 0x10001
+8: cmovae esi, r11d
+9: mov r11d, 0x1
+10: test r10d, r10d
+11: cmovns esi, r11d
+12: mov dword ptr [rsp + 0x20], eax
+13: mov dword ptr [rsp + 0x28], esi
+14: call extern   ; LZ4_compress_fast_continue
+15: nop
+16: add rsp, 0x30
+17: pop rsi
+18: ret

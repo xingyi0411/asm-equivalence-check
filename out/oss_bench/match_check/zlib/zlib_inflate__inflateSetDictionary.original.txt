@@ -1,0 +1,65 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: mov eax, 0xfffffffe
+6: test rcx, rcx
+7: je L17
+8: cmp qword ptr [rcx + 0x30], 0x0
+9: je L17
+10: cmp qword ptr [rcx + 0x38], 0x0
+11: je L17
+12: mov rbx, qword ptr [rcx + 0x28]
+13: test rbx, rbx
+14: je L17
+15: cmp qword ptr [rbx], rcx
+16: je L23
+17: add rsp, 0x28
+18: pop rbx
+19: pop rdi
+20: pop rsi
+21: pop r14
+22: ret
+23: test rdx, rdx
+24: je L17
+25: mov r9d, dword ptr [rbx + 0x8]
+26: lea r10d, [r9 - 0x3f54]
+27: cmp r10d, -0x20
+28: jb L17
+29: cmp dword ptr [rbx + 0x10], 0x0
+30: je L34
+31: cmp r9d, 0x3f3e
+32: jne L17
+33: jmp L36
+34: cmp r9d, 0x3f3e
+35: jne L54
+36: mov r14, rcx
+37: xor ecx, ecx
+38: mov rsi, rdx
+39: xor edx, edx
+40: mov edi, r8d
+41: xor r8d, r8d
+42: call extern   ; adler32
+43: mov ecx, eax
+44: mov rdx, rsi
+45: mov r8d, edi
+46: call extern   ; adler32
+47: mov rcx, r14
+48: mov rdx, rsi
+49: mov r8d, edi
+50: mov r9d, eax
+51: mov eax, 0xfffffffd
+52: cmp r9d, dword ptr [rbx + 0x24]
+53: jne L17
+54: mov eax, r8d
+55: add rdx, rax
+56: call extern   ; updatewindow
+57: test eax, eax
+58: je L62
+59: mov dword ptr [rbx + 0x8], 0x3f52
+60: mov eax, 0xfffffffc
+61: jmp L17
+62: mov dword ptr [rbx + 0x18], 0x1
+63: xor eax, eax
+64: jmp L17

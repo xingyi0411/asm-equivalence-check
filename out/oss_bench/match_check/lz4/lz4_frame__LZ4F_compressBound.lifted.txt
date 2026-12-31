@@ -1,0 +1,229 @@
+0: push rsi
+1: push rdi
+2: test rdx, rdx
+3: je L17
+4: movsxd r9, dword ptr [rdx + 0x1c]
+5: shl r9, 0x2
+6: cmp dword ptr [rdx + 0x24], 0x0
+7: je L24
+8: mov eax, dword ptr [rdx]
+9: test eax, eax
+10: je L39
+11: mov r10d, eax
+12: and r10d, -0x4
+13: mov r8, -0x2
+14: cmp r10d, 0x4
+15: je L40
+16: jmp L57
+17: mov rax, rcx
+18: shr rax, 0x20
+19: mov r8d, 0x10000
+20: mov r9d, 0x4
+21: mov r10d, 0x8
+22: jne L101
+23: jmp L109
+24: cmp dword ptr [rdx + 0x2c], 0x0
+25: je L28
+26: cmp dword ptr [rdx + 0x4], 0x0
+27: je L123
+28: mov eax, dword ptr [rdx]
+29: test rax, rax
+30: je L89
+31: mov r10d, eax
+32: and r10d, -0x4
+33: mov r8, -0x2
+34: cmp r10d, 0x4
+35: jne L90
+36: lea r8, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+37: mov r8, qword ptr [r8 + 8*rax - 0x20]
+38: jmp L90
+39: mov eax, 0x4
+40: add eax, -0x4
+41: lea r8, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+42: mov r8, qword ptr [r8 + 8*rax]
+43: mov rax, r8
+44: or rax, rcx
+45: shr rax, 0x20
+46: jne L55
+47: test r8, r8
+48: je L66
+49: mov eax, ecx
+50: mov r10, rdx
+51: xor edx, edx
+52: div r8d
+53: mov rdx, r10
+54: jmp L73
+55: test r8, r8
+56: je L66
+57: mov r10, rdx
+58: mov rax, rcx
+59: or rax, r8
+60: shr rax, 0x20
+61: je L69
+62: mov rax, rcx
+63: xor edx, edx
+64: div r8
+65: jmp L72
+66: xor r8d, r8d
+67: xor eax, eax
+68: jmp L73
+69: mov eax, ecx
+70: xor edx, edx
+71: div r8d
+72: mov rdx, r10
+73: add r9, 0x4
+74: lea r10, [r8 - 0x1]
+75: and r10, rcx
+76: cmp r10, 0x1
+77: mov r11, rax
+78: sbb r11, 0x0
+79: inc r11
+80: imul r11, r9
+81: imul rax, r8
+82: movsxd rdx, dword ptr [rdx + 0x8]
+83: cmp rcx, 0x1
+84: adc rax, r10
+85: lea rax, [rax + 4*rdx]
+86: add rax, r11
+87: add rax, 0x4
+88: jmp L117
+89: mov r8d, 0x10000
+90: movsxd rax, dword ptr [rdx + 0x8]
+91: lea r10, [4*rax + 0x4]
+92: mov rax, r8
+93: or rax, rcx
+94: shr rax, 0x20
+95: jne L99
+96: test r8, r8
+97: jne L109
+98: jmp L120
+99: test r8, r8
+100: je L120
+101: mov rax, rcx
+102: or rax, r8
+103: shr rax, 0x20
+104: je L109
+105: mov rax, rcx
+106: xor edx, edx
+107: div r8
+108: jmp L112
+109: mov eax, ecx
+110: xor edx, edx
+111: div r8d
+112: lea rcx, [r8 + r9]
+113: add rcx, 0x4
+114: inc rax
+115: imul rax, rcx
+116: add rax, r10
+117: pop rdi
+118: pop rsi
+119: ret
+120: xor r8d, r8d
+121: xor eax, eax
+122: jmp L112
+123: mov eax, dword ptr [rdx]
+124: test rax, rax
+125: je L140
+126: mov r8d, eax
+127: and r8d, -0x4
+128: mov r11, -0x2
+129: mov r10, -0x2
+130: cmp r8d, 0x4
+131: jne L153
+132: lea r8d, [rax - 0x4]
+133: lea r10, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+134: mov r11, qword ptr [r10 + 8*r8]
+135: not eax
+136: mov r10, r11
+137: test al, 0x6
+138: jne L141
+139: jmp L153
+140: mov r11, qword ptr [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+141: test r11d, r11d
+142: je L152
+143: mov r10d, 0x80000
+144: mov eax, 0x80000
+145: mov r8, rdx
+146: xor edx, edx
+147: div r11d
+148: mov eax, edx
+149: mov rdx, r8
+150: sub r10d, eax
+151: jmp L153
+152: mov r10d, 0x80000
+153: test rcx, rcx
+154: je L169
+155: mov rax, r10
+156: or rax, rcx
+157: shr rax, 0x20
+158: jne L171
+159: test r10, r10
+160: je L182
+161: mov eax, ecx
+162: mov rcx, rdx
+163: xor edx, edx
+164: div r10d
+165: mov r8d, edx
+166: mov rdx, rcx
+167: mov ecx, eax
+168: jmp L191
+169: mov ecx, 0x1
+170: jmp L194
+171: test r10, r10
+172: je L182
+173: mov rsi, rdx
+174: test rax, rax
+175: je L185
+176: mov rax, rcx
+177: xor edx, edx
+178: div r10
+179: mov r8, rdx
+180: mov rcx, rax
+181: jmp L190
+182: xor r8d, r8d
+183: xor ecx, ecx
+184: jmp L191
+185: mov eax, ecx
+186: xor edx, edx
+187: div r10d
+188: mov r8d, edx
+189: mov ecx, eax
+190: mov rdx, rsi
+191: cmp r8, 0x1
+192: sbb rcx, 0x0
+193: inc rcx
+194: lea r8, [r11 + r10]
+195: dec r8
+196: mov rdi, r8
+197: or rdi, r11
+198: movsxd rax, dword ptr [rdx + 0x8]
+199: lea rax, [4*rax + 0x4]
+200: shr rdi, 0x20
+201: jne L206
+202: test r11, r11
+203: je L222
+204: mov rsi, rax
+205: jmp L216
+206: test r11, r11
+207: je L222
+208: mov rsi, rax
+209: test rdi, rdi
+210: je L216
+211: mov rax, r8
+212: xor edx, edx
+213: div r11
+214: mov rdx, rax
+215: jmp L220
+216: mov eax, r8d
+217: xor edx, edx
+218: div r11d
+219: mov edx, eax
+220: mov rax, rsi
+221: jmp L223
+222: xor edx, edx
+223: add r9, 0x4
+224: imul r9, rdx
+225: add r9, r10
+226: imul r9, rcx
+227: add rax, r9
+228: jmp L117

@@ -1,0 +1,17 @@
+0: sub rsp, 0x28
+1: mov ecx, 0x4020
+2: call extern   ; malloc
+3: test rax, rax
+4: sete cl
+5: test al, 0x7
+6: setne dl
+7: or dl, cl
+8: jne L14
+9: mov r8d, 0x4020
+10: mov rcx, rax
+11: xor edx, edx
+12: add rsp, 0x28
+13: jmp extern   ; memset
+14: nop
+15: add rsp, 0x28
+16: ret

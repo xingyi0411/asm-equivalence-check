@@ -1,0 +1,35 @@
+0: push rsi
+1: test rdx, rdx
+2: je L32
+3: mov rax, rcx
+4: mov ecx, 0xffffffff
+5: lea r8, [rip]   ; crcTable
+6: jmp L12
+7: nop word ptr [rax + rax]
+8: dec rdx
+9: add rax, 0x10
+10: test rdx, rdx
+11: je L29
+12: mov r9, qword ptr [rax]
+13: test r9, r9
+14: je L8
+15: mov r10, qword ptr [rax + 0x8]
+16: add r9, r10
+17: mov r11d, ecx
+18: nop
+19: shr ecx, 0x8
+20: movzx r11d, r11b
+21: movzx esi, byte ptr [r10]
+22: inc r10
+23: xor esi, r11d
+24: xor ecx, dword ptr [r8 + 4*rsi]
+25: mov r11d, ecx
+26: cmp r10, r9
+27: jb L19
+28: jmp L8
+29: not ecx
+30: pop rsi
+31: jmp qword ptr [rip]   ; __imp_htonl
+32: xor ecx, ecx
+33: pop rsi
+34: jmp qword ptr [rip]   ; __imp_htonl

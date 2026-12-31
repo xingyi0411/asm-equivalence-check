@@ -1,0 +1,26 @@
+0: sub rsp, 0x38
+1: mov r9, r8
+2: cmp edx, 0xa
+3: je L13
+4: mov eax, 0xffffffff
+5: cmp edx, 0x8
+6: jne L19
+7: mov dword ptr [rsp + 0x34], 0x4
+8: lea rax, [rsp + 0x34]
+9: mov qword ptr [rsp + 0x20], rax
+10: mov edx, 0xffff
+11: mov r8d, 0x1007
+12: jmp L18
+13: mov dword ptr [rsp + 0x34], 0x4
+14: lea rax, [rsp + 0x34]
+15: mov qword ptr [rsp + 0x20], rax
+16: xor edx, edx
+17: mov r8d, 0x4
+18: call qword ptr [rip]   ; __imp_getsockopt
+19: xor ecx, ecx
+20: cmp eax, -0x1
+21: sete cl
+22: neg ecx
+23: mov eax, ecx
+24: add rsp, 0x38
+25: ret

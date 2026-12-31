@@ -1,0 +1,32 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbp
+4: push rbx
+5: sub rsp, 0xf0
+6: mov rsi, r8
+7: mov rdi, rdx
+8: mov rbx, rcx
+9: mov ebp, dword ptr [rsp + 0x140]
+10: lea r14, [rsp + 0x64]
+11: mov dword ptr [rsp + 0x64], r9d
+12: mov ecx, r9d
+13: call extern   ; LZ4_compressBound
+14: xor ecx, ecx
+15: cmp ebp, eax
+16: setl cl
+17: mov dword ptr [rsp + 0x20], ebp
+18: mov dword ptr [rsp + 0x28], ecx
+19: mov rcx, rbx
+20: mov rdx, rdi
+21: mov r8, rsi
+22: mov r9, r14
+23: call extern   ; LZ4_compressHC_continue_generic
+24: nop
+25: add rsp, 0xf0
+26: pop rbx
+27: pop rbp
+28: pop rdi
+29: pop rsi
+30: pop r14
+31: ret

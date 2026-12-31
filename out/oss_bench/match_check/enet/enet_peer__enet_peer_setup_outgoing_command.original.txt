@@ -1,0 +1,81 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rsi, rdx
+4: mov rdi, rcx
+5: movzx ecx, byte ptr [rdx + 0x28]
+6: call extern   ; enet_protocol_command_size
+7: movzx ecx, word ptr [rsi + 0x24]
+8: add eax, ecx
+9: add dword ptr [rdi + 0x64], eax
+10: movzx eax, byte ptr [rsi + 0x29]
+11: cmp rax, 0xff
+12: je L28
+13: lea rax, [rax + 4*rax]
+14: shl eax, 0x4
+15: add rax, qword ptr [rdi + 0x40]
+16: movzx ecx, byte ptr [rsi + 0x28]
+17: test cl, cl
+18: js L32
+19: cmp cl, 0x40
+20: jae L39
+21: cmp dword ptr [rsi + 0x20], 0x0
+22: jne L24
+23: inc word ptr [rax + 0x2]
+24: movzx ecx, word ptr [rax]
+25: mov word ptr [rsi + 0x10], cx
+26: movzx eax, word ptr [rax + 0x2]
+27: jmp L43
+28: mov ecx, dword ptr [rdi + 0xdc]
+29: inc ecx
+30: mov word ptr [rdi + 0xdc], cx
+31: jmp L36
+32: mov ecx, dword ptr [rax]
+33: inc ecx
+34: mov word ptr [rax], cx
+35: mov word ptr [rax + 0x2], 0x0
+36: mov word ptr [rsi + 0x10], cx
+37: xor eax, eax
+38: jmp L43
+39: inc word ptr [rdi + 0x136]
+40: mov word ptr [rsi + 0x10], 0x0
+41: xor eax, eax
+42: xor ecx, ecx
+43: mov word ptr [rsi + 0x12], ax
+44: mov word ptr [rsi + 0x26], 0x0
+45: mov qword ptr [rsi + 0x14], 0x0
+46: call qword ptr [rip]   ; __imp_htons
+47: mov word ptr [rsi + 0x2a], ax
+48: mov rax, qword ptr [rdi + 0x10]
+49: mov ecx, dword ptr [rax + 0x58]
+50: inc ecx
+51: mov dword ptr [rax + 0x58], ecx
+52: mov dword ptr [rsi + 0x1c], ecx
+53: movzx eax, byte ptr [rsi + 0x28]
+54: mov ecx, eax
+55: and ecx, 0xf
+56: cmp ecx, 0x9
+57: je L62
+58: cmp ecx, 0x7
+59: jne L67
+60: lea rax, [rsi + 0x12]
+61: jmp L63
+62: lea rax, [rdi + 0x136]
+63: movzx ecx, word ptr [rax]
+64: call qword ptr [rip]   ; __imp_htons
+65: mov word ptr [rsi + 0x2c], ax
+66: movzx eax, byte ptr [rsi + 0x28]
+67: test al, al
+68: js L71
+69: mov eax, 0x110
+70: jmp L74
+71: mov eax, 0x100
+72: cmp qword ptr [rsi + 0x58], 0x0
+73: je L69
+74: add rdi, rax
+75: mov rcx, rdi
+76: mov rdx, rsi
+77: add rsp, 0x28
+78: pop rdi
+79: pop rsi
+80: jmp extern   ; enet_list_insert

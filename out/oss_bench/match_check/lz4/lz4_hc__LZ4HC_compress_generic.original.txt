@@ -1,0 +1,131 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x58
+9: mov r14d, dword ptr [rsp + 0xd0]
+10: mov ebp, dword ptr [rsp + 0xc8]
+11: mov ebx, dword ptr [rsp + 0xc0]
+12: mov rsi, qword ptr [rcx + 0x40028]
+13: xor edi, edi
+14: test rsi, rsi
+15: je L115
+16: mov r10, qword ptr [rcx + 0x40000]
+17: sub r10, qword ptr [rcx + 0x40008]
+18: mov eax, dword ptr [rcx + 0x40018]
+19: sub eax, dword ptr [rcx + 0x4001c]
+20: add rax, r10
+21: cmp rax, 0xffff
+22: ja L59
+23: movzx edi, word ptr [rsi + 0x40024]
+24: movzx r10d, word ptr [rcx + 0x40024]
+25: mov r11w, 0x9
+26: mov r15w, 0x9
+27: test r10w, r10w
+28: jle L32
+29: cmp r10w, 0xc
+30: mov r15d, 0xc
+31: cmovb r15d, r10d
+32: movzx r10d, r15w
+33: lea r15, [r10 + 4*r10]
+34: lea r10, [rip]   ; k_clTable
+35: mov r15d, dword ptr [r10 + 4*r15]
+36: test di, di
+37: jle L41
+38: cmp di, 0xc
+39: mov r11d, 0xc
+40: cmovb r11d, edi
+41: test r15d, r15d
+42: sete dil
+43: movzx r11d, r11w
+44: lea r11, [r11 + 4*r11]
+45: cmp dword ptr [r10 + 4*r11], 0x0
+46: sete r11b
+47: xor r11b, dil
+48: je L62
+49: cmp ebp, 0xc
+50: mov edi, 0xc
+51: cmovb edi, ebp
+52: test ebp, ebp
+53: mov r15d, 0x9
+54: cmovg r15d, edi
+55: lea rdi, [r15 + 4*r15]
+56: mov edi, edi
+57: cmp dword ptr [r10 + 4*rdi], 0x0
+58: je L62
+59: mov qword ptr [rcx + 0x40028], 0x0
+60: xor edi, edi
+61: jmp L115
+62: mov edi, 0x1
+63: test rax, rax
+64: jne L115
+65: mov r15d, dword ptr [r9]
+66: cmp ebp, 0xc
+67: mov eax, 0xc
+68: cmovb eax, ebp
+69: test ebp, ebp
+70: mov r12d, 0x9
+71: cmovg r12d, eax
+72: lea rax, [r12 + 4*r12]
+73: mov eax, eax
+74: cmp r15d, dword ptr [r10 + 4*rax + 0x10]
+75: setl r15b
+76: or r11b, r15b
+77: jne L115
+78: mov rdi, rdx
+79: mov qword ptr [rsp + 0x50], r8
+80: mov qword ptr [rsp + 0x48], r9
+81: lea rax, [r10 + 4*rax]
+82: movzx r13d, byte ptr [rcx + 0x40026]
+83: movzx r15d, byte ptr [rcx + 0x40027]
+84: cmp dword ptr [rax], 0x0
+85: je L91
+86: mov r8d, 0x40030
+87: mov r12, rcx
+88: mov rdx, rsi
+89: call extern   ; memcpy
+90: jmp L104
+91: mov byte ptr [rsp + 0x47], r15b
+92: lea r15, [rcx + 0x40000]
+93: mov r8d, 0x20000
+94: mov r12, rcx
+95: mov rdx, rsi
+96: call extern   ; memcpy
+97: movups xmm0, xmmword ptr [rsi + 0x40000]
+98: movups xmm1, xmmword ptr [rsi + 0x40010]
+99: movups xmm2, xmmword ptr [rsi + 0x40020]
+100: movups xmmword ptr [r15], xmm0
+101: movups xmmword ptr [r15 + 0x10], xmm1
+102: movups xmmword ptr [r15 + 0x20], xmm2
+103: movzx r15d, byte ptr [rsp + 0x47]
+104: mov word ptr [r12 + 0x40024], bp
+105: mov rcx, r12
+106: mov rdx, rdi
+107: call extern   ; LZ4HC_setExternalDict
+108: mov rcx, r12
+109: mov rdx, rdi
+110: mov byte ptr [r12 + 0x40026], r13b
+111: mov byte ptr [r12 + 0x40027], r15b
+112: xor edi, edi
+113: mov r9, qword ptr [rsp + 0x48]
+114: mov r8, qword ptr [rsp + 0x50]
+115: mov dword ptr [rsp + 0x38], edi
+116: mov dword ptr [rsp + 0x30], r14d
+117: mov dword ptr [rsp + 0x28], ebp
+118: mov dword ptr [rsp + 0x20], ebx
+119: call extern   ; LZ4HC_compress_generic_internal
+120: nop
+121: add rsp, 0x58
+122: pop rbx
+123: pop rbp
+124: pop rdi
+125: pop rsi
+126: pop r12
+127: pop r13
+128: pop r14
+129: pop r15
+130: ret

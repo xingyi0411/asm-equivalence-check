@@ -1,0 +1,70 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: sub rsp, 0x28
+5: test rcx, rcx
+6: je L63
+7: cmp qword ptr [rcx + 0x30], 0x0
+8: je L63
+9: mov r8, qword ptr [rcx + 0x38]
+10: test r8, r8
+11: je L63
+12: mov rdi, qword ptr [rcx + 0x28]
+13: test rdi, rdi
+14: je L63
+15: cmp qword ptr [rdi], rcx
+16: jne L63
+17: mov eax, 0xffffc0cc
+18: add eax, dword ptr [rdi + 0x8]
+19: cmp eax, 0x1f
+20: ja L63
+21: mov esi, edx
+22: test edx, edx
+23: js L33
+24: mov ebx, esi
+25: shr ebx, 0x4
+26: add ebx, 0x5
+27: mov eax, esi
+28: and eax, 0xf
+29: cmp esi, 0x30
+30: cmovae eax, esi
+31: mov esi, eax
+32: jmp L37
+33: cmp esi, -0xf
+34: jb L63
+35: neg esi
+36: xor ebx, ebx
+37: lea eax, [rsi - 0x8]
+38: cmp eax, 0x8
+39: jae L61
+40: mov rdx, qword ptr [rdi + 0x50]
+41: test rdx, rdx
+42: je L51
+43: cmp dword ptr [rdi + 0x3c], esi
+44: je L51
+45: mov rax, qword ptr [rcx + 0x40]
+46: mov r14, rcx
+47: mov rcx, rax
+48: call r8
+49: mov rcx, r14
+50: mov qword ptr [rdi + 0x50], 0x0
+51: mov dword ptr [rdi + 0x10], ebx
+52: mov dword ptr [rdi + 0x14], ebx
+53: mov dword ptr [rdi + 0x3c], esi
+54: mov dword ptr [rdi + 0x38], esi
+55: add rsp, 0x28
+56: pop rbx
+57: pop rdi
+58: pop rsi
+59: pop r14
+60: jmp extern   ; inflateReset
+61: test esi, esi
+62: je L40
+63: mov eax, 0xfffffffe
+64: add rsp, 0x28
+65: pop rbx
+66: pop rdi
+67: pop rsi
+68: pop r14
+69: ret

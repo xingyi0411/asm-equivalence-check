@@ -1,0 +1,59 @@
+0: test rdx, rdx
+1: je L12
+2: mov eax, dword ptr [rdx]
+3: mov r8d, dword ptr [rdx + 0x8]
+4: mov r9d, dword ptr [rdx + 0x1c]
+5: test eax, eax
+6: je L16
+7: lea edx, [rax - 0x8]
+8: mov r10, -0x2
+9: cmp edx, -0x4
+10: jae L17
+11: jmp L29
+12: xor r9d, r9d
+13: mov eax, 0x4
+14: xor r8d, r8d
+15: jmp L17
+16: mov eax, 0x4
+17: add eax, -0x4
+18: lea rdx, [rip]   ; g_lz4_frame_LZ4F_getBlockSize_blockSizes
+19: mov r10, qword ptr [rdx + 8*rax]
+20: mov rax, r10
+21: or rax, rcx
+22: shr rax, 0x20
+23: jne L27
+24: test r10, r10
+25: jne L37
+26: jmp L41
+27: test r10, r10
+28: je L41
+29: mov rax, rcx
+30: or rax, r10
+31: shr rax, 0x20
+32: je L37
+33: mov rax, rcx
+34: xor edx, edx
+35: div r10
+36: jmp L43
+37: mov eax, ecx
+38: xor edx, edx
+39: div r10d
+40: jmp L43
+41: xor r10d, r10d
+42: xor eax, eax
+43: movsxd rdx, r9d
+44: lea rdx, [4*rdx + 0x4]
+45: lea r9, [r10 - 0x1]
+46: and r9, rcx
+47: cmp r9, 0x1
+48: mov rcx, rax
+49: sbb rcx, 0x0
+50: inc rcx
+51: imul rcx, rdx
+52: imul rax, r10
+53: movsxd rdx, r8d
+54: lea rdx, [r9 + 4*rdx]
+55: add rdx, rax
+56: lea rax, [rcx + rdx]
+57: add rax, 0x17
+58: ret

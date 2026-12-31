@@ -1,0 +1,112 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: movabs rdx, 0x1fffffff8
+4: mov r8d, dword ptr [rcx + 0x74]
+5: mov r10, r8
+6: add r10, r8
+7: add r10, qword ptr [rcx + 0x68]
+8: mov eax, dword ptr [rcx + 0x44]
+9: lea r11d, [r8 - 0x1]
+10: movd xmm0, eax
+11: cmp r11d, 0x7
+12: jae L15
+13: mov r9, r10
+14: jmp L47
+15: inc r11
+16: mov rsi, r11
+17: and rsi, rdx
+18: mov r9, r10
+19: sub r9, rsi
+20: sub r9, rsi
+21: sub r8d, esi
+22: pshufd xmm2, xmm0, 0x0
+23: mov rdi, r11
+24: and rdi, -0x8
+25: neg rdi
+26: xor ebx, ebx
+27: movdqa xmm3, xmmword ptr [rip]   ; __xmm@80000000800000008000000080000000
+28: pxor xmm3, xmm2
+29: movdqa xmm1, xmmword ptr [rip]   ; __xmm@8000ffff8000ffff8000ffff8000ffff
+30: pcmpgtd xmm1, xmm3
+31: pcmpeqd xmm3, xmm3
+32: pxor xmm3, xmm1
+33: pand xmm1, xmm2
+34: por xmm1, xmm3
+35: pslld xmm1, 0x10
+36: psrad xmm1, 0x10
+37: packssdw xmm1, xmm1
+38: nop dword ptr [rax]
+39: movdqu xmm2, xmmword ptr [r10 + 2*rbx - 0x10]
+40: psubusw xmm2, xmm1
+41: movdqu xmmword ptr [r10 + 2*rbx - 0x10], xmm2
+42: add rbx, -0x8
+43: cmp rdi, rbx
+44: jne L39
+45: cmp r11, rsi
+46: je L57
+47: add r9, -0x2
+48: xor r10d, r10d
+49: nop word ptr [rax + rax]
+50: movzx r11d, word ptr [r9]
+51: sub r11d, eax
+52: cmovb r11d, r10d
+53: mov word ptr [r9], r11w
+54: add r9, -0x2
+55: dec r8d
+56: jne L50
+57: lea r10, [rax + rax]
+58: add r10, qword ptr [rcx + 0x60]
+59: lea r11d, [rax - 0x1]
+60: cmp r11d, 0x7
+61: jae L65
+62: mov r8, r10
+63: mov r9d, eax
+64: jmp L97
+65: inc r11
+66: and rdx, r11
+67: mov r8, r10
+68: sub r8, rdx
+69: sub r8, rdx
+70: mov r9d, eax
+71: sub r9d, edx
+72: pshufd xmm1, xmm0, 0x0
+73: mov rsi, r11
+74: and rsi, -0x8
+75: neg rsi
+76: xor edi, edi
+77: movdqa xmm2, xmmword ptr [rip]   ; __xmm@80000000800000008000000080000000
+78: pxor xmm2, xmm1
+79: movdqa xmm0, xmmword ptr [rip]   ; __xmm@8000ffff8000ffff8000ffff8000ffff
+80: pcmpgtd xmm0, xmm2
+81: pcmpeqd xmm2, xmm2
+82: pxor xmm2, xmm0
+83: pand xmm0, xmm1
+84: por xmm0, xmm2
+85: pslld xmm0, 0x10
+86: psrad xmm0, 0x10
+87: packssdw xmm0, xmm0
+88: nop
+89: movdqu xmm1, xmmword ptr [r10 + 2*rdi - 0x10]
+90: psubusw xmm1, xmm0
+91: movdqu xmmword ptr [r10 + 2*rdi - 0x10], xmm1
+92: add rdi, -0x8
+93: cmp rsi, rdi
+94: jne L89
+95: cmp r11, rdx
+96: je L107
+97: add r8, -0x2
+98: xor edx, edx
+99: nop word ptr cs:[rax + rax]
+100: movzx r10d, word ptr [r8]
+101: sub r10d, eax
+102: cmovb r10d, edx
+103: mov word ptr [r8], r10w
+104: add r8, -0x2
+105: dec r9d
+106: jne L100
+107: mov dword ptr [rcx + 0x171c], 0x1
+108: pop rbx
+109: pop rdi
+110: pop rsi
+111: ret

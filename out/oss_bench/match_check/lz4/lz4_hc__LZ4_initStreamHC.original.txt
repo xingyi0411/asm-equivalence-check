@@ -1,0 +1,32 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: mov rsi, rcx
+4: test rcx, rcx
+5: sete al
+6: cmp rdx, 0x40038
+7: setb cl
+8: or cl, al
+9: test sil, 0x7
+10: setne al
+11: or al, cl
+12: jne L26
+13: mov rdi, rdx
+14: mov r8d, 0x20000
+15: mov rcx, rsi
+16: xor edx, edx
+17: call extern   ; memset
+18: xorps xmm0, xmm0
+19: movups xmmword ptr [rsi + 0x40020], xmm0
+20: movups xmmword ptr [rsi + 0x40000], xmm0
+21: movups xmmword ptr [rsi + 0x40010], xmm0
+22: cmp rdi, 0x50068
+23: setae byte ptr [rsi + 0x40027]
+24: mov word ptr [rsi + 0x40024], 0x9
+25: jmp L27
+26: xor esi, esi
+27: mov rax, rsi
+28: add rsp, 0x28
+29: pop rdi
+30: pop rsi
+31: ret

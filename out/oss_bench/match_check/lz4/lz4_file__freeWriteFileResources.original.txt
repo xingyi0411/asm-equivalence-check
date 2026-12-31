@@ -1,0 +1,33 @@
+0: push rsi
+1: sub rsp, 0x20
+2: test rcx, rcx
+3: je L16
+4: mov rsi, rcx
+5: mov rcx, qword ptr [rcx]
+6: call extern   ; LZ4F_freeCompressionContext
+7: mov rdx, qword ptr [rsi + 0x10]
+8: mov rax, qword ptr [rsi + 0x40]
+9: test rdx, rdx
+10: je L22
+11: test rax, rax
+12: je L19
+13: mov rcx, qword ptr [rsi + 0x48]
+14: call rax
+15: jmp L21
+16: add rsp, 0x20
+17: pop rsi
+18: ret
+19: mov rcx, rdx
+20: call extern   ; free
+21: mov rax, qword ptr [rsi + 0x40]
+22: test rax, rax
+23: je L29
+24: mov rcx, qword ptr [rsi + 0x48]
+25: mov rdx, rsi
+26: add rsp, 0x20
+27: pop rsi
+28: jmp rax
+29: mov rcx, rsi
+30: add rsp, 0x20
+31: pop rsi
+32: jmp extern   ; free

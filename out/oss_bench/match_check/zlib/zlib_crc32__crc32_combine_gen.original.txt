@@ -1,0 +1,49 @@
+0: push rsi
+1: push rdi
+2: test ecx, ecx
+3: js L43
+4: je L45
+5: mov ecx, ecx
+6: mov edx, 0x3
+7: mov r9d, 0x80000000
+8: lea r8, [rip]   ; x2n_table
+9: jmp L19
+10: nop
+11: mov eax, r9d
+12: mov r10, rcx
+13: shr r10
+14: inc edx
+15: mov r9d, eax
+16: cmp rcx, 0x1
+17: mov rcx, r10
+18: jbe L46
+19: test cl, 0x1
+20: je L11
+21: mov eax, edx
+22: and eax, 0x1f
+23: mov r10d, dword ptr [r8 + 4*rax]
+24: xor eax, eax
+25: mov r11d, 0x80000000
+26: jmp L36
+27: nop
+28: shr r11d
+29: mov esi, r9d
+30: shr esi
+31: mov edi, esi
+32: xor edi, 0xedb88320
+33: test r9b, 0x1
+34: cmove edi, esi
+35: mov r9d, edi
+36: test r11d, r10d
+37: je L28
+38: xor eax, r9d
+39: lea esi, [r11 - 0x1]
+40: test esi, r10d
+41: jne L28
+42: jmp L12
+43: xor eax, eax
+44: jmp L46
+45: mov eax, 0x80000000
+46: pop rdi
+47: pop rsi
+48: ret

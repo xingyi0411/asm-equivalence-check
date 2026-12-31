@@ -1,0 +1,28 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x38
+3: mov rsi, rdx
+4: mov rdi, rcx
+5: mov qword ptr [rsp + 0x30], 0x0
+6: mov word ptr [rsp + 0x28], 0x2
+7: movzx ecx, word ptr [rdx + 0x4]
+8: call qword ptr [rip]   ; __imp_htons
+9: mov word ptr [rsp + 0x2a], ax
+10: mov eax, dword ptr [rsi]
+11: mov dword ptr [rsp + 0x2c], eax
+12: lea rdx, [rsp + 0x28]
+13: mov rcx, rdi
+14: mov r8d, 0x10
+15: call qword ptr [rip]   ; __imp_connect
+16: cmp eax, -0x1
+17: jne L23
+18: call qword ptr [rip]   ; __imp_WSAGetLastError
+19: mov ecx, eax
+20: mov eax, 0xffffffff
+21: cmp ecx, 0x2733
+22: jne L24
+23: xor eax, eax
+24: add rsp, 0x38
+25: pop rdi
+26: pop rsi
+27: ret

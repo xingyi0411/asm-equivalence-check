@@ -1,0 +1,108 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: test rdx, rdx
+5: je L102
+6: mov rsi, r8
+7: mov rdi, rcx
+8: mov eax, dword ptr [rcx]
+9: add eax, esi
+10: mov dword ptr [rcx], eax
+11: cmp r8, 0x10
+12: setae cl
+13: cmp eax, 0x10
+14: setae al
+15: or al, cl
+16: movzx eax, al
+17: or dword ptr [rdi + 0x4], eax
+18: mov eax, dword ptr [rdi + 0x28]
+19: mov r8d, 0x10
+20: sub r8, rax
+21: cmp rsi, r8
+22: jae L29
+23: lea rcx, [rdi + rax]
+24: add rcx, 0x18
+25: mov r8, rsi
+26: call extern   ; memcpy
+27: add dword ptr [rdi + 0x28], esi
+28: jmp L102
+29: add rsi, rdx
+30: test rax, rax
+31: je L61
+32: lea rcx, [rdi + rax]
+33: add rcx, 0x18
+34: mov rbx, rdx
+35: call extern   ; memcpy
+36: mov rdx, rbx
+37: mov eax, dword ptr [rdi + 0x28]
+38: sub rdx, rax
+39: imul eax, dword ptr [rdi + 0x18], 0x85ebca77
+40: add eax, dword ptr [rdi + 0x8]
+41: rol eax, 0xd
+42: add rdx, 0x10
+43: imul eax, eax, 0x9e3779b1
+44: imul ecx, dword ptr [rdi + 0x1c], 0x85ebca77
+45: add ecx, dword ptr [rdi + 0xc]
+46: rol ecx, 0xd
+47: imul ecx, ecx, 0x9e3779b1
+48: imul r8d, dword ptr [rdi + 0x20], 0x85ebca77
+49: add r8d, dword ptr [rdi + 0x10]
+50: rol r8d, 0xd
+51: imul r8d, r8d, 0x9e3779b1
+52: imul r9d, dword ptr [rdi + 0x24], 0x85ebca77
+53: add r9d, dword ptr [rdi + 0x14]
+54: rol r9d, 0xd
+55: imul r9d, r9d, 0x9e3779b1
+56: mov dword ptr [rdi + 0x8], eax
+57: mov dword ptr [rdi + 0xc], ecx
+58: mov dword ptr [rdi + 0x10], r8d
+59: mov dword ptr [rdi + 0x14], r9d
+60: mov dword ptr [rdi + 0x28], 0x0
+61: mov rax, rsi
+62: sub rax, rdx
+63: cmp rax, 0x10
+64: jb L95
+65: add rax, rdx
+66: add rax, -0xf
+67: mov ecx, dword ptr [rdi + 0x8]
+68: mov r10d, dword ptr [rdi + 0xc]
+69: mov r9d, dword ptr [rdi + 0x10]
+70: mov r8d, dword ptr [rdi + 0x14]
+71: nop word ptr cs:[rax + rax]
+72: imul r11d, dword ptr [rdx], 0x85ebca77
+73: add r11d, ecx
+74: rol r11d, 0xd
+75: imul ecx, r11d, 0x9e3779b1
+76: imul r11d, dword ptr [rdx + 0x4], 0x85ebca77
+77: add r11d, r10d
+78: rol r11d, 0xd
+79: imul ebx, dword ptr [rdx + 0x8], 0x85ebca77
+80: imul r10d, r11d, 0x9e3779b1
+81: add ebx, r9d
+82: rol ebx, 0xd
+83: imul r9d, ebx, 0x9e3779b1
+84: imul r11d, dword ptr [rdx + 0xc], 0x85ebca77
+85: add r11d, r8d
+86: rol r11d, 0xd
+87: imul r8d, r11d, 0x9e3779b1
+88: add rdx, 0x10
+89: cmp rdx, rax
+90: jb L72
+91: mov dword ptr [rdi + 0x8], ecx
+92: mov dword ptr [rdi + 0xc], r10d
+93: mov dword ptr [rdi + 0x10], r9d
+94: mov dword ptr [rdi + 0x14], r8d
+95: cmp rdx, rsi
+96: jae L102
+97: lea rcx, [rdi + 0x18]
+98: sub rsi, rdx
+99: mov r8, rsi
+100: call extern   ; memcpy
+101: mov dword ptr [rdi + 0x28], esi
+102: xor eax, eax
+103: add rsp, 0x20
+104: pop rbx
+105: pop rdi
+106: pop rsi
+107: ret

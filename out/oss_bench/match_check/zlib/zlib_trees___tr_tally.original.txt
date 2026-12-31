@@ -1,0 +1,41 @@
+0: push rsi
+1: mov rax, qword ptr [rcx + 0x16e8]
+2: mov r9d, dword ptr [rcx + 0x16f4]
+3: lea r10d, [r9 + 0x1]
+4: mov dword ptr [rcx + 0x16f4], r10d
+5: mov byte ptr [rax + r9], dl
+6: mov rax, qword ptr [rcx + 0x16e8]
+7: mov esi, dword ptr [rcx + 0x16f4]
+8: lea r9d, [rsi + 0x1]
+9: mov dword ptr [rcx + 0x16f4], r9d
+10: mov byte ptr [rax + rsi], dh
+11: mov rax, qword ptr [rcx + 0x16e8]
+12: mov r9d, dword ptr [rcx + 0x16f4]
+13: lea r10d, [r9 + 0x1]
+14: mov dword ptr [rcx + 0x16f4], r10d
+15: mov byte ptr [rax + r9], r8b
+16: test edx, edx
+17: je L33
+18: inc dword ptr [rcx + 0x1704]
+19: mov eax, r8d
+20: lea r8, [rip]   ; _length_code
+21: movzx eax, byte ptr [rax + r8]
+22: inc word ptr [rcx + 4*rax + 0x4c0]
+23: lea eax, [rdx - 0x1]
+24: mov r8d, eax
+25: shr r8d, 0x7
+26: add r8d, 0x100
+27: cmp edx, 0x101
+28: cmovb r8d, eax
+29: lea rax, [rip]   ; _dist_code
+30: movzx eax, byte ptr [r8 + rax]
+31: inc word ptr [rcx + 4*rax + 0x9b0]
+32: jmp L35
+33: mov eax, r8d
+34: inc word ptr [rcx + 4*rax + 0xbc]
+35: mov edx, dword ptr [rcx + 0x16f4]
+36: xor eax, eax
+37: cmp edx, dword ptr [rcx + 0x16f8]
+38: sete al
+39: pop rsi
+40: ret

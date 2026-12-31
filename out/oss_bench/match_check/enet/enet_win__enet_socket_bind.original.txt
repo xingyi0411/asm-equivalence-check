@@ -1,0 +1,31 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x38
+3: mov qword ptr [rsp + 0x30], 0x0
+4: mov word ptr [rsp + 0x28], 0x2
+5: test rdx, rdx
+6: je L15
+7: movzx eax, word ptr [rdx + 0x4]
+8: mov rsi, rcx
+9: mov ecx, eax
+10: mov rdi, rdx
+11: call qword ptr [rip]   ; __imp_htons
+12: mov rcx, rsi
+13: mov edx, dword ptr [rdi]
+14: jmp L17
+15: xor eax, eax
+16: xor edx, edx
+17: mov word ptr [rsp + 0x2a], ax
+18: mov dword ptr [rsp + 0x2c], edx
+19: lea rdx, [rsp + 0x28]
+20: mov r8d, 0x10
+21: call qword ptr [rip]   ; __imp_bind
+22: xor ecx, ecx
+23: cmp eax, -0x1
+24: sete cl
+25: neg ecx
+26: mov eax, ecx
+27: add rsp, 0x38
+28: pop rdi
+29: pop rsi
+30: ret

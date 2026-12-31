@@ -1,0 +1,36 @@
+0: push rsi
+1: sub rsp, 0x20
+2: test rcx, rcx
+3: je L32
+4: cmp dword ptr [rcx + 0x18], 0x1c4f
+5: jne L28
+6: cmp dword ptr [rcx + 0x48], 0x0
+7: jne L28
+8: cmp dword ptr [rcx], 0x0
+9: jne L28
+10: mov rsi, rcx
+11: call extern   ; gz_look
+12: mov rcx, rsi
+13: mov rax, qword ptr [rsi + 0x70]
+14: mov edx, dword ptr [rsi]
+15: cmp rax, rdx
+16: mov r8, rdx
+17: cmovl r8, rax
+18: sub edx, r8d
+19: mov dword ptr [rsi], edx
+20: mov edx, r8d
+21: movdqu xmm0, xmmword ptr [rsi + 0x8]
+22: movq xmm1, rdx
+23: pshufd xmm1, xmm1, 0x44
+24: paddq xmm1, xmm0
+25: movdqu xmmword ptr [rsi + 0x8], xmm1
+26: sub rax, rdx
+27: mov qword ptr [rsi + 0x70], rax
+28: xor eax, eax
+29: cmp dword ptr [rcx + 0x40], 0x1
+30: sete al
+31: jmp L33
+32: xor eax, eax
+33: add rsp, 0x20
+34: pop rsi
+35: ret

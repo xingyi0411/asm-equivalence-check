@@ -1,0 +1,43 @@
+0: test r8d, r8d
+1: js L41
+2: mov eax, r8d
+3: mov r9d, 0x80078071
+4: imul rax, r9
+5: shr rax, 0x2f
+6: imul eax, eax, 0xfff1
+7: sub r8d, eax
+8: movzx r10d, cx
+9: mov eax, r8d
+10: imul eax, r10d
+11: imul r9, rax
+12: shr r9, 0x2f
+13: imul r9d, r9d, 0xfff1
+14: sub eax, r9d
+15: movzx r9d, dx
+16: lea r11d, [r10 + r9]
+17: add r11d, 0xfff0
+18: shr ecx, 0x10
+19: shr edx, 0x10
+20: add edx, ecx
+21: sub edx, r8d
+22: lea ecx, [rdx + rax]
+23: add ecx, 0xfff1
+24: cmp r11d, 0xfff1
+25: lea r8d, [r10 + r9 - 0x1]
+26: mov r9d, 0xfff0
+27: cmovae r9d, r8d
+28: lea r8d, [r9 - 0xfff1]
+29: cmp r9d, 0xfff1
+30: cmovb r8d, r9d
+31: cmp ecx, 0x1ffe2
+32: lea edx, [rdx + rax - 0xfff1]
+33: cmovb edx, ecx
+34: mov ecx, edx
+35: shl ecx, 0x10
+36: lea eax, [rcx + 0xf0000]
+37: cmp edx, 0xfff1
+38: cmovb eax, ecx
+39: or eax, r8d
+40: ret
+41: mov eax, 0xffffffff
+42: ret

@@ -1,0 +1,54 @@
+0: push rsi
+1: push rdi
+2: push rbx
+3: sub rsp, 0x20
+4: mov rdi, rcx
+5: test rdx, rdx
+6: je L45
+7: lea rbx, [r9 + 0x100f]
+8: and rbx, -0x1000
+9: cmp rbx, r9
+10: jb L52
+11: mov rsi, rdx
+12: cmp qword ptr [rdx - 0x10], rbx
+13: jae L39
+14: add rsi, -0x10
+15: lea rax, [rdi + 0x10]
+16: nop dword ptr [rax + rax]
+17: mov rcx, rax
+18: mov rax, qword ptr [rax + 0x8]
+19: test rax, rax
+20: je L26
+21: cmp rax, rsi
+22: jne L17
+23: mov rdx, qword ptr [rax + 0x8]
+24: mov qword ptr [rcx + 0x8], rdx
+25: mov qword ptr [rax + 0x8], 0x0
+26: mov rcx, rsi
+27: mov rdx, rbx
+28: call extern   ; realloc
+29: test rax, rax
+30: je L33
+31: mov qword ptr [rax], rbx
+32: mov rsi, rax
+33: mov rcx, qword ptr [rdi + 0x18]
+34: mov qword ptr [rsi + 0x8], rcx
+35: mov qword ptr [rdi + 0x18], rsi
+36: lea rsi, [rax + 0x10]
+37: test rax, rax
+38: cmove rsi, rax
+39: mov rax, rsi
+40: add rsp, 0x20
+41: pop rbx
+42: pop rdi
+43: pop rsi
+44: ret
+45: mov rcx, rdi
+46: mov rdx, r9
+47: add rsp, 0x20
+48: pop rbx
+49: pop rdi
+50: pop rsi
+51: jmp extern   ; dyn_malloc
+52: xor esi, esi
+53: jmp L39

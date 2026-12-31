@@ -1,0 +1,47 @@
+0: sub rsp, 0xf8
+1: mov r9, rdx
+2: mov dword ptr [rsp + 0x60], r8d
+3: add edx, -0xb
+4: mov eax, 0xffffffff
+5: cmp edx, -0xa
+6: jb L40
+7: mov edx, 0xffff
+8: dec r9d
+9: lea r10, [rip]   ; .table 13,24,26,19,30,32,28,40,34,21
+10: movsxd r9, dword ptr [r10 + 4*r9]
+11: add r9, r10
+12: jmp r9
+13: lea rax, [rsp + 0x64]
+14: mov dword ptr [rsp + 0x64], r8d
+15: mov edx, 0x8004667e
+16: mov r8, rax
+17: call qword ptr [rip]   ; __imp_ioctlsocket
+18: jmp L40
+19: mov r8d, 0x1001
+20: jmp L36
+21: mov r8d, 0x4
+22: xor edx, edx
+23: jmp L36
+24: mov r8d, 0x20
+25: jmp L36
+26: mov r8d, 0x1002
+27: jmp L36
+28: mov r8d, 0x1005
+29: jmp L36
+30: mov r8d, 0x4
+31: jmp L36
+32: mov r8d, 0x1006
+33: jmp L36
+34: mov r8d, 0x1
+35: mov edx, 0x6
+36: lea r9, [rsp + 0x60]
+37: mov dword ptr [rsp + 0x50], 0x4
+38: mov dword ptr [rsp + 0x20], 0x4
+39: call qword ptr [rip]   ; __imp_setsockopt
+40: xor ecx, ecx
+41: cmp eax, -0x1
+42: sete cl
+43: neg ecx
+44: mov eax, ecx
+45: add rsp, 0xf8
+46: ret

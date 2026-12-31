@@ -1,0 +1,58 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x68
+3: mov rax, r9
+4: mov rsi, rdx
+5: mov dword ptr [rsp + 0x54], 0x10
+6: mov dword ptr [rsp + 0x50], 0x0
+7: test rdx, rdx
+8: lea rdx, [rsp + 0x54]
+9: cmove rdx, rsi
+10: mov dword ptr [rsp + 0x4c], 0x0
+11: lea r9, [rsp + 0x58]
+12: cmove r9, rsi
+13: xorps xmm0, xmm0
+14: movups xmmword ptr [rsp + 0x38], xmm0
+15: mov qword ptr [rsp + 0x30], rdx
+16: mov qword ptr [rsp + 0x28], r9
+17: lea rdx, [rsp + 0x50]
+18: mov qword ptr [rsp + 0x20], rdx
+19: lea r9, [rsp + 0x4c]
+20: mov rdx, r8
+21: mov r8d, eax
+22: call qword ptr [rip]   ; __imp_WSARecvFrom
+23: cmp eax, -0x1
+24: je L37
+25: mov edi, 0xfffffffe
+26: test byte ptr [rsp + 0x51], -0x80
+27: jne L53
+28: test rsi, rsi
+29: je L35
+30: mov eax, dword ptr [rsp + 0x5c]
+31: mov dword ptr [rsi], eax
+32: movzx ecx, word ptr [rsp + 0x5a]
+33: call qword ptr [rip]   ; __imp_ntohs
+34: mov word ptr [rsi + 0x4], ax
+35: mov edi, dword ptr [rsp + 0x4c]
+36: jmp L53
+37: xor edi, edi
+38: call qword ptr [rip]   ; __imp_WSAGetLastError
+39: cmp eax, 0x2737
+40: jg L46
+41: cmp eax, 0x2714
+42: je L50
+43: cmp eax, 0x2733
+44: je L53
+45: jmp L52
+46: cmp eax, 0x2746
+47: je L53
+48: cmp eax, 0x2738
+49: jne L52
+50: mov edi, 0xfffffffe
+51: jmp L53
+52: mov edi, 0xffffffff
+53: mov eax, edi
+54: add rsp, 0x68
+55: pop rdi
+56: pop rsi
+57: ret

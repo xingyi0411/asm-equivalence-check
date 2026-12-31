@@ -1,0 +1,9 @@
+0: sub rsp, 0x38
+1: mov qword ptr [rsp + 0x30], r9
+2: xorps xmm0, xmm0
+3: movups xmmword ptr [rsp + 0x20], xmm0
+4: xor r9d, r9d
+5: call extern   ; LZ4F_compressBegin_internal
+6: nop
+7: add rsp, 0x38
+8: ret

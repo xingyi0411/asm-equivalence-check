@@ -1,0 +1,98 @@
+0: push r14
+1: push rsi
+2: push rdi
+3: push rbx
+4: mov r10, qword ptr [rsp + 0x50]
+5: mov r11, qword ptr [rsp + 0x48]
+6: test rcx, rcx
+7: setne bl
+8: cmp r8, rdx
+9: setbe al
+10: and al, bl
+11: je L64
+12: lea rsi, [rcx + r8]
+13: cmp r8, 0x3
+14: jb L24
+15: movzx edx, word ptr [rcx]
+16: movzx r8d, byte ptr [rcx + 0x2]
+17: shl r8d, 0x10
+18: or r8d, edx
+19: xor edx, edx
+20: cmp r8d, 0xbfbbef
+21: sete dl
+22: lea rdx, [rdx + 2*rdx]
+23: add rcx, rdx
+24: cmp rcx, rsi
+25: jae L74
+26: xor r8d, r8d
+27: xor ebx, ebx
+28: xor edx, edx
+29: xor edi, edi
+30: nop word ptr cs:[rax + rax]
+31: movzx r14d, byte ptr [rcx]
+32: test r14b, r14b
+33: js L45
+34: inc rdx
+35: xor ebx, ebx
+36: cmp r14b, 0xa
+37: sete bl
+38: cmove rdi, rdx
+39: add r8, rbx
+40: xor ebx, ebx
+41: inc rcx
+42: cmp rcx, rsi
+43: jb L31
+44: jmp L80
+45: cmp r14b, -0x41
+46: ja L51
+47: test rbx, rbx
+48: je L62
+49: dec rbx
+50: jmp L41
+51: inc rdx
+52: lea ebx, [r14 + 0xb]
+53: cmp bl, -0x33
+54: jb L40
+55: mov ebx, 0x1
+56: cmp r14b, -0x20
+57: jb L41
+58: cmp r14b, -0x10
+59: mov ebx, 0x3
+60: sbb rbx, 0x0
+61: jmp L41
+62: inc rdx
+63: jmp L40
+64: test r9, r9
+65: je L67
+66: mov qword ptr [r9], 0x0
+67: test r11, r11
+68: je L70
+69: mov qword ptr [r11], 0x0
+70: test r10, r10
+71: je L93
+72: xor edx, edx
+73: jmp L92
+74: mov r8d, 0x1
+75: xor edi, edi
+76: xor edx, edx
+77: test r9, r9
+78: jne L83
+79: jmp L84
+80: inc r8
+81: test r9, r9
+82: je L84
+83: mov qword ptr [r9], r8
+84: test r11, r11
+85: je L90
+86: mov rcx, rdx
+87: sub rcx, rdi
+88: inc rcx
+89: mov qword ptr [r11], rcx
+90: test r10, r10
+91: je L93
+92: mov qword ptr [r10], rdx
+93: pop rbx
+94: pop rdi
+95: pop rsi
+96: pop r14
+97: ret

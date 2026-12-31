@@ -1,0 +1,21 @@
+0: sub rsp, 0x1b8
+1: lea rdx, [rsp + 0x20]
+2: mov cx, 0x101
+3: call qword ptr [rip]   ; __imp_WSAStartup
+4: mov ecx, eax
+5: mov eax, 0xffffffff
+6: test ecx, ecx
+7: je L10
+8: add rsp, 0x1b8
+9: ret
+10: cmp word ptr [rsp + 0x20], 0x101
+11: jne L17
+12: mov ecx, 0x1
+13: call qword ptr [rip]   ; __imp_timeBeginPeriod
+14: xor eax, eax
+15: add rsp, 0x1b8
+16: ret
+17: call qword ptr [rip]   ; __imp_WSACleanup
+18: mov eax, 0xffffffff
+19: add rsp, 0x1b8
+20: ret

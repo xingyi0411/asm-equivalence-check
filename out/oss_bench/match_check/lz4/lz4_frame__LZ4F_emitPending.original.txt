@@ -1,0 +1,165 @@
+0: push r15
+1: push r14
+2: push r13
+3: push r12
+4: push rsi
+5: push rdi
+6: push rbp
+7: push rbx
+8: sub rsp, 0x28
+9: mov rdi, r9
+10: mov rbx, r8
+11: mov r14, rdx
+12: mov rsi, rcx
+13: mov rax, qword ptr [rcx + 0xf0]
+14: mov r15, r8
+15: sub r15, r9
+16: cmp rax, r15
+17: cmovb r15, rax
+18: test r15, r15
+19: je L26
+20: lea rcx, [r14 + rdi]
+21: mov rdx, qword ptr [rsi + 0xe8]
+22: mov r8, r15
+23: call extern   ; memcpy
+24: add qword ptr [rsi + 0xe8], r15
+25: mov rax, qword ptr [rsi + 0xf0]
+26: add rdi, r15
+27: cmp dword ptr [rsi + 0xe0], 0x0
+28: setne cl
+29: sub rax, r15
+30: mov qword ptr [rsi + 0xf0], rax
+31: sete al
+32: and al, cl
+33: cmp al, 0x1
+34: jne L154
+35: mov r13, qword ptr [rsi + 0xd8]
+36: cmp dword ptr [r13 + 0x90], 0x0
+37: mov r12, rdi
+38: je L91
+39: mov edx, dword ptr [r13 + 0x84]
+40: mov r12, rdi
+41: jmp L50
+42: nop
+43: inc eax
+44: xor edx, edx
+45: div dword ptr [r13 + 0x50]
+46: mov dword ptr [r13 + 0x84], edx
+47: dec dword ptr [r13 + 0x90]
+48: mov qword ptr [r13 + 0x88], 0x0
+49: je L91
+50: mov rax, qword ptr [r13 + 0x48]
+51: mov ecx, edx
+52: lea rdx, [rcx + 8*rcx]
+53: mov rcx, qword ptr [rax + 8*rdx + 0x38]
+54: cmp rcx, -0x19
+55: ja L95
+56: lea rbp, [rax + 8*rdx]
+57: mov rdx, qword ptr [r13 + 0x88]
+58: sub rcx, rdx
+59: mov r15, rbx
+60: sub r15, r12
+61: cmp rcx, r15
+62: cmovb r15, rcx
+63: test r15, r15
+64: je L70
+65: lea rcx, [r14 + r12]
+66: add rdx, qword ptr [rbp + 0x28]
+67: mov r8, r15
+68: call extern   ; memcpy
+69: mov rdx, qword ptr [r13 + 0x88]
+70: add r12, r15
+71: add rdx, r15
+72: mov qword ptr [r13 + 0x88], rdx
+73: cmp rdx, qword ptr [rbp + 0x38]
+74: jb L91
+75: mov rdx, qword ptr [r13 + 0x48]
+76: mov eax, dword ptr [r13 + 0x84]
+77: lea r8, [rax + 8*rax]
+78: mov rcx, qword ptr [rdx + 8*r8 + 0x20]
+79: test rcx, rcx
+80: je L43
+81: lea rax, [rdx + 8*r8]
+82: add rax, 0x20
+83: mov rdx, qword ptr [r13 + 0x70]
+84: mov r8d, dword ptr [r13 + 0x7c]
+85: lea r9d, [r8 + 0x1]
+86: mov dword ptr [r13 + 0x7c], r9d
+87: mov qword ptr [rdx + 8*r8], rcx
+88: mov qword ptr [rax], 0x0
+89: mov eax, dword ptr [r13 + 0x84]
+90: jmp L43
+91: sub r12, rdi
+92: mov rcx, r12
+93: cmp r12, -0x18
+94: jb L153
+95: cmp dword ptr [rsi + 0xe0], 0x0
+96: je L151
+97: mov r8, qword ptr [rsi + 0xd8]
+98: mov r9d, dword ptr [r8 + 0x90]
+99: test r9d, r9d
+100: je L130
+101: mov edx, dword ptr [r8 + 0x84]
+102: jmp L113
+103: nop word ptr cs:[rax + rax]
+104: inc edx
+105: mov eax, edx
+106: xor edx, edx
+107: div dword ptr [r8 + 0x50]
+108: mov dword ptr [r8 + 0x84], edx
+109: dec r9d
+110: mov dword ptr [r8 + 0x90], r9d
+111: mov qword ptr [r8 + 0x88], 0x0
+112: je L130
+113: mov r10, qword ptr [r8 + 0x48]
+114: mov eax, edx
+115: lea r11, [rax + 8*rax]
+116: mov rax, qword ptr [r10 + 8*r11 + 0x20]
+117: test rax, rax
+118: je L104
+119: lea rdx, [r10 + 8*r11]
+120: add rdx, 0x20
+121: mov r9, qword ptr [r8 + 0x70]
+122: mov r10d, dword ptr [r8 + 0x7c]
+123: lea r11d, [r10 + 0x1]
+124: mov dword ptr [r8 + 0x7c], r11d
+125: mov qword ptr [r9 + 8*r10], rax
+126: mov qword ptr [rdx], 0x0
+127: mov edx, dword ptr [r8 + 0x84]
+128: mov r9d, dword ptr [r8 + 0x90]
+129: jmp L104
+130: cmp dword ptr [r8 + 0x94], 0x0
+131: je L148
+132: mov r9, qword ptr [r8 + 0x48]
+133: mov eax, dword ptr [r8 + 0x84]
+134: xor edx, edx
+135: div dword ptr [r8 + 0x50]
+136: lea rdx, [rdx + 8*rdx]
+137: mov rax, qword ptr [r9 + 8*rdx + 0x20]
+138: test rax, rax
+139: je L148
+140: lea rdx, [r9 + 8*rdx]
+141: add rdx, 0x20
+142: mov r9, qword ptr [r8 + 0x70]
+143: mov r10d, dword ptr [r8 + 0x7c]
+144: lea r11d, [r10 + 0x1]
+145: mov dword ptr [r8 + 0x7c], r11d
+146: mov qword ptr [r9 + 8*r10], rax
+147: mov qword ptr [rdx], 0x0
+148: mov dword ptr [r8 + 0x94], 0x0
+149: mov qword ptr [r8 + 0x88], 0x0
+150: mov qword ptr [r8 + 0xa8], 0x0
+151: mov dword ptr [rsi + 0x5c], 0x0
+152: xor edi, edi
+153: add rdi, rcx
+154: mov rax, rdi
+155: add rsp, 0x28
+156: pop rbx
+157: pop rbp
+158: pop rdi
+159: pop rsi
+160: pop r12
+161: pop r13
+162: pop r14
+163: pop r15
+164: ret

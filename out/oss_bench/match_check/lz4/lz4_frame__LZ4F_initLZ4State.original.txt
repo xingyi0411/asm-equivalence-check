@@ -1,0 +1,20 @@
+0: push rsi
+1: push rdi
+2: sub rsp, 0x28
+3: cmp edx, 0x1
+4: jne L10
+5: mov edx, 0x4020
+6: add rsp, 0x28
+7: pop rdi
+8: pop rsi
+9: jmp extern   ; LZ4_initStream
+10: mov esi, r8d
+11: mov edx, 0x50068
+12: mov rdi, rcx
+13: call extern   ; LZ4_initStreamHC
+14: mov rcx, rdi
+15: mov edx, esi
+16: add rsp, 0x28
+17: pop rdi
+18: pop rsi
+19: jmp extern   ; LZ4_setCompressionLevel

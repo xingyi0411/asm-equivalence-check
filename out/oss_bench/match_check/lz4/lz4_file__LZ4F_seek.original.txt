@@ -1,0 +1,126 @@
+0: push r15
+1: push r14
+2: push rsi
+3: push rdi
+4: push rbx
+5: sub rsp, 0x20
+6: test rcx, rcx
+7: je L18
+8: mov rsi, rdx
+9: mov rdi, rcx
+10: mov ecx, 0x4
+11: cmp r8d, 0x1
+12: je L26
+13: test r8d, r8d
+14: jne L19
+15: test rsi, rsi
+16: jns L33
+17: jmp L19
+18: mov ecx, 0x15
+19: add rsp, 0x20
+20: pop rbx
+21: pop rdi
+22: pop rsi
+23: pop r14
+24: pop r15
+25: jmp extern   ; LZ4F_encodeError
+26: test rsi, rsi
+27: js L31
+28: add rsi, qword ptr [rdi + 0x38]
+29: jb L19
+30: jmp L33
+31: add rsi, qword ptr [rdi + 0x38]
+32: jae L19
+33: mov rdx, qword ptr [rdi + 0x68]
+34: test rdx, rdx
+35: je L61
+36: mov rax, qword ptr [rdi + 0x60]
+37: xor ecx, ecx
+38: jmp L44
+39: nop word ptr cs:[rax + rax]
+40: add rcx, r8
+41: inc rcx
+42: cmp rcx, rdx
+43: jae L55
+44: mov r8, rdx
+45: sub r8, rcx
+46: shr r8
+47: lea r9, [r8 + rcx]
+48: mov r10, r9
+49: shl r10, 0x6
+50: cmp qword ptr [rax + r10 + 0x8], rsi
+51: jbe L40
+52: mov rdx, r9
+53: cmp rcx, rdx
+54: jb L44
+55: test rcx, rcx
+56: je L61
+57: shl rcx, 0x6
+58: lea rdx, [rax + rcx]
+59: add rdx, -0x40
+60: jmp L62
+61: xor edx, edx
+62: mov rax, qword ptr [rdi + 0x38]
+63: cmp rsi, rax
+64: jae L73
+65: mov rcx, rdi
+66: call extern   ; restartFrom
+67: mov rbx, rax
+68: mov rcx, rax
+69: call extern   ; LZ4F_isError
+70: test eax, eax
+71: jne L116
+72: jmp L79
+73: test rdx, rdx
+74: je L79
+75: cmp qword ptr [rdx + 0x8], rax
+76: jbe L79
+77: cmp dword ptr [rdi + 0x58], 0x0
+78: jne L65
+79: cmp qword ptr [rdi + 0x38], rsi
+80: jae L95
+81: cmp qword ptr [rdi + 0x78], 0x0
+82: jne L95
+83: mov rax, qword ptr [rdi + 0x80]
+84: test rax, rax
+85: je L90
+86: mov rcx, qword ptr [rdi + 0x98]
+87: mov edx, 0x10000
+88: call rax
+89: jmp L92
+90: mov ecx, 0x10000
+91: call extern   ; malloc
+92: mov qword ptr [rdi + 0x78], rax
+93: test rax, rax
+94: je L124
+95: xor ebx, ebx
+96: mov r15d, 0x10000
+97: nop
+98: mov r8, rsi
+99: sub r8, qword ptr [rdi + 0x38]
+100: jbe L116
+101: cmp r8, 0x10000
+102: cmovae r8, r15
+103: mov rdx, qword ptr [rdi + 0x78]
+104: mov rcx, rdi
+105: call extern   ; LZ4F_read
+106: mov r14, rax
+107: mov rcx, rax
+108: call extern   ; LZ4F_isError
+109: test eax, eax
+110: jne L115
+111: test r14, r14
+112: jne L98
+113: mov ecx, 0x4
+114: jmp L19
+115: mov rbx, r14
+116: mov rax, rbx
+117: add rsp, 0x20
+118: pop rbx
+119: pop rdi
+120: pop rsi
+121: pop r14
+122: pop r15
+123: ret
+124: mov ecx, 0x9
+125: jmp L19
