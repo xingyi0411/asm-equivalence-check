@@ -2582,6 +2582,41 @@ def slow(k: int, minutes: float) -> int:
     return 0
 
 
+def _planted(job: tuple, out: object) -> None:
+    global SHARE
+    SHARE = True
+    out.put((job[3], prove_pair(job)[1]))
+
+
+def slow_planted(k: int, minutes: float) -> int:
+    """Six planted mistakes in function number k of planted.json, with as much time as its proof may have had. A mistake is only
+    noticed when a difference is named: running out of time is listed on its own."""
+    repo, name, build = json.loads((OUT / "planted.json").read_text())[k - 1]
+    waiting, runs, got = [1, 5, 8, 17, 29, 43], {}, {}
+    answers = multiprocessing.Queue()
+    while waiting or runs:
+        while waiting and len(runs) < JOBS:
+            pick = waiting.pop(0)
+            p = multiprocessing.Process(target=_planted, args=((repo, name, int(60 * minutes) - 20, pick, build), answers), daemon=True)
+            p.start()
+            runs[pick] = p, time.time() + 60 * minutes
+        try:
+            pick, text = answers.get(timeout=2)
+            got[pick] = text
+        except queue.Empty:
+            pass
+        for pick, (p, end) in list(runs.items()):
+            if pick in got or time.time() > end or not p.is_alive() and answers.empty():
+                p.kill()
+                del runs[pick]
+    late = [p for p in (1, 5, 8, 17, 29, 43) if p not in got or "time limit" in got[p]]
+    alive = [v for v in got.values() if v.startswith("equivalent")]
+    for p, v in sorted(got.items()):
+        print(f"  {p}: {v[:300]}")
+    print(f"PLANTED {name}: {sum(v != 'nothing to change' for v in got.values())} answered, {len(alive)} not noticed, {len(late)} ran out of time {late}")
+    return 0
+
+
 def merge(folder: Path) -> int:
     """Put what a slow run has proven into survey.json. Everything else there stays."""
     d, new, seen = json.loads((OUT / "survey.json").read_text()), [], 0
@@ -2592,6 +2627,8 @@ def merge(folder: Path) -> int:
                 if not v[1] and d[r][n][1]:
                     d[r][n] = v
                     new.append(f"{r} {n.split('::')[1]} ({v[0]}, build {v[2]})")
+                elif d[r][n][1] and "killed" not in v[1][0]:
+                    d[r][n] = v         # more time: a better reason
     (OUT / "survey.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     print(f"MERGE: {seen} functions came back, {len(new)} newly proven: {', '.join(new)}")
     return 0
@@ -2866,6 +2903,7 @@ if __name__ == "__main__":
     ap.add_argument("--part", default="", metavar="K/N", help="only part K of N of a survey, written to partK.json")
     ap.add_argument("--join", default="", metavar="FOLDER", help="put the parts together and count")
     ap.add_argument("--slow", type=int, default=0, metavar="K", help="only function K of slow.json, killed after --minutes")
+    ap.add_argument("--planted", type=int, default=0, metavar="K", help="six planted mistakes in function K of planted.json")
     ap.add_argument("--minutes", type=float, default=15)
     ap.add_argument("--merge", default="", metavar="FOLDER", help="put what --slow has proven into survey.json")
     ap.add_argument("--again", action="store_true", help="also prove what was proven before")
@@ -2874,6 +2912,8 @@ if __name__ == "__main__":
         raise SystemExit(self_test())
     if args.slow:
         raise SystemExit(slow(args.slow, args.minutes))
+    if args.planted:
+        raise SystemExit(slow_planted(args.planted, args.minutes))
     if args.merge:
         raise SystemExit(merge(Path(args.merge)))
     if args.join:
