@@ -12,7 +12,7 @@ class Facts:
         out: dict[tuple, z3.BitVecRef] = {("r", r): z3.simplify(st.regs[r]) for r in GPRS}
         out |= {("x", r): z3.simplify(st.regs[r]) for r in XMMS}
         for o, n in st.units.items():
-            if n in (4, 8, 16):
+            if n in (1, 2, 4, 8, 16):
                 out["s", o, n] = z3.simplify(glue([st.stack[o + i] for i in range(n)]))
         return out
 
@@ -71,10 +71,12 @@ class Facts:
         for k, ps in (("ca", pa), ("cb", pb)):
             for p, v in ps.items():
                 if on_stack(v) and not z3.is_bv_value(v):
+                    if self.split:      # stays only as the expression that it is (`kept`), never as equal to something of the other side
+                        continue
                     raise Unproven("computed stack address kept in a register")
                 if has_junk(v) and v.num_args() == 0:
                     continue
-                for w in {64: (64, 32), 32: (32,), 128: (128,)}[v.size()]:
+                for w in {64: (64, 32), 32: (32,), 128: (128,), 16: (16,), 8: (8,)}[v.size()]:
                     lv = z3.simplify(self.low(v, w))
                     alive.append(lv)
                     if z3.is_bv_value(lv):
@@ -97,8 +99,8 @@ class Facts:
         ma, mb = {(f[1], f[3]) for f in out if f[0] == "eq"}, {(f[2], f[3]) for f in out if f[0] == "eq"}
         for p, u in pa.items():
             for q, v in pb.items():
-                for w in {64: (64, 32), 32: (32,), 128: (128,)}[u.size()]:
-                    if w <= v.size() and v.size() != 128 and (p, w) not in ma and (q, w) not in mb:
+                for w in {64: (64, 32), 32: (32,), 128: (128,), 16: (16,), 8: (8,)}[u.size()]:
+                    if (u.size() == v.size() or min(u.size(), v.size()) > 16) and w <= v.size() and v.size() != 128 and (p, w) not in ma and (q, w) not in mb:
                         lu, lv = self.low(u, w), self.low(v, w)
                         if has_junk(lu) or has_junk(lv):        # a lost value in it: only the conditions can make both equal
                             if p != q or has_old(lu) or has_old(lv) or lu.num_args() + lv.num_args() == 0 or size_of(lu, 60) + size_of(lv, 60) > 100:
@@ -201,11 +203,11 @@ class Facts:
                     st.regs[p[1]] = nv
                 else:
                     st.stack.update({p[1] + i: z3.simplify(z3.Extract(8 * i + 7, 8 * i, nv)) for i in range(p[2])})
-            keep = {o + i for o, n in st.units.items() for i in range(n) if n in (4, 8, 16)}
+            keep = {o + i for o, n in st.units.items() for i in range(n) if n in (1, 2, 4, 8, 16)}
             st.gone |= {o for o, x in st.stack.items() if o not in keep and not left_over(x)}
             for o in [o for o in st.stack if o not in keep]:
                 del st.stack[o]
-            st.units = {o: n for o, n in st.units.items() if n in (4, 8, 16)}
+            st.units = {o: n for o, n in st.units.items() if n in (1, 2, 4, 8, 16)}
             st.flags = {k: junk(1) == 1 for k in FLAGS}
         a.mem = b.mem = z3.Array(f"mem!{fresh('m', 1)}", z3.BitVecSort(64), z3.BitVecSort(8))
         if a.shared:
@@ -225,7 +227,8 @@ class Facts:
         if a.shared is None:
             return frozenset()
         d = b.shared[1]
-        links = {o for o in a.stack if o < 0 and o + d in b.stack and self.same_local(a, b, o, d)}
+        low = self.lowest_local(0, a)
+        links = {o for o in a.stack if o < 0 and (low is None or o >= low) and o + d in b.stack and self.same_local(a, b, o, d)}
         if links or a.linked or b.linked:
             a.linked = b.linked = True
         return frozenset(o for o in set(a.stack) | {x - d for x in b.stack} if o < 0 and o not in links and not self.same(a.byte(o), b.byte(o + d), pc))

@@ -11,6 +11,29 @@ class Loops:
         return any(n in was and was[n].size() == v.size() and not on_stack(v) and z3.is_bv_value(d := z3.simplify(v - was[n])) and d.as_long() for n, v in self.place_values(a, b).items())
 
     @staticmethod
+    def wrote(a: State, b: State) -> dict[str, object]:
+        """How many bytes both sides have written since the last meeting where the memory was made new, and that memory."""
+        out: dict[str, object] = {}
+        for side, st in (("a", a), ("b", b)):
+            n, m = 0, st.mem
+            while z3.is_app_of(m, z3.Z3_OP_STORE):
+                n, m = n + 1, m.arg(0)
+            out |= {f"count {side}": n, f"base {side}": m}
+        return out
+
+    def behind(self, key: tuple, a: State, b: State) -> int | None:
+        """The side that wrote less in this round of the loop. A round with vectors or an unrolled one does the work of several rounds of the
+        other side, so that side goes on until both have written as much (Churchill et al., PLDI 2019: 1 to 8 rounds as one step)."""
+        was = self.came_from.get(key)
+        if not self.split or was is None or "base a" not in was:
+            return None
+        now = self.wrote(a, b)
+        if not all(now[f"base {s}"].eq(was[f"base {s}"]) for s in "ab"):
+            return None
+        n, m = (now[f"count {s}"] - was[f"count {s}"] for s in "ab")
+        return None if n == m or min(n, m) <= 0 else int(n > m)
+
+    @staticmethod
     def at_places(shape: z3.BoolRef, now: dict[str, z3.BitVecRef]) -> z3.BoolRef:
         return z3.simplify(z3.substitute(shape, *((z3.BitVec(n, v.size()), v) for n, v in now.items())))
 

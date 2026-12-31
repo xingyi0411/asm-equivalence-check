@@ -40,6 +40,13 @@ def signatures(repo: str) -> dict[tuple[str, str], Sig]:
 
 
 @functools.lru_cache(maxsize=None)
+def returns(repo: str) -> dict[str, int]:
+    """Function -> bytes that it returns, from the C source (`source_returns` in make_cloud_check.py writes the file)."""
+    f = OUT / "returns.json"
+    return json.loads(f.read_text()).get(repo, {}) if f.is_file() else {}
+
+
+@functools.lru_cache(maxsize=None)
 def constants(repo: str, unit: str, build: int) -> dict[str, bytes]:
     """Read-only data of both sides by symbol. Only names that do not mean two different things."""
     a, b = ROOT / "out" / "oss_bench" / f"{unit}.obj", OUT / repo / f"all{build or ''}.obj"
@@ -285,6 +292,7 @@ def survey_one(job: tuple[str, str, int]) -> tuple[str, str, list[str]]:
         reads = argument_reads(repo, unit)      # before the clock starts
         prover = Prover(orig, lifted, sigs[unit, fn], by_name, names, time.time() + seconds, reads, constants(repo, unit, build))
         prover.pure = pure_functions(repo)
+        prover.returns, prover.name = returns(repo), fn
         prover.notes, prover.way = notes, way
         prover.prove()
     except Unproven as e:
@@ -418,7 +426,7 @@ def _slow_try(job: tuple, out: object) -> None:
 
 def slow(k: int, minutes: float) -> int:
     """Function number k of slow.json. Every attempt in every build gets a short turn, then those that ran out of time get longer ones: more time
-    alone rarely helps, another attempt does. Each turn is a process that is killed at its end. The first proof ends it all. Writes partK.json."""
+    alone rarely helps, another attempt does. The attempts with the rules for hard functions (4 to 7) come first. Each turn is a process that is killed at its end. The first proof ends it all. Writes partK.json."""
     repo, name = json.loads((OUT / "slow.json").read_text())[k - 1][:2]
     size = max(len(parse(p)) for p in (OUT / repo / f"{name.replace('::', '__')}.original.txt", listing_file(repo, name, 0)))
     write = lambda notes, *how: (OUT / f"part{k}.json").write_text(json.dumps({repo: {name: [size, notes, *how]}}))  # noqa: E731
@@ -428,7 +436,7 @@ def slow(k: int, minutes: float) -> int:
         f = listing_file(repo, name, b)
         if f.is_file() and f.stat().st_size > 2:
             texts.setdefault(f.read_bytes(), b)
-    todo, reasons, end = [(b, way) for way in (1, 3, 0, 5, 6, 4, 2, 7) for b in texts.values()], {}, time.time() + 60 * minutes
+    todo, reasons, end = [(b, way) for way in (6, 5, 4, 7, 3, 1) for b in texts.values()], {}, time.time() + 60 * minutes
     for turn in (60, 180, 600):
         waiting, runs, answers, late = list(todo), {}, multiprocessing.Queue(), []
         while (waiting or runs) and time.time() < end:

@@ -24,6 +24,11 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
         self.merging, self.joins = False, (joins(orig), joins(lifted))
         self.asked: dict[frozenset[int], tuple[tuple[z3.BoolRef, ...], bool]] = {}      # questions with an answer
         self.apart = False                  # keep the ways into a loop apart, each with its own facts
+        self.split = False
+        self.most = 160                     # ways through the code between two meeting places
+        self.lowest: dict[int, int | None] = {}     # side -> lowest place in the frame whose address is taken
+        self.returns: dict[str, int] = {}   # function -> bytes that it returns, from the C source
+        self.name = ""
         self.untouched: set[int] = set()    # values that a round of the loop did not change
         self.guesses: dict[int, z3.ExprRef] = {}
         self.factors_of_code: dict[int, list[int]] = {}     # width -> odd constants in both listings
@@ -80,13 +85,31 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
             if (self.way not in (0, 5) and not (whole[0] and whole[1])) or (self.way in (0, 2) and few == whole and whole[0] and whole[1]):
                 raise Unproven("no such attempt")
         elif not (whole[0] and whole[1]):
-            return self.attempt()
+            before = len(notes or ())
+            try:
+                self.attempt()
+                if len(notes or ()) == before:
+                    return None
+            except Unproven:
+                if time.time() > self.deadline:
+                    raise
+            # Again with divisions and chosen pointers as cases. What the first attempt could not prove stands only when this one fails too.
+            self.split, self.notes = True, None if notes is None else []
+            try:
+                self.attempt()
+                if not self.notes and notes is not None:
+                    del notes[before:]
+            finally:
+                self.notes = notes
+            return None
         own: list[str] = []
         stop: Unproven | None = None
         ways = [kinds[self.way]] if self.way is not None else kinds[:4] if few != whole else [kinds[1], kinds[3]]
         budget /= len(ways) if base.SHARE else 1
         for k, (self.heads, self.peel, self.apart, self.merging) in enumerate(ways):
             self.deadline, self.seen = time.time() + budget, {}
+            self.split = self.apart or self.merging         # one way for each value of a chosen pointer
+            self.most = 1000 if self.merging else 160               # ways that meet again are merged, so few are left at the end
             if notes is not None:
                 self.notes = []
             try:
@@ -144,7 +167,7 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
                     if kind != kind2:
                         if self.impossible(pc):
                             continue
-                        if ahead == AHEAD or "loop" not in (kind, kind2) or len(pairs) > 160:
+                        if ahead >= AHEAD or "loop" not in (kind, kind2) or len(pairs) > self.most:
                             raise Unproven(f"{kind} against {kind2}")
                         # One side is at the start of a loop and the other is behind it: let the loop side go on for a few rounds.
                         if kind == "loop":
@@ -159,7 +182,7 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
                             t1, t2, i3, j3 = self.unless_impossible(pc, lambda i2=i2, s1=s1, j2=j2, s2=s2, pc=pc: self.check_call(i2, s1, j2, s2, pc))
                         except Impossible:
                             continue
-                        if len(work) > 200:
+                        if len(work) > self.most + 40:
                             raise Unproven("too many paths")
                         if self.exact:
                             self.rounds[id(t1)] = (t1, self.came_from)
@@ -168,6 +191,11 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
                         else:
                             self.meet(("c", i3, j3), i3, j3, t1, t2, pc, known, work)
                     elif kind == "loop":
+                        side = self.behind(("l", i2, j2), s1, s2) if ahead < AHEAD else None
+                        if side is not None and len(pairs) <= self.most:        # a round here is less than one there: go on on this side alone
+                            pairs += [(pc2, k3, i3, s3, kind2, j2, s2, ahead + 1 / 32) for pc2, k3, i3, s3 in self.run(0, i2, s1, pc)] if side == 0 else \
+                                     [(pc2, kind, i2, s1, k3, j3, s3, ahead + 1 / 32) for pc2, k3, j3, s3 in self.run(1, j2, s2, pc)]
+                            continue
                         if not self.same(s1.mem, s2.mem, pc):
                             if self.impossible(pc):
                                 continue
@@ -184,7 +212,7 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
         elif self.apart and ways < WAYS_IN:
             # What holds in a loop can depend on how it was entered (Churchill et al., PLDI 2019: one product state for each case).
             self.peeled.append(key)
-            self.rounds[id(a)] = (a, {**self.came_from, key: self.place_values(a, b)})
+            self.rounds[id(a)] = (a, {**self.came_from, key: self.place_values(a, b) | self.wrote(a, b)})
             self.ways_of[id(a)] = {**self.way_now, key: ways + 1}
             work.append((i, j, a, b, pc))
             return
@@ -194,7 +222,7 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
             # Every way into the loop goes round once. A second way in is no second round, and would show no place that moves.
             self.peeled.append(key)
             self.firsts.setdefault(key, self.place_values(a, b))
-            self.rounds[id(a)] = (a, {**self.came_from, key: self.place_values(a, b)})
+            self.rounds[id(a)] = (a, {**self.came_from, key: self.place_values(a, b) | self.wrote(a, b)})
             work.append((i, j, a, b, pc))
             return
         # Where a register or a slot holds the address of a local on one way and something else on another, the ways stay apart (at most four).
@@ -249,6 +277,8 @@ class Prover(Compare, Memory, Instructions, Paths, Calls, Facts, Loops, Merging)
         known[key] = (f, na, nb, bad, conds)
         self.rounds[id(na)] = (na, self.came_from)
         self.ways_of[id(na)] = self.way_now
+        if self.split and key[:3] in self.came_from:
+            self.rounds[id(na)] = (na, {**self.came_from, key[:3]: self.came_from[key[:3]] | self.wrote(na, nb)})
         self.seen = {}
         now = self.place_values(na, nb)
         work.append((i, j, na, nb, [q for c, s in conds for q in ([c] if c is not None else []) + ([self.at_places(s, now)] if s is not None else [])]))

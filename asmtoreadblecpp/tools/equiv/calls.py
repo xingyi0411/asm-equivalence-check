@@ -51,16 +51,24 @@ class Calls:
                     u, v = self.load(a, z3.BitVecVal(BASE + ou, 64), 8), self.load(b, z3.BitVecVal(BASE + ov, 64), 8)
                 if sig and sig.params[q] == 4:
                     u, v = z3.Extract(31, 0, u), z3.Extract(31, 0, v)
+                if n1 == "memset" and q == 1:           # only the lowest byte is used
+                    u, v = self.low(z3.simplify(u), 8), self.low(z3.simplify(v), 8)
                 if n1 in PURE and n1[-1] == "s":        # htons and ntohs take 16 bits
                     u, v = self.low(z3.simplify(u), 16), self.low(z3.simplify(v), 16)
                 u = z3.simplify(u)
                 if left_over(u):
                     continue          # the original gave no value to it, so it is no argument
-                if u.size() == 64 and left_over(z3.simplify(z3.Extract(63, 32, u))):
-                    u, v = z3.simplify(z3.Extract(31, 0, u)), z3.Extract(31, 0, v)
+                for w in (32, 16, 8):       # the caller may leave old data above a narrow argument, so the called function does not read it
+                    if u.size() > w and left_over(z3.simplify(z3.Extract(u.size() - 1, w, u))) and not left_over(self.low(u, w)):
+                        u, v = self.low(u, w), z3.Extract(w - 1, 0, v)
                 v = z3.simplify(v)
                 if on_stack(u) or on_stack(v):
                     if not (z3.is_bv_value(u) and z3.is_bv_value(v) and on_stack(u) and on_stack(v) and u.size() == 64):
+                        # `buffer + n`: the same place in the same local when both differ only by the distance of the frames.
+                        (ru, cu), (rv, cv) = split_address(u), split_address(v)
+                        if self.split and u.size() == v.size() == 64 and ru is not None and rv is not None and not on_stack(ru) and not on_stack(rv) and self.same(u + z3.BitVecVal(cv - cu, 64), v, pc):
+                            locals_given.append((cu - BASE, cv - BASE))
+                            continue
                         self.problem("computed stack address passed to a call")
                         continue
                     locals_given.append((u.as_long() - BASE, v.as_long() - BASE))
@@ -76,7 +84,8 @@ class Calls:
                 self.problem(f"memory at the call of {n1 or 'a pointer'}")
             a, b = a.copy(), b.copy()
             first = [z3.simplify(s.regs["r_rcx"]) for s in (a, b)]
-            if not pure and (locals_given or a.shared):
+            if not pure and (locals_given or a.shared and (n1 not in READS_ONLY or a.linked or b.linked)) and (locals_given or x.op[0] != "j"):
+                # (When the original jumps to the last function its frame is gone already, so no pointer to a local is used any more.)
                 self.share_locals(a, b, locals_given, passed, x.op[0] == "j" or y.op[0] == "j", pc)
             if not pure:
                 a.mem = b.mem = z3.Array(f"mem!{fresh('m', 1)}", z3.BitVecSort(64), z3.BitVecSort(8))
@@ -97,6 +106,10 @@ class Calls:
             if ret == 1:   # the original returns 0 or 1 in eax, the lifted code only in al
                 a.regs["r_rax"] = z3.Concat(junk(32), z3.BitVecVal(0, 24), z3.Extract(7, 0, r))
                 b.regs["r_rax"] = z3.Concat(junk(56), z3.Extract(7, 0, r))
+            width = self.returns.get(n1, 8)     # above a narrow result there may be anything, on each side something else
+            if width < ret:
+                for st in (a, b):
+                    st.regs["r_rax"] = z3.simplify(z3.Concat(junk(64 - 8 * width), z3.Extract(8 * width - 1, 0, r))) if width else junk()
             if n1 in FIRST_ARG:
                 a.regs["r_rax"], b.regs["r_rax"] = first
         return a, b, RETURNED if x.op[0] == "j" else i + 1, RETURNED if y.op[0] == "j" else j + 1
@@ -173,10 +186,11 @@ class Calls:
         else:
             first = False
         linked = a.linked or b.linked
+        low = [min(filter(None, (self.lowest_local(k, s), min((g[k] for g in given), default=None))), default=None) if self.lowest_local(k, s) is not None else None for k, s in enumerate((a, b))]
         saved_a, saved_b = ({o + i for o in s.pushed for i in range(8)} for s in (a, b))
         rsp = z3.simplify(a.regs["r_rsp"]).as_long() - BASE
         for o in sorted(set(a.stack) | ({x - d for x in b.stack} if not first else set())):
-            if o >= 0 or o < rsp + 0x20 or o in passed or o in saved_a or o + d in saved_b:
+            if o >= 0 or o < rsp + 0x20 or o in passed or o in saved_a or o + d in saved_b or (low[0] is not None and o < low[0]):
                 continue
             u = a.byte(o)
             if left_over(u):
@@ -187,6 +201,12 @@ class Calls:
                 raise Unproven("contents of a local buffer")
         # A place of the lifted code that lies, seen from the shared local, where the original has the area below its frame, its saved registers
         # or its return address belongs to no local of the original. The called function cannot write there through a pointer to a local.
+        # The same for the places below the lowest local whose address is taken anywhere in the function: registers saved around a call.
+        if low[0] is not None:
+            saved_a |= {o + q for o, n in a.units.items() if rsp + 0x20 <= o and o + n <= low[0] for q in range(n)}
+        if low[1] is not None:
+            rsp_b = z3.simplify(b.regs["r_rsp"]).as_long() - BASE
+            saved_b |= {o + q for o, n in b.units.items() if rsp_b + 0x20 <= o and o + n <= low[1] for q in range(n)}
         own = {o for o in b.stack if o < 0 and (o - d < rsp + 0x20 or 0 <= o - d < 8 or o - d in saved_a) and not o - z3.simplify(b.regs["r_rsp"]).as_long() + BASE < 0x20}
         saved_b |= {o + q for o, n in b.units.items() if all(o + r in own for r in range(n)) for q in range(n)}
         _count[0] += 1
@@ -195,6 +215,24 @@ class Calls:
             s.units = {o: n for o, n in s.units.items() if o >= 0 or o in s.pushed or o in saved}
             s.shared = (_count[0], delta)
             s.linked = linked
+
+    def lowest_local(self, side: int, st: State) -> int | None:
+        """The lowest offset whose address the code of this side takes. None when it is not used or not known."""
+        if not self.split:
+            return None
+        if side not in self.lowest:
+            found: list[int] | None = []
+            for c in self.code[side]:
+                if c.op == "mov" and len(c.parts) == 2 and c.parts[1] == "rsp":
+                    found.append(0)
+                elif c.op == "lea" and "rsp" in c.parts[1]:
+                    if c.parts[0] == "rbp":     # may be a second frame pointer: then the places say nothing
+                        found = None
+                        break
+                    found.append(sum(int(x.replace(" ", ""), 0) for x in re.findall(r"[+-] ?(?:0x[0-9a-f]+|\d+)(?![*\w])", c.parts[1])))
+            self.lowest[side] = min(found) if found else None
+        k = self.lowest[side]
+        return None if k is None else z3.simplify(st.regs["r_rsp"]).as_long() - BASE + k
 
     @staticmethod
     def same_local(a: State, b: State, o: int, d: int) -> bool:
@@ -236,9 +274,12 @@ class Calls:
     def compare_return(self, a: State, b: State, pc: list[z3.BoolRef]) -> None:
         if any(not z3.is_bv_value(r) or r.as_long() != BASE for r in (z3.simplify(s.regs["r_rsp"]) for s in (a, b))):
             self.problem("stack pointer at the return")
-        if self.own.ret:
+        width = self.returns.get(self.name, 8)
+        if self.own.ret and width:
             u, v = a.regs["r_rax"], b.regs["r_rax"]
-            if self.own.ret == 1:
+            if width < self.own.ret:            # the C source says how much of the register is the result
+                u, v = self.low(z3.simplify(u), 8 * width), self.low(z3.simplify(v), 8 * width)
+            elif self.own.ret == 1:
                 u, v = z3.Extract(31, 0, u), z3.ZeroExt(24, z3.Extract(7, 0, v))
             elif self.own.ret == 4 or left_over(z3.simplify(z3.Extract(63, 32, u))):   # a left-over upper half is no part of the result
                 u, v = z3.Extract(31, 0, u), z3.Extract(31, 0, v)

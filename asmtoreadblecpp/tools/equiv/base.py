@@ -41,7 +41,9 @@ STALE = {**dict.fromkeys(("shl", "sal", "shr", "sar", "rol", "ror", "shld", "shr
          **dict.fromkeys(("tzcnt", "lzcnt", "popcnt", "bsf", "bsr"), ("cf", "of", "sf", "pf")), **dict.fromkeys(("bt", "bts", "btr", "btc"), ("of", "sf", "pf")), "div": FLAGS, "idiv": FLAGS}
 INT_ARGS = {"memset": {2}, "memchr": {2}, "write": {1, 3}, "_write": {1, 3}, "read": {1, 3}, "_read": {1, 3}, "close": {1}, "_close": {1}, "fseek": {2, 3}, "fputc": {1}, "strerror": {1}}   # arguments of imports that are only 32 bits wide
 # Number of register arguments of more C library functions, only to see what a function reads.
-LIBRARY = {"_errno": 0, "strerror": 1, "write": 3, "_write": 3, "read": 3, "_read": 3, "close": 1, "_close": 1, "_lseeki64": 3, "lseek": 3, "_strdup": 1, "abort": 0, "clock": 0}
+LIBRARY = {"_errno": 0, "strerror": 1, "write": 3, "_write": 3, "read": 3, "_read": 3, "close": 1, "_close": 1, "_lseeki64": 3, "lseek": 3, "_strdup": 1, "abort": 0, "clock": 0,
+           "wcstombs": 3, "mbstowcs": 3, "open": 3, "_open": 3, "_wopen": 3}
+READS_ONLY = frozenset({"memcmp", "memchr", "strlen", "strnlen", "strcmp", "strncmp", "strchr", "strrchr", "strstr", "wcslen"})      # these write nothing, and read only what their arguments point to
 FIRST_ARG = frozenset({"memcpy", "memmove", "memset"})   # these return their first argument
 PATIENCE = int(os.environ.get("ASM_EQUIV_PATIENCE", "1"))     # factor for the time of one question
 SOLVER_MS = 400 * PATIENCE

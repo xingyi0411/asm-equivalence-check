@@ -185,6 +185,10 @@ class Instructions:
         lo, hi, d = z3.simplify(cut(st.regs["r_rax"])), z3.simplify(cut(st.regs["r_rdx"])), z3.simplify(cut(st.regs[r]))
         for name, reg in (("quotient", "r_rax"), ("remainder", "r_rdx")):
             v = self.fn(f"{op} {name}", z3.BitVecSort(w), hi, lo, d)
+            if self.split and w == 64 and op == "div" and z3.is_bv_value(hi) and hi.as_long() == 0:
+                # Compilers divide with 32 bits when both numbers are that small (BypassSlowDivision in LLVM): the same result.
+                small = self.fn(f"{op} {name}", z3.BitVecSort(32), z3.BitVecVal(0, 32), *(z3.simplify(z3.Extract(31, 0, x)) for x in (lo, d)))
+                v = z3.simplify(z3.If(z3.Extract(63, 32, lo | d) == 0, z3.ZeroExt(32, small), v))
             st.regs[reg] = v if w == 64 else z3.ZeroExt(32, v)
 
     def vector(self, st: State, c: Insn) -> None:

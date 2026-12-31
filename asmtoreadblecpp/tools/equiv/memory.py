@@ -66,7 +66,11 @@ class Memory:
             off = addr.as_long() - BASE
             bs = [st.byte(off + i) for i in range(n)]
         elif on_stack(addr):
-            raise Unproven("indexed stack access")
+            index, name, slots = self.elements(st, addr, n)
+            v = z3.simplify(glue([self.look(st.mem, z3.simplify(z3.BitVec(name, 64) + index + i)) for i in range(n)]))
+            for k, off in reversed(slots):
+                v = z3.If(index == k, glue([st.byte(off + i) for i in range(n)]), v)
+            return z3.simplify(v)
         elif st.linked and maybe_local(addr):
             raise Unproven("access through an address read from a local")
         elif (known := constant_at(addr, n)) is not None:
@@ -80,6 +84,25 @@ class Memory:
             mem = READ_ONLY if self.fixed and self.in_fixed(addr) else st.mem
             bs = [self.look(mem, z3.simplify(addr + i)) for i in range(n)]
         return z3.simplify(glue(bs))
+
+    def elements(self, st: State, addr: z3.BitVecRef, n: int) -> tuple[z3.BitVecRef, str, list[tuple[int, int]]]:
+        """An array on the stack with a computed index: (index in bytes, name for elements without a value, [(index, offset in the frame)]).
+        The elements are the neighbouring places with a value, from the start of the array on. C allows no index outside the array, and an
+        element that has no value yet is a place in memory with a name that both sides share, so no write is ever forgotten."""
+        root, off = split_address(addr)
+        if root is None or on_stack(root) or not 0 < off < 1 << 63 or st.shared or st.linked:
+            raise Unproven("indexed stack access")
+        start, slots = off - BASE, []
+        width = {o + q: size for o, size in st.units.items() for q in range(size)}
+        for k in range(64):
+            o = start + k * n
+            if o + n <= 0 and all(o + q in st.stack and width.get(o + q) in (n, 16) and not left_over(st.stack[o + q]) for q in range(n)):
+                slots.append((k * n, o))
+            elif slots or k > 4:
+                break
+        if not slots:
+            raise Unproven("indexed stack access")
+        return root, f"array {n} {slots[0][0]} {len(slots)}", slots
 
     def in_fixed(self, addr: z3.BitVecRef) -> bool:
         """Whether the address is read-only data plus an index: C allows no other object to be reached from there."""
@@ -104,10 +127,23 @@ class Memory:
             st.units[off] = n
             st.stack.update({off + i: b for i, b in enumerate(bs)})
             return
-        if on_stack(addr):
-            raise Unproven("indexed stack access")
         if on_stack(z3.simplify(v)):
             raise Unproven("stack address stored")
+        if on_stack(addr):
+            index, name, slots = self.elements(st, addr, n)
+            inside = z3.Or(*(index == k for k, _off in slots))
+            for k, off in slots:
+                new = z3.simplify(z3.If(index == k, v, glue([st.byte(off + i) for i in range(n)])))
+                for o, size in list(st.units.items()):
+                    if o < off + n and off < o + size:
+                        del st.units[o]
+                st.units[off] = n
+                st.stack.update({off + i: z3.simplify(z3.Extract(8 * i + 7, 8 * i, new)) for i in range(n)})
+            if not self.unsat(z3.Not(inside), ms=PATH_MS):      # an element without a value so far: kept apart, and compared like all other memory
+                for i, b in enumerate(bs):
+                    at = z3.simplify(z3.BitVec(name, 64) + index + i)
+                    st.mem = self.write(st.mem, at, z3.simplify(z3.If(inside, self.look(st.mem, at), b)))
+            return
         if st.linked and maybe_local(addr):      # storing such a value is fine: it is the same local on both sides
             raise Unproven("access through an address read from a local")
         for i, b in enumerate(bs):
