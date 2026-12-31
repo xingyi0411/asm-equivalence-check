@@ -90,62 +90,57 @@
 89: packssdw xmm0, xmm0
 90: add r11, -0x7
 91: cmp r11, 0x8
-92: jae L98
+92: jae L97
 93: xor esi, esi
-94: jmp L117
-95: movd xmm0, eax
-96: mov r9, rax
-97: jmp L131
-98: lea rsi, [rax + rax]
-99: mov rdi, r11
-100: shr rdi, 0x3
-101: inc rdi
-102: and rdi, -0x2
-103: lea rbx, [r9 + rsi]
-104: add rbx, -0x20
-105: xor esi, esi
-106: nop word ptr [rax + rax]
-107: movdqu xmm1, xmmword ptr [rbx]
-108: movdqu xmm2, xmmword ptr [rbx + 0x10]
-109: psubusw xmm2, xmm0
-110: movdqu xmmword ptr [rbx + 0x10], xmm2
-111: psubusw xmm1, xmm0
-112: movdqu xmmword ptr [rbx], xmm1
-113: add rsi, -0x10
-114: add rbx, -0x20
-115: add rdi, -0x2
-116: jne L107
-117: mov rdi, r10
-118: and rdi, -0x8
-119: test r11b, 0x8
-120: jne L125
-121: add rsi, rax
-122: movdqu xmm1, xmmword ptr [r9 + 2*rsi - 0x10]
-123: psubusw xmm1, xmm0
-124: movdqu xmmword ptr [r9 + 2*rsi - 0x10], xmm1
-125: cmp r10, rdi
-126: je L142
+94: jmp L116
+95: mov r9, rax
+96: jmp L130
+97: lea rsi, [rax + rax]
+98: mov rdi, r11
+99: shr rdi, 0x3
+100: inc rdi
+101: and rdi, -0x2
+102: lea rbx, [r9 + rsi]
+103: add rbx, -0x20
+104: xor esi, esi
+105: nop dword ptr [rax]
+106: movdqu xmm1, xmmword ptr [rbx]
+107: movdqu xmm2, xmmword ptr [rbx + 0x10]
+108: psubusw xmm2, xmm0
+109: movdqu xmmword ptr [rbx + 0x10], xmm2
+110: psubusw xmm1, xmm0
+111: movdqu xmmword ptr [rbx], xmm1
+112: add rsi, -0x10
+113: add rbx, -0x20
+114: add rdi, -0x2
+115: jne L106
+116: mov rdi, r10
+117: and rdi, -0x8
+118: test r11b, 0x8
+119: jne L124
+120: add rsi, rax
+121: movdqu xmm1, xmmword ptr [r9 + 2*rsi - 0x10]
+122: psubusw xmm1, xmm0
+123: movdqu xmmword ptr [r9 + 2*rsi - 0x10], xmm1
+124: cmp r10, rdi
+125: je L141
+126: sub r8, rdi
 127: sub r8, rdi
-128: sub r8, rdi
-129: mov r9d, eax
-130: sub r9d, edi
-131: add r8, -0x2
-132: xor r10d, r10d
-133: nop word ptr cs:[rax + rax]
-134: movzx r11d, word ptr [r8]
-135: sub r11d, eax
-136: cmovb r11d, r10d
-137: mov word ptr [r8], r11w
-138: add r8, -0x2
-139: cmp r9, 0x1
-140: lea r9d, [r9 + rdx]
-141: jne L134
-142: mov dword ptr [rcx + 0x171c], 0x1
-143: mov ecx, dword ptr [rip]   ; _tls_index
-144: mov rdx, qword ptr gs:[0x58]
-145: mov rcx, qword ptr [rdx + 8*rcx]
-146: movdqa xmmword ptr [rcx + 0x40], xmm0   ; g_ctx
-147: pop rbx
-148: pop rdi
-149: pop rsi
-150: ret
+128: mov r9d, eax
+129: sub r9d, edi
+130: add r8, -0x2
+131: xor r10d, r10d
+132: nop word ptr cs:[rax + rax]
+133: movzx r11d, word ptr [r8]
+134: sub r11d, eax
+135: cmovb r11d, r10d
+136: mov word ptr [r8], r11w
+137: add r8, -0x2
+138: cmp r9, 0x1
+139: lea r9d, [r9 + rdx]
+140: jne L133
+141: mov dword ptr [rcx + 0x171c], 0x1
+142: pop rbx
+143: pop rdi
+144: pop rsi
+145: ret

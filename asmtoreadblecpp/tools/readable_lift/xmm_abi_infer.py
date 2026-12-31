@@ -333,7 +333,8 @@ def infer_repo_xmm(cfgs: dict[Key, FunctionCFG], sym_owners: dict[str, list[str]
         changed = False
         for k, fa in facts.items():
             # The first argument is an integer, so an untouched xmm0 is no value of this function: then it returns nothing there.
-            if returns[k] or int_ret[k] or (fa.raw0 and "xmm0" in fa.int_params):
+            # The same when all known callers ignore what it left in xmm0.
+            if returns[k] or int_ret[k] or ("xmm0" in fa.int_params and (fa.raw0 or (callers.get(k) and k in ignored))):
                 continue
             if any(xw or (cp and k not in ignored) or any(site_returns(k, c) for c in after) for _i, xw, cp, after in fa.rets) or \
                any(site_returns(k, s) for s in fa.sites if s[1] == TAIL):
@@ -355,7 +356,7 @@ def infer_repo_xmm(cfgs: dict[Key, FunctionCFG], sym_owners: dict[str, list[str]
     def provided(k: Key, s: tuple[int, int]) -> frozenset[str]:
         f = facts[k].sites[s]
         # A function that does nothing but jump through a pointer, without setting an argument, passes on whatever it was given.
-        forwards = s[1] == TAIL and not f.target and len(facts[k].sites) == 1 and not f.ints and not f.xw
+        forwards = s[1] == TAIL and not f.target and len(facts[k].sites) == 1 and not f.ints and not f.xw and not callers.get(k)     # with known callers `given` tells
         out = set(f.xw) | ((possible[k] if callee[(k, s)] is not None or forwards else given[k] & possible[k]) if f.entry else set())
         if any(site_returns(k, c) for c in f.after):
             out.add("xmm0")

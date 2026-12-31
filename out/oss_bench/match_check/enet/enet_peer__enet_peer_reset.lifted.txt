@@ -1,66 +1,50 @@
-0: mov eax, dword ptr [rip]   ; _tls_index
-1: mov rdx, qword ptr gs:[0x58]
-2: mov rdx, qword ptr [rdx + 8*rax]
-3: lea rax, [rdx]   ; g_ctx
-4: xorps xmm0, xmm0
-5: cmp byte ptr [rdx + 0x90], 0x1   ; g_ctx
-6: xorps xmm1, xmm1
-7: jne L11
-8: movaps xmm1, xmmword ptr [rax + 0x20]
-9: movaps xmm0, xmmword ptr [rax + 0x30]
-10: mov byte ptr [rax + 0x90], 0x0
-11: mov edx, dword ptr [rcx + 0x38]
-12: add edx, -0x5
-13: cmp edx, 0x1
-14: ja L21
-15: cmp dword ptr [rcx + 0x50], 0x0
-16: je L19
-17: mov rdx, qword ptr [rcx + 0x10]
-18: dec qword ptr [rdx + 0x2af0]
-19: mov rdx, qword ptr [rcx + 0x10]
-20: dec qword ptr [rdx + 0x2ae8]
-21: mov word ptr [rcx + 0x18], 0xfff
-22: mov dword ptr [rcx + 0x1c], 0x0
-23: mov dword ptr [rcx + 0x38], 0x0
-24: xorps xmm2, xmm2
-25: movups xmmword ptr [rcx + 0x50], xmm2
-26: movups xmmword ptr [rcx + 0x60], xmm2
-27: movups xmmword ptr [rcx + 0x70], xmm2
-28: movups xmmword ptr [rcx + 0x7c], xmm2
-29: movabs rdx, 0x2000000020
-30: mov qword ptr [rcx + 0x8c], rdx
-31: mov qword ptr [rcx + 0x94], 0x0
-32: movabs rdx, 0x200000002
-33: mov qword ptr [rcx + 0x9c], rdx
-34: movabs rdx, 0x1f400000000
-35: lea r8, [rdx + 0x1388]
-36: mov qword ptr [rcx + 0xa4], r8
-37: movabs r8, 0x138800000020
-38: mov qword ptr [rcx + 0xac], r8
-39: lea r8, [rdx + 0x7530]
-40: mov qword ptr [rcx + 0xb4], r8
-41: mov qword ptr [rcx + 0xbc], 0x1f4
-42: mov qword ptr [rcx + 0xc4], rdx
-43: mov dword ptr [rcx + 0xcc], 0x0
-44: mov rdx, qword ptr [rcx + 0x10]
-45: mov edx, dword ptr [rdx + 0x1c]
-46: mov dword ptr [rcx + 0xd0], edx
-47: mov word ptr [rcx + 0xdc], 0x0
-48: mov qword ptr [rcx + 0xd4], 0x10000
-49: mov word ptr [rcx + 0x130], 0x0
-50: movups xmmword ptr [rcx + 0x1a4], xmm2
-51: movups xmmword ptr [rcx + 0x194], xmm2
-52: movups xmmword ptr [rcx + 0x184], xmm2
-53: movups xmmword ptr [rcx + 0x174], xmm2
-54: movups xmmword ptr [rcx + 0x164], xmm2
-55: movups xmmword ptr [rcx + 0x154], xmm2
-56: movups xmmword ptr [rcx + 0x144], xmm2
-57: movups xmmword ptr [rcx + 0x134], xmm2
-58: mov qword ptr [rcx + 0x1b4], 0x0
-59: mov qword ptr [rcx + 0x1c0], 0x0
-60: movaps xmmword ptr [rax + 0x10], xmm2
-61: movaps xmmword ptr [rax], xmm2
-62: movaps xmmword ptr [rax + 0x20], xmm1
-63: movaps xmmword ptr [rax + 0x30], xmm0
-64: mov byte ptr [rax + 0x90], 0x1
-65: jmp extern   ; enet_peer_reset_queues
+0: mov eax, dword ptr [rcx + 0x38]
+1: add eax, -0x5
+2: cmp eax, 0x1
+3: ja L10
+4: cmp dword ptr [rcx + 0x50], 0x0
+5: je L8
+6: mov rax, qword ptr [rcx + 0x10]
+7: dec qword ptr [rax + 0x2af0]
+8: mov rax, qword ptr [rcx + 0x10]
+9: dec qword ptr [rax + 0x2ae8]
+10: mov word ptr [rcx + 0x18], 0xfff
+11: mov dword ptr [rcx + 0x1c], 0x0
+12: mov dword ptr [rcx + 0x38], 0x0
+13: xorps xmm0, xmm0
+14: movups xmmword ptr [rcx + 0x50], xmm0
+15: movups xmmword ptr [rcx + 0x60], xmm0
+16: movups xmmword ptr [rcx + 0x70], xmm0
+17: movups xmmword ptr [rcx + 0x7c], xmm0
+18: movabs rax, 0x2000000020
+19: mov qword ptr [rcx + 0x8c], rax
+20: mov qword ptr [rcx + 0x94], 0x0
+21: movabs rax, 0x200000002
+22: mov qword ptr [rcx + 0x9c], rax
+23: movabs rax, 0x1f400000000
+24: lea rdx, [rax + 0x1388]
+25: mov qword ptr [rcx + 0xa4], rdx
+26: movabs rdx, 0x138800000020
+27: mov qword ptr [rcx + 0xac], rdx
+28: lea rdx, [rax + 0x7530]
+29: mov qword ptr [rcx + 0xb4], rdx
+30: mov qword ptr [rcx + 0xbc], 0x1f4
+31: mov qword ptr [rcx + 0xc4], rax
+32: mov dword ptr [rcx + 0xcc], 0x0
+33: mov rax, qword ptr [rcx + 0x10]
+34: mov eax, dword ptr [rax + 0x1c]
+35: mov dword ptr [rcx + 0xd0], eax
+36: mov word ptr [rcx + 0xdc], 0x0
+37: mov qword ptr [rcx + 0xd4], 0x10000
+38: mov word ptr [rcx + 0x130], 0x0
+39: movups xmmword ptr [rcx + 0x1a4], xmm0
+40: movups xmmword ptr [rcx + 0x194], xmm0
+41: movups xmmword ptr [rcx + 0x184], xmm0
+42: movups xmmword ptr [rcx + 0x174], xmm0
+43: movups xmmword ptr [rcx + 0x164], xmm0
+44: movups xmmword ptr [rcx + 0x154], xmm0
+45: movups xmmword ptr [rcx + 0x144], xmm0
+46: movups xmmword ptr [rcx + 0x134], xmm0
+47: mov qword ptr [rcx + 0x1b4], 0x0
+48: mov qword ptr [rcx + 0x1c0], 0x0
+49: jmp extern   ; enet_peer_reset_queues

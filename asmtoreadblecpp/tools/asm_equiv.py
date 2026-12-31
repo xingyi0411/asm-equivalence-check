@@ -48,7 +48,7 @@ XMMS = tuple(f"xmm{i}" for i in range(16))
 SIZES = {"byte": 1, "word": 2, "dword": 4, "qword": 8, "xmmword": 16}
 MEM = re.compile(r"(?:(\w+) ptr )?(?:(\w\w):)?\[([^\]]*)\]$")
 FLAGS = ("cf", "zf", "sf", "of", "pf")
-STALE = {**dict.fromkeys(("shl", "sal", "shr", "sar", "rol", "ror", "shld", "shrd", "adc", "sbb"), ("cf", "of", "pf")), "imul": FLAGS, "mul": ("zf", "sf", "pf"),
+STALE = {**dict.fromkeys(("shl", "sal", "shr", "sar", "rol", "ror", "shld", "shrd", "adc", "sbb"), ("cf", "of", "pf")), "imul": ("zf", "sf", "pf"), "mul": ("zf", "sf", "pf"),
          **dict.fromkeys(("tzcnt", "lzcnt", "popcnt", "bsf", "bsr"), ("cf", "of", "sf", "pf")), **dict.fromkeys(("bt", "bts", "btr", "btc"), ("of", "sf", "pf")), "div": FLAGS, "idiv": FLAGS}
 INT_ARGS = {"memset": {2}, "memchr": {2}}   # arguments of imports that are only 32 bits wide
 # Number of register arguments of more C library functions, only to see what a function reads.
@@ -58,7 +58,7 @@ PATIENCE = int(os.environ.get("ASM_EQUIV_PATIENCE", "1"))     # factor for the t
 SOLVER_MS = 400 * PATIENCE
 JOBS = int(os.environ.get("ASM_EQUIV_JOBS", "6"))     # processes at the same time, all with low priority
 PATH_MS = 150 * PATIENCE         # for the question whether a branch can be taken
-KEEP = 60             # parts of the largest value that is remembered at a meeting point
+KEEP = 150            # parts of the largest value that is remembered at a meeting point
 AHEAD = 5             # rounds that one side may run a loop while the other is already behind it
 # A memory operand is loaded into this pretend register, so that the register model of equiv_smt handles it.
 dl.REG_MAP.update({"tmp64": ("r_tmp", 64), "tmp32": ("r_tmp", 32), "tmp16": ("r_tmp", 16), "tmp8": ("r_tmp", 8)})
@@ -73,6 +73,10 @@ def low_part(v: z3.BitVecRef, w: int) -> z3.BitVecRef:
 
 class Unproven(Exception):
     pass
+
+
+class Impossible(Exception):
+    """No input takes the two sides to this pair of places."""
 
 
 class SharedEarly(Exception):
@@ -106,13 +110,15 @@ class State:
     # From then on every byte of the locals that is not in `stack` has the same value on both sides.
     shared: tuple[int, int] | None = None
     late: bool = False                                              # after a meeting point: stack bytes that are not in `stack` were lost, not left over
+    # A shared local held the address of a local. What is read from the locals from then on may be such an address (names with `*`).
+    linked: bool = False
 
     def copy(self) -> "State":
-        return State(dict(self.regs), self.mem, dict(self.stack), dict(self.units), dict(self.flags), self.pushed, self.shared, self.late)
+        return State(dict(self.regs), self.mem, dict(self.stack), dict(self.units), dict(self.flags), self.pushed, self.shared, self.late, self.linked)
 
     def byte(self, off: int) -> z3.BitVecRef:
         if off not in self.stack:
-            self.stack[off] = (lost(8) if self.late else junk(8)) if self.shared is None or off >= 0 else z3.BitVec(f"local {self.shared[0]} {off - self.shared[1]}", 8)
+            self.stack[off] = (lost(8) if self.late else junk(8)) if self.shared is None or off >= 0 else z3.BitVec(f"local{'*' if self.linked else ''} {self.shared[0]} {off - self.shared[1]}", 8)
         return self.stack[off]
 
 
@@ -164,6 +170,11 @@ def leaves(e: z3.ExprRef) -> list[z3.ExprRef]:
         else:
             out.append(x)
     return out
+
+
+def maybe_local(e: z3.ExprRef) -> bool:
+    """Whether the value may be the address of a local that was read from a local."""
+    return any("*" in x.decl().name().partition(" ")[0].partition("!")[0] for x in leaves(e) if not z3.is_bv_value(x))
 
 
 def has_junk(e: z3.ExprRef) -> bool:
@@ -325,6 +336,15 @@ class Prover:
         self.gave_up = r == z3.unknown
         self.unknown += self.gave_up
         return r == z3.unsat
+
+    def impossible(self, pc: list[z3.BoolRef]) -> bool:
+        """Whether no input leads here, also with what is known about products: one that overflows has no factor 0."""
+        if not pc:
+            return False
+        if self.unsat(*pc):
+            return True
+        real = [self.real(c) for c in pc]
+        return any(not c.eq(r) for c, r in zip(pc, real)) and self.unsat(*real)
 
     def same(self, a: z3.ExprRef, b: z3.ExprRef, pc: list[z3.BoolRef]) -> bool:
         a, b = z3.simplify(a), z3.simplify(b)
@@ -582,6 +602,8 @@ class Prover:
             bs = [st.byte(off + i) for i in range(n)]
         elif on_stack(addr):
             raise Unproven("indexed stack access")
+        elif st.linked and maybe_local(addr):
+            raise Unproven("access through an address read from a local")
         elif (known := constant_at(addr, n)) is not None:
             return known
         elif self.fixed and (known := self.fixed_at(addr, n)) is not None:
@@ -614,6 +636,8 @@ class Prover:
             raise Unproven("indexed stack access")
         if on_stack(z3.simplify(v)):
             raise Unproven("stack address stored")
+        if st.linked and (maybe_local(addr) or (n >= 8 and maybe_local(v))):
+            raise Unproven("access through an address read from a local")
         for i, b in enumerate(bs):
             st.mem = z3.Store(st.mem, z3.simplify(addr + i), b)
 
@@ -683,6 +707,8 @@ class Prover:
                 raise Unproven(f"instruction {op}") from e
             for r in {dl.REG_MAP[p][0] for p in parts if p in dl.REG_MAP} | {"r_rax", "r_rdx"}:
                 st.regs[r] = z3.simplify(st.regs[r])
+            if op in ("mul", "imul"):       # 8 and 16 bits: the overflow is not modelled
+                st.flags = {k: junk(1) == 1 for k in FLAGS}
         for k in STALE.get(op, ()):
             st.flags[k] = z3.Extract(0, 0, junk(1)) == 1
         if where:
@@ -724,13 +750,15 @@ class Prover:
             v = z3.simplify(st.regs[dl.REG_MAP[q][0]])
             return v if w == 64 else low_part(v, 32)
         put = lambda reg, v: st.regs.__setitem__(reg, z3.simplify(v if w == 64 else z3.ZeroExt(32, v)))  # noqa: E731
+        a, b = (low_part(st.regs["r_rax"], w), get(parts[0])) if len(parts) == 1 else (get(parts[-2]), get(parts[-1]))
+        x, y = sorted((a, b), key=lambda q: q.hash())
+        low, high = self.product_of(a, b), self.fn(f"{op} high{w}", z3.BitVecSort(w), x, y)
+        put("r_rax" if len(parts) == 1 else r, low)
         if len(parts) == 1:
-            a, b = low_part(st.regs["r_rax"], w), get(parts[0])
-            put("r_rax", self.product_of(a, b))
-            x, y = sorted((a, b), key=lambda q: q.hash())
-            put("r_rdx", self.fn(f"{op} high{w}", z3.BitVecSort(w), x, y))
-        else:
-            put(r, self.product_of(get(parts[-2]), get(parts[-1])))
+            put("r_rdx", high)
+        # The product does not fit: the upper half is more than 0 (mul) or than copies of the sign (imul). The other flags have no value.
+        big = z3.simplify(high != (z3.BitVecVal(0, w) if op == "mul" else low >> (w - 1)))
+        st.flags = {k: junk(1) == 1 for k in FLAGS} | {"cf": big, "of": big}
         return True
 
     def product_of(self, a: z3.BitVecRef, b: z3.BitVecRef) -> z3.BitVecRef:
@@ -1000,6 +1028,8 @@ class Prover:
             return "", z3.simplify(self.value(st, p, c, 8))
         (n1, t1), (n2, t2) = target(x, a), target(y, b)
         if n1 != n2 or (t1 is None) != (t2 is None):
+            if self.impossible(pc):
+                raise Impossible
             raise Unproven(f"calls {n1 or 'a pointer'} / {n2 or 'a pointer'}")
         if t1 is not None and not self.same(t1, t2, pc):
             self.problem("different call target")
@@ -1080,6 +1110,7 @@ class Prover:
             first = True
         else:
             first = False
+        linked = a.linked or b.linked
         saved_a, saved_b = ({o + i for o in s.pushed for i in range(8)} for s in (a, b))
         rsp = z3.simplify(a.regs["r_rsp"]).as_long() - BASE
         for o in sorted(set(a.stack) | ({x - d for x in b.stack} if not first else set())):
@@ -1088,13 +1119,26 @@ class Prover:
             u = a.byte(o)
             if left_over(u):
                 continue
-            if o + d not in b.stack and first or not self.same(u, b.byte(o + d), pc):
+            if self.same_local(a, b, o, d):
+                linked = True
+            elif o + d not in b.stack and first or not self.same(u, b.byte(o + d), pc):
                 raise Unproven("contents of a local buffer")
         _count[0] += 1
         for s, delta, saved in ((a, 0, saved_a), (b, d, saved_b)):
             s.stack = {o: x for o, x in s.stack.items() if o >= 0 or o in saved}
             s.units = {o: n for o, n in s.units.items() if o >= 0 or o in s.pushed}
             s.shared = (_count[0], delta)
+            s.linked = linked
+
+    @staticmethod
+    def same_local(a: State, b: State, o: int, d: int) -> bool:
+        """Whether the 8 bytes around `o` are the address of the same local on both sides."""
+        s = o - o % 8
+        u, v = ([st.stack.get(x + i) for i in range(8)] for st, x in ((a, s), (b, s + d)))
+        if any(x is None or not z3.is_bv_value(z3.simplify(x)) for x in u + v):
+            return False
+        u, v = (z3.simplify(glue(x)) for x in (u, v))
+        return on_stack(u) and u.as_long() < BASE and v.as_long() == u.as_long() + d
 
     def check_return(self, a: State, b: State, pc: list[z3.BoolRef]) -> None:
         if self.own.ret:
@@ -1248,6 +1292,8 @@ class Prover:
             elif k in ("za", "zb"):
                 zero.add(("a", p) if k == "za" else ("b", q))
         syms: dict[tuple, z3.BitVecRef] = {}
+        risky = {root((side, p, w)) for side, st in (("a", a), ("b", b)) if a.linked for p, v in self.places(st).items() if maybe_local(v)
+                 for w in (32, 64, 128) if (side, p, w) in parent}
         kept: dict[tuple, z3.BitVecRef] = {}
         for k, p, q, w in facts:
             if k in ("ka", "kb"):
@@ -1263,7 +1309,7 @@ class Prover:
                 if (side, p, w) in parent:
                     r = root((side, p, w))
                     if r not in syms:
-                        syms[r] = fresh("same", w)
+                        syms[r] = fresh("same*" if r in risky else "same", w)
                     return syms[r]
                 return None
             full = part(size)
@@ -1309,7 +1355,10 @@ class Prover:
         if a.shared is None:
             return frozenset()
         d = b.shared[1]
-        return frozenset(o for o in set(a.stack) | {x - d for x in b.stack} if o < 0 and not self.same(a.byte(o), b.byte(o + d), pc))
+        links = {o for o in a.stack if o < 0 and o + d in b.stack and self.same_local(a, b, o, d)}
+        if links or a.linked or b.linked:
+            a.linked = b.linked = True
+        return frozenset(o for o in set(a.stack) | {x - d for x in b.stack} if o < 0 and o not in links and not self.same(a.byte(o), b.byte(o + d), pc))
 
     def entry(self) -> tuple[State, State]:
         mem = z3.Array("mem", z3.BitVecSort(64), z3.BitVecSort(8))
@@ -1338,6 +1387,7 @@ class Prover:
 
     def walk(self, distance: int | None) -> None:
         a, b = self.entry()
+        self.shapes: dict[tuple, list[frozenset]] = {}
         if distance is not None:
             # Bytes that were never written are taken as equal: the original gives no meaning to them.
             a.shared, b.shared = (0, 0), (0, distance)
@@ -1351,8 +1401,8 @@ class Prover:
                 while pairs:
                     pc, kind, i2, s1, kind2, j2, s2, ahead = pairs.pop()
                     if kind != kind2:
-                        if pc and self.unsat(*pc):
-                            continue            # cannot happen
+                        if self.impossible(pc):
+                            continue
                         if ahead == AHEAD or "loop" not in (kind, kind2) or len(pairs) > 160:
                             raise Unproven(f"{kind} against {kind2}")
                         # One side is at the start of a loop and the other is behind it: let the loop side go on for a few rounds.
@@ -1364,7 +1414,10 @@ class Prover:
                     if kind == "ret":
                         self.check_return(s1, s2, pc)
                     elif kind == "call":
-                        t1, t2, i3, j3 = self.check_call(i2, s1, j2, s2, pc)
+                        try:
+                            t1, t2, i3, j3 = self.check_call(i2, s1, j2, s2, pc)
+                        except Impossible:
+                            continue
                         if len(work) > 200:
                             raise Unproven("too many paths")
                         self.meet(("c", i3, j3), i3, j3, t1, t2, pc, known, work)
@@ -1377,6 +1430,12 @@ class Prover:
         for st, code in ((a, 0), (b, 1)):
             if not z3.is_bv_value(z3.simplify(st.regs["r_rsp"])):
                 raise Unproven("stack pointer")
+        # Where a register or a slot holds the address of a local on one way and something else on another, the ways stay apart (at most four).
+        shape = frozenset((k, p, v.as_long()) for k, st in enumerate((a, b)) for p, v in self.places(st).items() if v.size() == 64 and z3.is_bv_value(v) and on_stack(v))
+        shapes = self.shapes.setdefault(key, [])
+        if shape not in shapes and len(shapes) < 4:
+            shapes.append(shape)
+        key = (*key, shapes.index(shape) if shape in shapes else 0)
         old = known.get(key)
         self.seen = {}
         self.seen = {id(a): self.places(a), id(b): self.places(b)}
@@ -1877,12 +1936,32 @@ def self_test() -> int:
         ("jump table without a limit", Sig(4, (4,)), "mov eax, ecx|lea rdx, [rip]   ; .table 6,8|movsxd rax, dword ptr [rdx + 4*rax]|add rax, rdx|jmp rax|int3|mov eax, 0x7|ret|mov eax, 0x7|ret", "mov eax, 0x7|ret", False),
         ("read-only data", Sig(8, ()), "mov rax, qword ptr [rip]   ; k_five|ret", "mov eax, 0x5|ret", True),
         ("read-only data wrong", Sig(8, ()), "mov rax, qword ptr [rip]   ; k_five|ret", "mov eax, 0x6|ret", False),
+        ("local with the address of a local", ret64, "sub rsp, 0x48|lea rax, [rsp + 0x38]|mov qword ptr [rsp + 0x38], rcx|mov qword ptr [rsp + 0x28], rax|lea rcx, [rsp + 0x28]|call extern   ; f|mov rax, qword ptr [rsp + 0x38]|add rsp, 0x48|ret",
+         "sub rsp, 0x68|lea rax, [rsp + 0x58]|mov qword ptr [rsp + 0x58], rcx|mov qword ptr [rsp + 0x48], rax|lea rcx, [rsp + 0x48]|call extern   ; f|mov rax, qword ptr [rsp + 0x58]|add rsp, 0x68|ret", True),
+        ("local with the address of another local", ret64, "sub rsp, 0x48|lea rax, [rsp + 0x38]|mov qword ptr [rsp + 0x38], rcx|mov qword ptr [rsp + 0x28], rax|lea rcx, [rsp + 0x28]|call extern   ; f|mov rax, qword ptr [rsp + 0x38]|add rsp, 0x48|ret",
+         "sub rsp, 0x68|lea rax, [rsp + 0x50]|mov qword ptr [rsp + 0x58], rcx|mov qword ptr [rsp + 0x48], rax|lea rcx, [rsp + 0x48]|call extern   ; f|mov rax, qword ptr [rsp + 0x58]|add rsp, 0x68|ret", False),
+        ("write through an address read from a local", ret64, "sub rsp, 0x48|lea rax, [rsp + 0x38]|mov qword ptr [rsp + 0x38], rcx|mov qword ptr [rsp + 0x28], rax|lea rcx, [rsp + 0x28]|call extern   ; f|mov rdx, qword ptr [rsp + 0x28]|mov rax, qword ptr [rsp + 0x38]|mov qword ptr [rdx], 0x5|add rsp, 0x48|ret",
+         "sub rsp, 0x68|lea rax, [rsp + 0x58]|mov qword ptr [rsp + 0x58], rcx|mov qword ptr [rsp + 0x48], rax|lea rcx, [rsp + 0x48]|call extern   ; f|mov rdx, qword ptr [rsp + 0x48]|mov qword ptr [rdx], 0x5|mov rax, qword ptr [rsp + 0x58]|add rsp, 0x68|ret", False),
+        ("chosen local over a call", two, "push rbx|sub rsp, 0x30|lea rax, [rsp + 0x28]|mov rbx, rcx|test rcx, rcx|cmove rbx, rax|call extern   ; f|mov dword ptr [rbx], 0x5|xor eax, eax|add rsp, 0x30|pop rbx|ret",
+         "push rbx|sub rsp, 0x50|lea rax, [rsp + 0x48]|mov rbx, rcx|test rcx, rcx|cmove rbx, rax|call extern   ; f|mov dword ptr [rbx], 0x5|xor eax, eax|add rsp, 0x50|pop rbx|ret", True),
+        ("chosen local over a call wrong", two, "push rbx|sub rsp, 0x30|lea rax, [rsp + 0x28]|mov rbx, rcx|test rcx, rcx|cmove rbx, rax|call extern   ; f|mov dword ptr [rbx], 0x5|xor eax, eax|add rsp, 0x30|pop rbx|ret",
+         "push rbx|sub rsp, 0x50|lea rax, [rsp + 0x48]|mov rbx, rcx|test rcx, rcx|cmove rbx, rax|call extern   ; f|mov dword ptr [rbx], 0x6|xor eax, eax|add rsp, 0x50|pop rbx|ret", False),
         ("chosen local", two, "sub rsp, 0x38|lea rax, [rsp + 0x28]|test rcx, rcx|cmove rcx, rax|mov dword ptr [rcx], 0x5|mov eax, 0x1|add rsp, 0x38|ret",
          "sub rsp, 0x18|test rcx, rcx|je L4|mov dword ptr [rcx], 0x5|mov eax, 0x1|add rsp, 0x18|ret", True),
         ("chosen local wrong", two, "sub rsp, 0x38|lea rax, [rsp + 0x28]|test rcx, rcx|cmove rcx, rax|mov dword ptr [rcx], 0x5|mov eax, 0x1|add rsp, 0x38|ret",
          "sub rsp, 0x18|test rcx, rcx|je L4|mov dword ptr [rcx], 0x6|mov eax, 0x1|add rsp, 0x18|ret", False),
         ("constant on one way", two, "push rbx|sub rsp, 0x20|xor ebx, ebx|test rdx, rdx|je L7|mov rbx, rdx|call extern   ; f|mov rax, rbx|add rsp, 0x20|pop rbx|ret".replace("je L7", "je L6"),
          "push rsi|sub rsp, 0x20|mov rsi, rdx|call extern   ; f|mov rax, rsi|add rsp, 0x20|pop rsi|ret", True),
+        ("overflow of a product", two, "mov rax, rcx|mul rdx|seto cl|test cl, cl|jne L6|ret|xor eax, eax|ret", "mov rax, rcx|mul rdx|jno L4|xor eax, eax|ret", True),
+        ("overflow with a factor 0 cannot be", two, "mov rax, rcx|mul rdx|seto r9b|test rcx, rcx|je L11|test r9b, r9b|je L11|sub rsp, 0x28|call extern   ; f|add rsp, 0x28|ret|xor eax, eax|ret",
+         "mov rax, rcx|mul rdx|jno L7|sub rsp, 0x28|call extern   ; f|add rsp, 0x28|ret|xor eax, eax|ret", True),
+        ("overflow with a factor 0 wrong", two, "mov rax, rcx|mul rdx|seto r9b|test rcx, rcx|je L11|test r9b, r9b|je L11|sub rsp, 0x28|call extern   ; f|add rsp, 0x28|ret|xor eax, eax|ret",
+         "mov rax, rcx|mul rdx|jo L7|sub rsp, 0x28|call extern   ; f|add rsp, 0x28|ret|xor eax, eax|ret", False),
+        ("overflow of a product wrong", two, "mov rax, rcx|mul rdx|seto cl|test cl, cl|jne L6|ret|xor eax, eax|ret", "mov rax, rcx|mul rdx|jo L4|xor eax, eax|ret", False),
+        ("signed overflow", two, "imul rcx, rdx|seto al|movzx eax, al|ret", "mov rax, rdx|imul rcx|seto al|movzx eax, al|ret", True),
+        ("signed is not unsigned overflow", two, "imul rcx, rdx|seto al|movzx eax, al|ret", "mov rax, rdx|mul rcx|seto al|movzx eax, al|ret", False),
+        ("old flags after a 16-bit product", two, "cmp rcx, rdx|imul cx, dx|setb al|movzx eax, al|ret", "cmp rcx, rdx|setb al|movzx eax, al|ret", False),
+        ("flags of before the product", two, "cmp rcx, rdx|imul rcx, rdx|sete al|movzx eax, al|ret", "cmp rcx, rdx|sete al|movzx eax, al|ret", False),
         ("xor number", Sig(8, (8, 8)), "xor ecx, 0x9e3779b1|mov eax, ecx|imul eax, edx|ret", "mov eax, 0x9e3779b1|xor eax, ecx|imul eax, edx|ret", True),
         ("xor other number", Sig(8, (8, 8)), "xor ecx, 0x9e3779b1|mov eax, ecx|imul eax, edx|ret", "xor ecx, 0x9e3779b3|mov eax, ecx|imul eax, edx|ret", False),
         ("high byte", Sig(4, (4,)), "mov eax, ecx|movzx eax, ah|ret", "mov eax, ecx|shr eax, 0x8|movzx eax, al|ret", True),
