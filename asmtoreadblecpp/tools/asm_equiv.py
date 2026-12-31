@@ -271,7 +271,7 @@ def prove_build(repo: str, name: str, seconds: int, build: int, *pick: int) -> s
 
 def survey_one(job: tuple[str, str, int]) -> tuple[str, str, list[str]]:
     """All problems of one function, in the build with the original settings or in the one named last in `job`."""
-    repo, name, seconds, build, way = (*job, 0, None)[:5] if len(job) < 5 else job
+    repo, name, seconds, build, way = (*job, *(0, None)[len(job) - 3:])
     unit, fn = name.split("::")
     gentle()
     notes: list[str] = []
