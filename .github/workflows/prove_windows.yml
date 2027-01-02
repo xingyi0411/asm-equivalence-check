@@ -1,0 +1,59 @@
+name: prove-windows
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: worker processes per runner
+        default: "4"
+permissions:
+  contents: read
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install z3-solver==5.5.0
+      - run: python cloud_windows/prove_shard.py --shard cloud_windows/shard_${{ matrix.s }}.jsonl.gz --out cloud_results/shard_${{ matrix.s }}_results.jsonl.gz --jobs ${{ inputs.jobs }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: win-shard-${{ matrix.s }}
+          path: cloud_results/shard_${{ matrix.s }}_results.jsonl.gz
+  summary:
+    needs: shard
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all_results
+          pattern: win-shard-*
+      - run: |
+          python -c "
+          import gzip, json, pathlib
+          tot = prov = grd = fail = 0
+          for p in sorted(pathlib.Path('all_results').rglob('*_results.jsonl.gz')):
+              with gzip.open(p, 'rt', encoding='utf-8') as fh:
+                  for line in fh:
+                      if not line.strip(): continue
+                      r = json.loads(line); tot += 1
+                      if r.get('ok'):
+                          if r.get('reason') == 'smt_unsat_guarded': grd += 1
+                          else: prov += 1
+                      else: fail += 1
+          s = {'total': tot, 'proven_standalone': prov, 'guarded': grd, 'failed': fail}
+          pathlib.Path('summary.json').write_text(json.dumps(s, indent=2))
+          print(json.dumps(s, indent=2))
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-summary
+          path: summary.json
